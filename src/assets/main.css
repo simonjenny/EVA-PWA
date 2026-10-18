@@ -42,6 +42,11 @@ html.dark, html.dark body {
   }
 }
 
+:root {
+  /* BottomNav: pt-2 (8) + Item (48) + Border (1) + Home-Indikator */
+  --nav-h: calc(57px + env(safe-area-inset-bottom, 0px));
+}
+
 #app {
   display: flex;
   flex-direction: column;

@@ -36,6 +36,13 @@ onMounted(async () => {
       const list = JSON.parse(decodeURIComponent(escape(atob(raw))))
       if (!Array.isArray(list)) throw new Error()
 
+      // ponytail: natives confirm statt eigenem Dialog
+      if (store.stops.length > 0 &&
+          !confirm(`${list.length} Haltestelle(n) importieren? Deine bestehenden Haltestellen werden ersetzt.`)) {
+        history.replaceState({}, '', location.pathname)
+        return
+      }
+
       // Alle bestehenden Daten löschen
       store.clearAll()
       localStorage.removeItem('abfahrten-v1')
@@ -72,7 +79,7 @@ watch(() => store.darkMode, applyDarkMode)
 <template>
   <div id="app-shell">
     <UpdatePrompt />
-    <main ref="mainEl" class="bg-ios-gray dark:bg-ios-dark-bg" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);">
+    <main ref="mainEl" class="bg-ios-gray dark:bg-ios-dark-bg" style="padding-bottom: calc(var(--nav-h) + 16px);">
       <router-view v-slot="{ Component }">
         <keep-alive include="HomeView">
           <component :is="Component" />

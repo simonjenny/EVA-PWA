@@ -19,13 +19,15 @@ async function doUpdate() {
   >
     <div
       v-if="needRefresh"
-      class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between gap-3 px-4 py-3 bg-blue-600 text-white shadow-lg"
+      role="status"
+      class="fixed top-0 left-0 right-0 z-[300] flex items-center justify-between gap-3 px-4 py-3 bg-ios-blue text-white shadow-lg"
       style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);"
     >
-      <span class="text-sm font-medium">Neue Version verfügbar ✓</span>
+      <span class="text-sm font-medium">Neue Version verfügbar</span>
       <button
+        type="button"
         @click="doUpdate"
-        class="shrink-0 rounded-full bg-white text-blue-600 text-sm font-semibold px-4 py-1 active:opacity-70"
+        class="shrink-0 min-h-[44px] rounded-full bg-white text-ios-blue text-sm font-semibold px-5 active:opacity-70"
       >
         Aktualisieren
       </button>
