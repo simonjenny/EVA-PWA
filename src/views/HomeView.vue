@@ -206,6 +206,21 @@ function toggleStopExpand(stopId) {
 const loadingCount = ref(0)
 const isLoading = computed(() => loadingCount.value > 0)
 
+const isOnline = ref(navigator.onLine)
+const setOnline = () => { isOnline.value = navigator.onLine }
+window.addEventListener('online', setOnline)
+window.addEventListener('offline', setOnline)
+onUnmounted(() => {
+  window.removeEventListener('online', setOnline)
+  window.removeEventListener('offline', setOnline)
+})
+
+const lastUpdated = computed(() => {
+  const times = Object.values(stopData.value).map(d => d.fetchedAt).filter(Boolean)
+  if (!times.length) return null
+  return new Date(Math.max(...times)).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
+})
+
 async function refreshAll() {
   loadingCount.value = store.stops.length
   ensureStopCoords()
@@ -246,18 +261,26 @@ onUnmounted(() => {
 <template>
   <div class="px-4 pb-6" style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px);">
     <!-- Header -->
-    <div class="flex items-end justify-between mb-5">
+    <div class="flex items-end justify-between mb-2">
       <h1 class="text-3xl font-bold text-ios-dark dark:text-white tracking-tight">Abfahrten</h1>
       <button
         @click="refreshAll"
-        class="text-ios-blue p-1 active:opacity-50 transition-opacity"
+        class="text-ios-blue w-11 h-11 -mr-2 flex items-center justify-center active:opacity-50 transition-opacity"
         aria-label="Aktualisieren"
+        :aria-busy="isLoading"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="transform-box: fill-box; transform-origin: center;" :class="{ 'spin-reverse': isLoading }">
           <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8z" />
           <path d="M12 20v3l4-4-4-4v3c-3.31 0-6-2.69-6-6 0-1.01-.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8z" />
         </svg>
       </button>
+    </div>
+
+    <!-- Status: offline / GPS / zuletzt aktualisiert -->
+    <div class="mb-4 text-xs text-ios-secondary space-y-1" aria-live="polite">
+      <p v-if="!isOnline" class="text-orange-700 dark:text-orange-400 font-medium">Offline – Abfahrten können veraltet sein</p>
+      <p v-if="gpsStatus === 'denied'">Standort nicht verfügbar – keine Sortierung nach Entfernung</p>
+      <p v-if="lastUpdated">Zuletzt aktualisiert: {{ lastUpdated }}</p>
     </div>
 
     <!-- Nearby Stop Card -->
@@ -285,14 +308,14 @@ onUnmounted(() => {
       <p class="text-ios-secondary text-base">Noch keine Haltestellen konfiguriert</p>
       <router-link
         to="/settings"
-        class="text-ios-blue font-medium text-base"
+        class="text-ios-blue font-medium text-base min-h-[44px] inline-flex items-center px-4"
       >
         Zu den Einstellungen →
       </router-link>
     </div>
 
     <!-- Haltestellen-Karten -->
-    <div v-if="store.stops.length > 0" class="flex flex-col gap-4">
+    <div v-if="store.stops.length > 0" class="flex flex-col gap-4" :aria-busy="isLoading">
       <StopCard
         v-for="stop in sortedStops"
         :key="stop.id"

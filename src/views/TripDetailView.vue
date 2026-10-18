@@ -3,6 +3,8 @@ import { computed, ref, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getLineStyle } from '../utils/lineColors.js'
 import { planTrip } from '../services/efa.js'
+import Spinner from '../components/Spinner.vue'
+import ErrorBox from '../components/ErrorBox.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -275,7 +277,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-ios-bg dark:bg-ios-dark-bg pb-24">
+  <div class="min-h-dvh bg-ios-bg dark:bg-ios-dark-bg">
     <!-- Header -->
     <div
       class="sticky top-0 z-20 bg-white dark:bg-ios-dark-card border-b border-ios-separator dark:border-ios-dark-separator px-4 pb-4"
@@ -284,7 +286,7 @@ onMounted(async () => {
       <div class="flex items-center justify-between gap-3 mb-1">
         <button
           @click="goBack()"
-          class="text-ios-blue flex items-center gap-1 active:opacity-50 transition-opacity -ml-1"
+          class="text-ios-blue flex items-center gap-1 min-h-[44px] active:opacity-50 transition-opacity -ml-1"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -294,8 +296,9 @@ onMounted(async () => {
         <button
           v-if="trip"
           @click="shareTrip"
-          class="text-ios-blue active:opacity-50 transition-opacity p-1 -mr-1"
+          class="text-ios-blue active:opacity-50 transition-opacity w-11 h-11 -mr-2 flex items-center justify-center"
           title="Teilen"
+          aria-label="Verbindung teilen"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2"/>
@@ -318,7 +321,8 @@ onMounted(async () => {
       >
         <div
           v-if="shareToast"
-          class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-full text-[14px] font-semibold text-white shadow-lg"
+          role="status"
+          class="fixed bottom-28left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-full text-[14px] font-semibold text-white shadow-lg"
           :class="shareToast === 'copied' ? 'bg-ios-dark dark:bg-white dark:text-ios-dark' : 'bg-red-500'"
         >
           {{ shareToast === 'copied' ? 'Link kopiert' : 'Teilen fehlgeschlagen' }}
@@ -344,23 +348,18 @@ onMounted(async () => {
     </div>
 
     <!-- Laden (Share-Link) -->
-    <div v-if="fetchLoading" class="flex flex-col items-center justify-center py-20 gap-4 text-ios-secondary">
-      <svg class="animate-spin w-8 h-8" viewBox="0 0 24 24" fill="none">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-      </svg>
+    <div v-if="fetchLoading" role="status" class="flex flex-col items-center justify-center py-20 gap-4 text-ios-secondary">
+      <Spinner class="w-8 h-8" />
       <p class="text-[15px]">Verbindung wird geladen…</p>
     </div>
 
     <!-- Fehler (Share-Link) -->
-    <div v-else-if="fetchError" class="mx-4 mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-600 dark:text-red-400 text-[14px]">
-      {{ fetchError }}
-    </div>
+    <ErrorBox v-else-if="fetchError" class="mx-4 mt-6">{{ fetchError }}</ErrorBox>
 
     <!-- Kein Trip -->
     <div v-else-if="!trip" class="text-center text-ios-secondary py-16">
       <p>Keine Reisedaten verfügbar.</p>
-      <button @click="goBack()" class="mt-4 text-ios-blue">Zurück</button>
+      <button @click="goBack()" class="mt-4 min-h-[44px] px-4 text-ios-blue">Zurück</button>
     </div>
 
     <!-- Leg-Timeline: [Zeit w-12] [Punkt+Linie w-6] [Inhalt flex-1] -->
@@ -428,16 +427,17 @@ onMounted(async () => {
                 v-for="(disruption, di) in getLegDisruptions(leg)"
                 :key="di"
                 @click="toggleDisruption(`${idx}-${di}`)"
-                class="mt-2 w-full text-left flex items-start gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-3 py-2 active:opacity-70 transition-opacity"
+                :aria-expanded="expandedDisruptions.has(`${idx}-${di}`)"
+                class="mt-2 w-full text-left flex items-start gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-3 py-2.5 min-h-[44px] active:opacity-70 transition-opacity"
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="text-yellow-500 flex-shrink-0 mt-0.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" aria-hidden="true">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                   <line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                   <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[13px] font-semibold text-yellow-600 dark:text-yellow-400 leading-snug">{{ disruption.title }}</span>
+                    <span class="text-[13px] font-semibold text-yellow-800 dark:text-yellow-400 leading-snug">{{ disruption.title }}</span>
                     <svg
                       width="12" height="12" viewBox="0 0 24 24" fill="none"
                       :class="expandedDisruptions.has(`${idx}-${di}`) ? 'rotate-180' : ''"
@@ -452,7 +452,8 @@ onMounted(async () => {
               <button
                 v-if="getIntermediateStops(leg).length"
                 @click="toggleStops(idx)"
-                class="mt-2 flex items-center gap-1.5 text-ios-blue text-[13px] active:opacity-50 transition-opacity"
+                :aria-expanded="expandedLegs.has(idx)"
+                class="mt-1 flex items-center gap-1.5 min-h-[44px] text-ios-blue text-[13px] active:opacity-50 transition-opacity"
               >
                 <svg
                   width="14" height="14" viewBox="0 0 24 24" fill="none"
