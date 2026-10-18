@@ -1,5 +1,6 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
+import Spinner from '../components/Spinner.vue'
 import { useSettingsStore } from '../stores/settings.js'
 import { useAssistantStore } from '../stores/assistant.js'
 import { searchStops, getAvailableLines } from '../services/efa.js'
@@ -243,6 +244,14 @@ function toggleLine(stop, line, direction) {
   }
 }
 
+function onEsc(e) {
+  if (e.key !== 'Escape') return
+  showQrModal.value = false
+  showImportModal.value = false
+}
+onMounted(() => window.addEventListener('keydown', onEsc))
+onUnmounted(() => window.removeEventListener('keydown', onEsc))
+
 function decreaseMaxDepartures() {
   if (store.maxDepartures > 1) store.maxDepartures--
 }
@@ -262,13 +271,14 @@ function increaseMaxDepartures() {
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">Allgemein</p>
 
     <!-- Dark Mode -->
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-3" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-3">
       <div class="flex items-center px-4 py-4">
         <span class="flex-1 text-sm font-medium text-ios-dark dark:text-white">Dark Mode</span>
         <button
           @click="store.toggleDarkMode()"
-          class="relative w-12 h-7 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+          class="relative w-12 h-7 rounded-full transition-colors duration-200 flex-shrink-0 before:absolute before:-inset-y-2 before:inset-x-0 before:content-['']"
           :class="store.darkMode ? 'bg-ios-blue' : 'bg-gray-300 dark:bg-ios-dark-elevated'"
+          aria-label="Dark Mode"
           role="switch"
           :aria-checked="store.darkMode"
         >
@@ -282,7 +292,7 @@ function increaseMaxDepartures() {
 
     <!-- ══ SEKTION: ÖV-ASSISTENT ══ -->
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">ÖV-Assistent</p>
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-6" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-6">
 
       <!-- API Key -->
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
@@ -295,11 +305,16 @@ function increaseMaxDepartures() {
             :type="showApiKey ? 'text' : 'password'"
             placeholder="sk-or-…"
             class="flex-1 bg-transparent text-ios-dark dark:text-white outline-none placeholder-ios-secondary font-mono"
-            style="font-size: 15px;"
+            style="font-size: 16px;"
+            aria-label="OpenRouter API Key"
             autocomplete="off" autocorrect="off" spellcheck="false"
             @blur="loadModels"
           />
-          <button @click="showApiKey = !showApiKey" class="text-ios-secondary flex-shrink-0 active:opacity-60">
+          <button
+            @click="showApiKey = !showApiKey"
+            :aria-label="showApiKey ? 'API Key verbergen' : 'API Key anzeigen'"
+            class="text-ios-secondary flex-shrink-0 active:opacity-60 w-11 h-11 -my-2 -mr-2 flex items-center justify-center"
+          >
             <svg v-if="showApiKey" width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
               <path d="M1 1l22 22" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
@@ -319,13 +334,10 @@ function increaseMaxDepartures() {
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
         <div v-if="!apiKeyInput.trim()" class="text-sm text-ios-secondary">API Key eingeben um Modelle zu laden.</div>
         <div v-else-if="modelsLoading" class="flex items-center gap-2 text-sm text-ios-secondary">
-          <svg class="animate-spin w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-          </svg>
+          <Spinner class="w-4 h-4 flex-shrink-0" />
           Modelle werden geladen…
         </div>
-        <div v-else-if="modelsError" class="text-sm text-red-500">{{ modelsError }}</div>
+        <div v-else-if="modelsError" class="text-sm text-red-600 dark:text-red-400">{{ modelsError }}</div>
         <div v-else-if="availableModels.length > 0">
           <select
             :value="assistantStore.openrouterModel"
@@ -337,7 +349,7 @@ function increaseMaxDepartures() {
         </div>
         <div v-else class="flex items-center gap-2">
           <span class="text-sm text-ios-secondary flex-1">{{ assistantStore.openrouterModel || 'Kein Modell ausgewählt' }}</span>
-          <button @click="loadModels" class="text-sm text-ios-blue font-medium active:opacity-60">Laden</button>
+          <button @click="loadModels" class="text-sm text-ios-blue font-medium active:opacity-60 min-h-[44px] px-3">Laden</button>
         </div>
       </div>
 
@@ -347,13 +359,13 @@ function increaseMaxDepartures() {
         :disabled="assistantStore.chatHistory.length === 0"
         class="w-full flex items-center px-4 py-3.5 active:bg-ios-gray dark:active:bg-ios-dark-elevated text-left gap-3 disabled:opacity-40"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-red-500 flex-shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-red-600 dark:text-red-400 flex-shrink-0">
           <polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
           <path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
           <path d="M9 6V4h6v2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="text-sm font-medium text-red-500">Chatverlauf löschen</span>
+        <span class="text-sm font-medium text-red-600 dark:text-red-400">Chatverlauf löschen</span>
         <span v-if="assistantStore.chatHistory.length > 0" class="ml-auto text-xs text-ios-secondary">{{ assistantStore.chatHistory.length }} Nachrichten</span>
       </button>
     </div>
@@ -362,7 +374,7 @@ function increaseMaxDepartures() {
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">Reiseplaner</p>
 
     <!-- Heimhaltestelle -->
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-6" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-6">
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
         <p class="text-xs font-medium text-ios-secondary uppercase tracking-wide">Heimhaltestelle</p>
       </div>
@@ -378,7 +390,7 @@ function increaseMaxDepartures() {
           <p class="text-sm font-medium text-ios-dark dark:text-white truncate">{{ store.homeStop.stopName }}</p>
           <p class="text-xs text-ios-secondary mt-0.5">Heimhaltestelle</p>
         </div>
-        <button @click="clearHomeStop" class="text-red-500 text-sm font-medium flex-shrink-0 active:opacity-60">
+        <button @click="clearHomeStop" class="text-red-600 dark:text-red-400 text-sm font-medium flex-shrink-0 active:opacity-60 min-h-[44px] px-3 -mr-3">
           Entfernen
         </button>
       </div>
@@ -397,17 +409,14 @@ function increaseMaxDepartures() {
             style="font-size: 16px;"
             autocomplete="off" autocorrect="off" spellcheck="false"
           />
-          <button v-if="homeQuery" @click="homeQuery = ''" class="text-ios-secondary">
+          <button v-if="homeQuery" @click="homeQuery = ''" aria-label="Eingabe löschen" class="text-ios-secondary w-11 h-11 -my-2 -mr-2 flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>
             </svg>
           </button>
         </div>
         <div v-if="homeSearching" class="px-1 pt-3 pb-1 text-ios-secondary text-sm flex items-center gap-2">
-          <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-          </svg>
+          <Spinner class="w-4 h-4" />
           Suche…
         </div>
         <div v-else-if="homeResults.length > 0" class="mt-1 border-t border-gray-100 dark:border-ios-dark-separator">
@@ -436,7 +445,7 @@ function increaseMaxDepartures() {
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">Abfahrten</p>
 
     <!-- Aktualisierungsintervall -->
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-4" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-4">
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
         <p class="text-xs font-medium text-ios-secondary uppercase tracking-wide">Automatisch aktualisieren</p>
       </div>
@@ -446,7 +455,8 @@ function increaseMaxDepartures() {
           v-for="option in [15, 30, 60, 120]"
           :key="option"
           @click="store.refreshInterval = option"
-          class="flex-1 py-3 text-sm font-medium transition-colors"
+          :aria-pressed="store.refreshInterval === option"
+          class="flex-1 min-h-[44px] text-sm font-medium transition-colors"
           :class="store.refreshInterval === option ? 'text-ios-blue' : 'text-ios-secondary'"
         >
           {{ option >= 60 ? `${option / 60} min` : `${option} s` }}
@@ -460,7 +470,7 @@ function increaseMaxDepartures() {
     </div>
 
     <!-- Maximale Abfahrten -->
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-4" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-4">
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
         <p class="text-xs font-medium text-ios-secondary uppercase tracking-wide">Maximale Abfahrten</p>
       </div>
@@ -470,7 +480,8 @@ function increaseMaxDepartures() {
           v-for="option in [1, 3, 5, 7, 9]"
           :key="option"
           @click="store.maxDepartures = option"
-          class="flex-1 py-3 text-sm font-medium transition-colors"
+          :aria-pressed="store.maxDepartures === option"
+          class="flex-1 min-h-[44px] text-sm font-medium transition-colors"
           :class="store.maxDepartures === option ? 'text-ios-blue' : 'text-ios-secondary'"
         >
           {{ option }}
@@ -484,7 +495,7 @@ function increaseMaxDepartures() {
     </div>
 
     <!-- Suchfeld für Abfahrts-Haltestellen -->
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-4" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-4">
       <div class="px-4 py-3 border-b border-gray-100 dark:border-ios-dark-separator">
         <p class="text-xs font-medium text-ios-secondary uppercase tracking-wide">Haltestelle hinzufügen</p>
       </div>
@@ -502,7 +513,7 @@ function increaseMaxDepartures() {
             style="font-size: 16px;"
             autocomplete="off" autocorrect="off" spellcheck="false"
           />
-          <button v-if="searchQuery" @click="searchQuery = ''" class="text-ios-secondary">
+          <button v-if="searchQuery" @click="searchQuery = ''" aria-label="Eingabe löschen" class="text-ios-secondary w-11 h-11 -my-2 -mr-2 flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>
             </svg>
@@ -510,13 +521,10 @@ function increaseMaxDepartures() {
         </div>
       </div>
       <div v-if="searching" class="px-4 pb-4 text-ios-secondary text-sm flex items-center gap-2">
-        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-        </svg>
+        <Spinner class="w-4 h-4" />
         Suche…
       </div>
-      <div v-else-if="searchError" class="px-4 pb-4 text-sm text-red-500">{{ searchError }}</div>
+      <div v-else-if="searchError" class="px-4 pb-4 text-sm text-red-600 dark:text-red-400">{{ searchError }}</div>
       <div v-else-if="searchQuery.length >= 2 && !searching && searchResults.length === 0" class="px-4 pb-4 text-sm text-ios-secondary">
         Keine Haltestellen gefunden
       </div>
@@ -525,7 +533,7 @@ function increaseMaxDepartures() {
           v-for="result in searchResults.slice(0, 8)"
           :key="result.id"
           type="button"
-          @click.prevent="selectStop(result, $event)"
+          @click="selectStop(result, $event)"
           @touchend.prevent="selectStop(result, $event)"
           class="w-full flex items-center px-4 py-3 border-t border-gray-100 dark:border-ios-dark-separator active:bg-ios-gray dark:active:bg-ios-dark-elevated text-left"
           style="touch-action: manipulation;"
@@ -543,8 +551,7 @@ function increaseMaxDepartures() {
       <div
         v-for="stop in store.stops"
         :key="stop.id"
-        class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden"
-        style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);"
+        class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card"
       >
         <div class="flex items-center px-4 py-4">
           <div class="flex-1 min-w-0">
@@ -554,7 +561,7 @@ function increaseMaxDepartures() {
               <template v-else>{{ stop.filters.length }} Linie{{ stop.filters.length !== 1 ? 'n' : '' }} ausgewählt</template>
             </p>
           </div>
-          <button @click="store.removeStop(stop.id)" class="ml-3 text-red-500 text-sm font-medium flex-shrink-0 active:opacity-60">
+          <button @click="store.removeStop(stop.id)" class="ml-3 -mr-3 px-3 min-h-[44px] text-red-600 dark:text-red-400 text-sm font-medium flex-shrink-0 active:opacity-60">
             Entfernen
           </button>
         </div>
@@ -569,7 +576,7 @@ function increaseMaxDepartures() {
           </span>
         </div>
         <div class="border-t border-gray-100 dark:border-ios-dark-separator">
-          <button @click="togglePanel(stop)" class="w-full flex items-center justify-between px-4 py-3 active:bg-ios-gray dark:active:bg-ios-dark-elevated">
+          <button @click="togglePanel(stop)" :aria-expanded="openPanelFor === stop.id" class="w-full flex items-center justify-between px-4 py-3 min-h-[44px] active:bg-ios-gray dark:active:bg-ios-dark-elevated">
             <span class="text-sm text-ios-blue font-medium">{{ openPanelFor === stop.id ? 'Auswahl schließen' : 'Linien auswählen' }}</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="text-ios-secondary transition-transform" :class="openPanelFor === stop.id ? 'rotate-180' : ''">
               <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -577,23 +584,22 @@ function increaseMaxDepartures() {
           </button>
           <div v-if="openPanelFor === stop.id" class="border-t border-gray-100 dark:border-ios-dark-separator">
             <div v-if="availableLines[stop.id]?.loading" class="px-4 py-5 flex items-center gap-2 text-ios-secondary text-sm">
-              <svg class="animate-spin w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-              </svg>
+              <Spinner class="w-4 h-4 flex-shrink-0" />
               Linien werden geladen…
             </div>
-            <div v-else-if="availableLines[stop.id]?.error" class="px-4 py-4 text-sm text-red-500">{{ availableLines[stop.id].error }}</div>
+            <div v-else-if="availableLines[stop.id]?.error" class="px-4 py-4 text-sm text-red-600 dark:text-red-400">{{ availableLines[stop.id].error }}</div>
             <div v-else-if="availableLines[stop.id]?.lines.length > 0">
               <div class="px-4 py-2.5 flex items-center justify-between border-b border-gray-50 dark:border-ios-dark-separator">
                 <span class="text-xs text-ios-secondary">Ohne Auswahl werden alle angezeigt</span>
-                <button v-if="stop.filters.length > 0" @click="[...stop.filters].forEach(f => store.removeFilter(stop.id, f.id))" class="text-xs text-red-400 font-medium active:opacity-60 ml-3">Alle abwählen</button>
+                <button v-if="stop.filters.length > 0" @click="[...stop.filters].forEach(f => store.removeFilter(stop.id, f.id))" class="text-xs text-red-600 dark:text-red-400 font-medium active:opacity-60 ml-3 min-h-[44px] px-2">Alle abwählen</button>
               </div>
-              <div
+              <button
                 v-for="(entry, idx) in availableLines[stop.id].lines"
                 :key="`${entry.line}||${entry.direction}`"
+                type="button"
                 @click="toggleLine(stop, entry.line, entry.direction)"
-                class="flex items-center px-4 py-3 active:bg-ios-gray dark:active:bg-ios-dark-elevated cursor-pointer"
+                :aria-pressed="isSelected(stop, entry.line, entry.direction)"
+                class="w-full text-left flex items-center px-4 py-3 min-h-[44px] active:bg-ios-gray dark:active:bg-ios-dark-elevated"
                 :class="idx < availableLines[stop.id].lines.length - 1 ? 'border-b border-gray-50 dark:border-ios-dark-separator' : ''"
               >
                 <span class="text-xs font-bold px-2 py-0.5 rounded-md min-w-[2.5rem] text-center flex-shrink-0" :style="{ backgroundColor: getLineStyle(entry).bg, color: getLineStyle(entry).text }">{{ entry.line || '?' }}</span>
@@ -603,7 +609,7 @@ function increaseMaxDepartures() {
                     <path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </div>
-              </div>
+              </button>
             </div>
             <div v-else class="px-4 py-4 text-sm text-ios-secondary">Keine Linien gefunden</div>
           </div>
@@ -616,7 +622,7 @@ function increaseMaxDepartures() {
 
     <!-- ══ SEKTION: DATEN ══ -->
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">Daten</p>
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-6" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-6">
       <div class="divide-y divide-gray-100 dark:divide-ios-dark-separator">
         <button @click="openQrExport" class="w-full flex items-center px-4 py-3.5 active:bg-ios-gray dark:active:bg-ios-dark-elevated text-left gap-3">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-ios-blue flex-shrink-0">
@@ -645,7 +651,7 @@ function increaseMaxDepartures() {
 
     <!-- ══ SEKTION: UPDATE ══ -->
     <p class="text-xs font-semibold text-ios-secondary uppercase tracking-wide px-1 mb-2">Update</p>
-    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden mb-6" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+    <div class="bg-white dark:bg-ios-dark-card rounded-2xl overflow-hidden shadow-card mb-6">
       <button @click="forceReload" class="w-full flex items-center px-4 py-3.5 active:bg-ios-gray dark:active:bg-ios-dark-elevated text-left gap-3">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-ios-blue flex-shrink-0">
           <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -658,7 +664,7 @@ function increaseMaxDepartures() {
 
     <!-- ── QR-Export Modal ── -->
     <Teleport to="body">
-      <div v-if="showQrModal" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showQrModal = false">
+      <div v-if="showQrModal" role="dialog" aria-modal="true" aria-label="Einstellungen exportieren" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showQrModal = false">
         <div class="bg-white dark:bg-ios-dark-card rounded-3xl p-6 w-full max-w-xs flex flex-col items-center gap-4" style="box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
           <h2 class="text-base font-semibold text-ios-dark dark:text-white">Einstellungen exportieren</h2>
           <p class="text-xs text-ios-secondary text-center">Kamera-App scannen (neues Gerät) · oder URL kopieren und in dieser App importieren.</p>
@@ -673,14 +679,14 @@ function increaseMaxDepartures() {
 
     <!-- ── Import Modal ── -->
     <Teleport to="body">
-      <div v-if="showImportModal" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showImportModal = false">
+      <div v-if="showImportModal" role="dialog" aria-modal="true" aria-label="Einstellungen importieren" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showImportModal = false">
         <div class="bg-white dark:bg-ios-dark-card rounded-3xl p-6 w-full max-w-xs flex flex-col gap-4" style="box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
           <h2 class="text-base font-semibold text-ios-dark dark:text-white">Einstellungen importieren</h2>
           <p class="text-xs text-ios-secondary">Export-URL oder den reinen Base64-Code hier einfügen.</p>
-          <textarea v-model="importText" rows="4" placeholder="https://departure.b65.ch/?import=…" class="w-full rounded-xl border border-gray-200 dark:border-ios-dark-separator bg-ios-gray dark:bg-ios-dark-elevated text-sm text-ios-dark dark:text-white p-3 resize-none focus:outline-none focus:ring-2 focus:ring-ios-blue"/>
-          <p v-if="importError" class="text-xs text-red-500">{{ importError }}</p>
+          <textarea v-model="importText" rows="4" placeholder="https://departure.b65.ch/?import=…" class="w-full rounded-xl border border-gray-200 dark:border-ios-dark-separator bg-ios-gray dark:bg-ios-dark-elevated text-base text-ios-dark dark:text-white p-3 resize-none focus:outline-none focus:ring-2 focus:ring-ios-blue"/>
+          <p v-if="importError" class="text-xs text-red-600 dark:text-red-400">{{ importError }}</p>
           <button @click="confirmImport" :disabled="!importText.trim()" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-sm font-semibold active:opacity-80 disabled:opacity-40">Importieren</button>
-          <button @click="showImportModal = false" class="w-full py-2 text-sm text-ios-secondary">Abbrechen</button>
+          <button @click="showImportModal = false" class="w-full py-3 text-sm text-ios-secondary">Abbrechen</button>
         </div>
       </div>
     </Teleport>
