@@ -4,6 +4,8 @@ import { useRouter, onBeforeRouteLeave } from 'vue-router'
 import { searchStops, planTrip, findNearestStop } from '../services/efa.js'
 import { useSettingsStore } from '../stores/settings.js'
 import { getLineStyle } from '../utils/lineColors.js'
+import Spinner from '../components/Spinner.vue'
+import ErrorBox from '../components/ErrorBox.vue'
 
 const router = useRouter()
 const settingsStore = useSettingsStore()
@@ -449,7 +451,7 @@ const filteredTrips = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-ios-bg dark:bg-ios-dark-bg pb-24">
+  <div class="min-h-dvh bg-ios-bg dark:bg-ios-dark-bg">
     <!-- Header -->
     <div
       class="sticky top-0 z-20 bg-white dark:bg-ios-dark-card border-b border-ios-separator dark:border-ios-dark-separator px-4 pb-4"
@@ -461,12 +463,13 @@ const filteredTrips = computed(() => {
       <div class="bg-ios-bg dark:bg-ios-dark-bg rounded-xl overflow-visible relative">
         <!-- Von -->
         <div class="relative px-3 py-2.5 border-b border-ios-separator dark:border-ios-dark-separator">
-          <label class="text-[11px] font-semibold text-ios-secondary uppercase tracking-wide block mb-0.5">Von</label>
+          <label for="origin-input" class="text-xs font-semibold text-ios-secondary uppercase tracking-wide block mb-0.5">Von</label>
           <input
+            id="origin-input"
             v-model="originQuery"
             type="text"
             placeholder="Starthaltestelle"
-            class="w-full bg-transparent text-[16px] text-ios-label dark:text-white placeholder-ios-secondary outline-none"
+            class="w-full pr-28 bg-transparent text-[16px] text-ios-label dark:text-white placeholder-ios-secondary outline-none"
             autocomplete="off"
             autocorrect="off"
             spellcheck="false"
@@ -474,11 +477,8 @@ const filteredTrips = computed(() => {
             @blur="originFocused = false"
           />
           <!-- Spinner -->
-          <div v-if="originSearching" class="absolute right-3 top-1/2 -translate-y-1/2">
-            <svg class="animate-spin w-4 h-4 text-ios-secondary" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-            </svg>
+          <div v-if="originSearching" class="absolute right-28 top-1/2 -translate-y-1/2">
+            <Spinner class="w-4 h-4 text-ios-secondary" />
           </div>
           <!-- Suchergebnis-Dropdown -->
           <div v-if="originResults.length" class="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-ios-dark-card rounded-xl shadow-lg border border-ios-separator dark:border-ios-dark-separator z-50 overflow-hidden">
@@ -517,8 +517,9 @@ const filteredTrips = computed(() => {
         <div class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1.5">
           <button
             @click="swapStops"
-            class="w-8 h-8 flex items-center justify-center bg-white dark:bg-ios-dark-card border border-ios-separator dark:border-ios-dark-separator rounded-full shadow-sm active:scale-95 transition-transform"
+            class="w-11 h-11 flex items-center justify-center bg-white dark:bg-ios-dark-card border border-ios-separator dark:border-ios-dark-separator rounded-full shadow-card active:scale-95 transition-transform"
             title="Tauschen"
+            aria-label="Start und Ziel tauschen"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-ios-blue">
               <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -528,29 +529,28 @@ const filteredTrips = computed(() => {
             v-if="settingsStore.homeStop"
             @click="takeMeHome"
             :disabled="takeMeHomeLoading"
-            class="w-8 h-8 flex items-center justify-center bg-white dark:bg-ios-dark-card border border-ios-separator dark:border-ios-dark-separator rounded-full shadow-sm active:scale-95 transition-transform disabled:opacity-40"
+            class="w-11 h-11 flex items-center justify-center bg-white dark:bg-ios-dark-card border border-ios-separator dark:border-ios-dark-separator rounded-full shadow-card active:scale-95 transition-transform disabled:opacity-40"
             :title="'Nach Hause: ' + settingsStore.homeStop.stopName"
+            :aria-label="'Nach Hause: ' + settingsStore.homeStop.stopName"
           >
             <svg v-if="!takeMeHomeLoading" width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-ios-blue">
               <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
               <path d="M9 21V13h6v8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
             </svg>
-            <svg v-else class="animate-spin w-3.5 h-3.5 text-ios-blue" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-            </svg>
+            <Spinner v-else class="w-4 h-4 text-ios-blue" />
           </button>
         </div>
 
         <!-- Nach -->
         <div class="relative px-3 py-2.5">
-          <label class="text-[11px] font-semibold text-ios-secondary uppercase tracking-wide block mb-0.5">Nach</label>
+          <label for="dest-input" class="text-xs font-semibold text-ios-secondary uppercase tracking-wide block mb-0.5">Nach</label>
           <div class="flex items-center gap-2">
             <input
+              id="dest-input"
               v-model="destQuery"
               type="text"
               placeholder="Zielhaltestelle"
-              class="flex-1 bg-transparent text-[16px] text-ios-label dark:text-white placeholder-ios-secondary outline-none"
+              class="flex-1 pr-28 bg-transparent text-[16px] text-ios-label dark:text-white placeholder-ios-secondary outline-none"
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
@@ -559,11 +559,8 @@ const filteredTrips = computed(() => {
             />
 
           </div>
-          <div v-if="destSearching" class="absolute right-3 top-1/2 -translate-y-1/2">
-            <svg class="animate-spin w-4 h-4 text-ios-secondary" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-            </svg>
+          <div v-if="destSearching" class="absolute right-28 top-1/2 -translate-y-1/2">
+            <Spinner class="w-4 h-4 text-ios-secondary" />
           </div>
           <!-- Suchergebnis-Dropdown -->
           <div v-if="destResults.length" class="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-ios-dark-card rounded-xl shadow-lg border border-ios-separator dark:border-ios-dark-separator z-50 overflow-hidden">
@@ -602,16 +599,18 @@ const filteredTrips = computed(() => {
       <!-- Datum, Zeit, Modus -->
       <div class="mt-3 flex gap-2 items-center flex-wrap">
         <!-- Dep/Arr Toggle -->
-        <div class="flex bg-ios-bg dark:bg-ios-dark-bg rounded-lg p-0.5 border border-ios-separator dark:border-ios-dark-separator">
+        <div role="group" aria-label="Zeitbezug" class="flex bg-ios-bg dark:bg-ios-dark-bg rounded-lg p-0.5 border border-ios-separator dark:border-ios-dark-separator">
           <button
             @click="depArrMacro = 'dep'"
+            :aria-pressed="depArrMacro === 'dep'"
             :class="depArrMacro === 'dep' ? 'bg-white dark:bg-ios-dark-card shadow text-ios-blue font-semibold' : 'text-ios-secondary'"
-            class="px-3 py-1.5 rounded-md text-[13px] transition-all"
+            class="px-3 min-h-[44px] rounded-md text-sm transition-all"
           >Abfahrt</button>
           <button
             @click="depArrMacro = 'arr'"
+            :aria-pressed="depArrMacro === 'arr'"
             :class="depArrMacro === 'arr' ? 'bg-white dark:bg-ios-dark-card shadow text-ios-blue font-semibold' : 'text-ios-secondary'"
-            class="px-3 py-1.5 rounded-md text-[13px] transition-all"
+            class="px-3 min-h-[44px] rounded-md text-sm transition-all"
           >Ankunft</button>
         </div>
 
@@ -619,14 +618,16 @@ const filteredTrips = computed(() => {
         <input
           v-model="selectedDate"
           type="date"
-          class="flex-1 min-w-0 bg-ios-bg dark:bg-ios-dark-bg border border-ios-separator dark:border-ios-dark-separator rounded-lg px-3 py-1.5 text-[13px] text-ios-label dark:text-white outline-none"
+          aria-label="Datum"
+          class="flex-1 min-w-0 min-h-[44px] bg-ios-bg dark:bg-ios-dark-bg border border-ios-separator dark:border-ios-dark-separator rounded-lg px-3 text-base text-ios-label dark:text-white outline-none"
         />
 
         <!-- Zeit -->
         <input
           v-model="selectedTime"
           type="time"
-          class="bg-ios-bg dark:bg-ios-dark-bg border border-ios-separator dark:border-ios-dark-separator rounded-lg px-3 py-1.5 text-[13px] text-ios-label dark:text-white outline-none"
+          aria-label="Uhrzeit"
+          class="min-h-[44px] bg-ios-bg dark:bg-ios-dark-bg border border-ios-separator dark:border-ios-dark-separator rounded-lg px-3 text-base text-ios-label dark:text-white outline-none"
         />
       </div>
 
@@ -637,24 +638,19 @@ const filteredTrips = computed(() => {
         class="mt-3 w-full bg-ios-blue text-white font-semibold text-[16px] py-3 rounded-xl active:opacity-80 transition-opacity disabled:opacity-40"
       >
         <span v-if="loading" class="flex items-center justify-center gap-2">
-          <svg class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-          </svg>
+          <Spinner class="w-4 h-4" />
           Suche läuft…
         </span>
         <span v-else>Verbindungen suchen</span>
       </button>
 
-      <p v-if="takeMeHomeError" class="mt-1.5 text-[11px] text-red-500 text-center">{{ takeMeHomeError }}</p>
+      <p v-if="takeMeHomeError" role="alert" class="mt-1.5 text-xs text-red-600 dark:text-red-400 text-center">{{ takeMeHomeError }}</p>
     </div>
 
     <!-- Ergebnisse -->
     <div class="px-4 pt-4">
       <!-- Fehler -->
-      <div v-if="error" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-600 dark:text-red-400 text-[14px]">
-        {{ error }}
-      </div>
+      <ErrorBox v-if="error">{{ error }}</ErrorBox>
 
       <!-- Keine Ergebnisse -->
       <div v-else-if="searched && !loading && filteredTrips.length === 0" class="text-center text-ios-secondary py-12">
