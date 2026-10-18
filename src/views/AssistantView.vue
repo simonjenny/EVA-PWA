@@ -6,6 +6,7 @@ import { sendMessage } from '../services/openrouter.js'
 import { searchStops, getDepartures, planTrip, getDisruptions, findNearestStop } from '../services/efa.js'
 import { getLineStyle } from '../utils/lineColors.js'
 import { useSettingsStore } from '../stores/settings.js'
+import ErrorBox from '../components/ErrorBox.vue'
 
 const router = useRouter()
 const store = useAssistantStore()
@@ -16,6 +17,13 @@ const loading = ref(false)
 const error = ref(null)
 const messagesEl = ref(null)
 const lastFailedMessages = ref(null)
+const inputEl = ref(null)
+
+const suggestions = ['Abfahrten ab meinem Standort', 'Wie komme ich nach Hause?', 'Aktuelle Störungen']
+function ask(text) {
+  inputText.value = text
+  send()
+}
 
 const hasApiKey = computed(() => !!store.openrouterApiKey && !!store.openrouterModel)
 
@@ -226,7 +234,7 @@ function renderMarkdown(text) {
     if (bulletMatch) { out.push(`<div style="display:flex;gap:5px;align-items:flex-start;margin:1px 0"><span style="flex-shrink:0;margin-top:1px">•</span><span>${inline(esc(bulletMatch[1]))}</span></div>`); i++; continue }
 
     const numMatch = line.match(/^(\d+)\. (.+)/)
-    if (numMatch) { out.push(`<div style="display:flex;gap:5px;align-items:flex-start;margin:1px 0"><span style="flex-shrink:0;margin-top:1px">•</span><span>${inline(esc(numMatch[2]))}</span></div>`); i++; continue }
+    if (numMatch) { out.push(`<div style="display:flex;gap:5px;align-items:flex-start;margin:1px 0"><span style="flex-shrink:0;margin-top:1px">${numMatch[1]}.</span><span>${inline(esc(numMatch[2]))}</span></div>`); i++; continue }
 
     out.push(`<p style="margin:1px 0">${inline(esc(line))}</p>`)
     i++
@@ -285,6 +293,7 @@ async function send() {
   if (!text || loading.value || !hasApiKey.value) return
 
   inputText.value = ''
+  if (inputEl.value) inputEl.value.style.height = 'auto'
   error.value = null
   pendingTrips = []
   store.addMessage({ role: 'user', content: text })
@@ -315,7 +324,7 @@ onMounted(scrollToBottom)
 </script>
 
 <template>
-  <div class="flex flex-col bg-ios-gray dark:bg-ios-dark-bg" style="position:fixed;top:0;left:0;right:0;bottom:70px;overflow:hidden;">
+  <div class="flex flex-col bg-ios-gray dark:bg-ios-dark-bg" style="position:fixed;top:0;left:0;right:0;bottom:var(--nav-h);overflow:hidden;">
 
     <!-- Unified scroll container: header + content scroll together -->
     <div ref="messagesEl" class="flex-1 overflow-y-auto overscroll-y-contain">
@@ -336,21 +345,29 @@ onMounted(scrollToBottom)
           <p class="text-gray-900 dark:text-white font-medium text-lg">API Key fehlt</p>
           <p class="text-ios-secondary text-sm mt-1">Bitte OpenRouter API Key und Modell in den Einstellungen konfigurieren.</p>
         </div>
-        <button @click="router.push('/settings')" class="bg-ios-blue text-white px-6 py-2.5 rounded-full font-medium active:opacity-80">
+        <button @click="router.push('/settings')" class="bg-ios-blue text-white px-6 min-h-[44px] rounded-full font-medium active:opacity-80">
           Zu den Einstellungen
         </button>
       </div>
 
       <!-- Chat -->
-      <div v-else class="px-4 py-2 space-y-3">
+      <div v-else role="log" aria-live="polite" class="px-4 py-2 space-y-3">
 
         <div v-if="store.chatHistory.length === 0" class="flex flex-col items-center justify-center py-20 gap-3 text-center">
           <div class="w-14 h-14 rounded-full bg-ios-blue/10 flex items-center justify-center">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-ios-blue">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-ios-blue" aria-hidden="true">
               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" fill="currentColor"/>
             </svg>
           </div>
           <p class="text-ios-secondary text-sm">Abfahrten, Verbindungen oder Störungen im BVB-Netz.</p>
+          <div class="flex flex-wrap justify-center gap-2 mt-2">
+            <button
+              v-for="s in suggestions"
+              :key="s"
+              @click="ask(s)"
+              class="min-h-[44px] px-4 rounded-full bg-white dark:bg-ios-dark-card text-ios-blue text-sm font-medium shadow-card active:opacity-60"
+            >{{ s }}</button>
+          </div>
         </div>
 
         <div v-for="(msg, i) in store.chatHistory" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
@@ -417,7 +434,7 @@ onMounted(scrollToBottom)
           </div>
         </div>
 
-        <div v-if="loading" class="flex justify-start">
+        <div v-if="loading" role="status" aria-label="Assistent antwortet" class="flex justify-start">
           <div class="bg-white dark:bg-ios-dark-card px-4 py-3 rounded-2xl rounded-bl-md shadow-sm flex gap-1.5 items-center">
             <span class="w-2 h-2 rounded-full bg-ios-secondary animate-bounce" style="animation-delay:0ms"></span>
             <span class="w-2 h-2 rounded-full bg-ios-secondary animate-bounce" style="animation-delay:150ms"></span>
@@ -426,12 +443,7 @@ onMounted(scrollToBottom)
         </div>
 
         <div v-if="error" class="flex justify-start">
-          <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-2.5 rounded-2xl rounded-bl-md text-sm text-red-600 dark:text-red-400 max-w-[88%] flex flex-col gap-2">
-            <span>{{ error }}</span>
-            <button v-if="lastFailedMessages" @click="retry" class="text-xs font-semibold underline self-start active:opacity-60">
-              Erneut versuchen
-            </button>
-          </div>
+          <ErrorBox class="max-w-[88%]" :retryable="!!lastFailedMessages" @retry="retry">{{ error }}</ErrorBox>
         </div>
       </div>
 
@@ -440,21 +452,23 @@ onMounted(scrollToBottom)
     <!-- Eingabe -->
     <div v-if="hasApiKey" class="bg-white dark:bg-ios-dark-card border-t border-ios-separator dark:border-ios-dark-separator px-3 py-2 flex gap-2 items-end" style="touch-action:none;">
       <textarea
+        ref="inputEl"
         v-model="inputText"
         @keydown="onKeydown"
-        :disabled="loading"
+        aria-label="Nachricht"
         placeholder="Nachricht eingeben…"
         rows="1"
-        class="flex-1 bg-ios-gray dark:bg-ios-dark-bg rounded-2xl px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-ios-secondary resize-none outline-none leading-relaxed disabled:opacity-50"
+        class="flex-1 bg-ios-gray dark:bg-ios-dark-bg rounded-2xl px-4 py-2.5 text-base text-gray-900 dark:text-white placeholder-ios-secondary resize-none outline-none focus-visible:ring-2 focus-visible:ring-ios-blue leading-relaxed"
         style="max-height:120px;overflow-y:auto;touch-action:pan-y;"
         @input="e => { e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,120)+'px' }"
       />
       <button
         @click="send"
         :disabled="!inputText.trim() || loading"
-        class="w-9 h-9 rounded-full bg-ios-blue flex items-center justify-center flex-shrink-0 transition-opacity disabled:opacity-40 active:opacity-70 mb-0.5"
+        aria-label="Senden"
+        class="w-11 h-11 rounded-full bg-ios-blue flex items-center justify-center flex-shrink-0 transition-opacity disabled:opacity-40 active:opacity-70"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-white -rotate-90">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-white -rotate-90">
           <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z" fill="currentColor"/>
         </svg>
       </button>
