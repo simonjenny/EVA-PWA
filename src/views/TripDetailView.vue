@@ -318,7 +318,7 @@ onMounted(async () => {
       >
         <div
           v-if="shareToast"
-          class="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[14px] font-semibold text-white shadow-lg"
+          class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-full text-[14px] font-semibold text-white shadow-lg"
           :class="shareToast === 'copied' ? 'bg-ios-dark dark:bg-white dark:text-ios-dark' : 'bg-red-500'"
         >
           {{ shareToast === 'copied' ? 'Link kopiert' : 'Teilen fehlgeschlagen' }}

@@ -29,16 +29,17 @@ html.dark, html.dark body {
   background-color: #121214;
 }
 
-.text-sm {
-  font-size: 0.95rem;
+:focus-visible {
+  outline: 2px solid #0A84FF;
+  outline-offset: 2px;
 }
 
-.text-base {
-  font-size: 1rem;
-}
-
-.text-xs {
-  font-size: 0.85rem;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 #app {

@@ -16,7 +16,17 @@ export default {
         'ios-dark-bg': '#121214',
         'ios-dark-card': '#242426',
         'ios-dark-elevated': '#2F2F33',
-        'ios-dark-separator': '#3C3C3F'
+        'ios-dark-separator': '#3C3C3F',
+        'ios-bg': '#F2F2F7',
+        'ios-label': '#1C1C1E',
+        'ios-dark-secondary': '#8E8E93'
+      },
+      fontSize: {
+        xs: ['0.85rem', '1rem'],
+        sm: ['0.95rem', '1.25rem']
+      },
+      boxShadow: {
+        card: '0 1px 3px rgba(0,0,0,0.08)'
       },
       fontFamily: {
         sans: [
@@ -32,15 +42,6 @@ export default {
       borderRadius: {
         '2xl': '1rem',
         '3xl': '1.5rem'
-      },
-      animation: {
-        'spin-reverse': 'spin-reverse 1s linear infinite'
-      },
-      keyframes: {
-        'spin-reverse': {
-          from: { transform: 'rotate(0deg)' },
-          to: { transform: 'rotate(-360deg)' }
-        }
       }
     }
   },

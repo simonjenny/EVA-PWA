@@ -658,7 +658,7 @@ function increaseMaxDepartures() {
 
     <!-- ── QR-Export Modal ── -->
     <Teleport to="body">
-      <div v-if="showQrModal" class="fixed inset-0 z-50 flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showQrModal = false">
+      <div v-if="showQrModal" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showQrModal = false">
         <div class="bg-white dark:bg-ios-dark-card rounded-3xl p-6 w-full max-w-xs flex flex-col items-center gap-4" style="box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
           <h2 class="text-base font-semibold text-ios-dark dark:text-white">Einstellungen exportieren</h2>
           <p class="text-xs text-ios-secondary text-center">Kamera-App scannen (neues Gerät) · oder URL kopieren und in dieser App importieren.</p>
@@ -673,7 +673,7 @@ function increaseMaxDepartures() {
 
     <!-- ── Import Modal ── -->
     <Teleport to="body">
-      <div v-if="showImportModal" class="fixed inset-0 z-50 flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showImportModal = false">
+      <div v-if="showImportModal" class="fixed inset-0 z-[200] flex items-center justify-center p-6" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" @click.self="showImportModal = false">
         <div class="bg-white dark:bg-ios-dark-card rounded-3xl p-6 w-full max-w-xs flex flex-col gap-4" style="box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
           <h2 class="text-base font-semibold text-ios-dark dark:text-white">Einstellungen importieren</h2>
           <p class="text-xs text-ios-secondary">Export-URL oder den reinen Base64-Code hier einfügen.</p>

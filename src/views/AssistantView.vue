@@ -315,7 +315,7 @@ onMounted(scrollToBottom)
 </script>
 
 <template>
-  <div class="flex flex-col bg-ios-secondary dark:bg-ios-dark" style="position:fixed;top:0;left:0;right:0;bottom:70px;overflow:hidden;">
+  <div class="flex flex-col bg-ios-gray dark:bg-ios-dark-bg" style="position:fixed;top:0;left:0;right:0;bottom:70px;overflow:hidden;">
 
     <!-- Unified scroll container: header + content scroll together -->
     <div ref="messagesEl" class="flex-1 overflow-y-auto overscroll-y-contain">
@@ -334,7 +334,7 @@ onMounted(scrollToBottom)
         </div>
         <div>
           <p class="text-gray-900 dark:text-white font-medium text-lg">API Key fehlt</p>
-          <p class="text-ios-gray text-sm mt-1">Bitte OpenRouter API Key und Modell in den Einstellungen konfigurieren.</p>
+          <p class="text-ios-secondary text-sm mt-1">Bitte OpenRouter API Key und Modell in den Einstellungen konfigurieren.</p>
         </div>
         <button @click="router.push('/settings')" class="bg-ios-blue text-white px-6 py-2.5 rounded-full font-medium active:opacity-80">
           Zu den Einstellungen
@@ -350,7 +350,7 @@ onMounted(scrollToBottom)
               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" fill="currentColor"/>
             </svg>
           </div>
-          <p class="text-ios-gray text-sm">Abfahrten, Verbindungen oder Störungen im BVB-Netz.</p>
+          <p class="text-ios-secondary text-sm">Abfahrten, Verbindungen oder Störungen im BVB-Netz.</p>
         </div>
 
         <div v-for="(msg, i) in store.chatHistory" :key="i" class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
@@ -378,7 +378,7 @@ onMounted(scrollToBottom)
               >
                 <div class="flex-1 min-w-0">
                   <!-- Start → Ziel -->
-                  <div class="flex items-center gap-1.5 mb-2 text-xs text-ios-gray font-medium truncate">
+                  <div class="flex items-center gap-1.5 mb-2 text-xs text-ios-secondary font-medium truncate">
                     <span class="truncate">{{ getTripSummary(trip)?.origin }}</span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="flex-shrink-0">
                       <path d="M5 12h14M14 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -390,14 +390,14 @@ onMounted(scrollToBottom)
                     <span class="text-base font-semibold text-ios-dark dark:text-white tabular-nums">
                       {{ getTripSummary(trip)?.depTime }}
                     </span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="text-ios-gray flex-shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="text-ios-secondary flex-shrink-0">
                       <path d="M5 12h14M14 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                     <span class="text-base font-semibold text-ios-dark dark:text-white tabular-nums">
                       {{ getTripSummary(trip)?.arrTime }}
                     </span>
-                    <span class="text-xs text-ios-gray">{{ getTripSummary(trip)?.duration }}</span>
-                    <span v-if="getTripSummary(trip)?.changes > 0" class="text-xs text-ios-gray">· {{ getTripSummary(trip)?.changes }}×</span>
+                    <span class="text-xs text-ios-secondary">{{ getTripSummary(trip)?.duration }}</span>
+                    <span v-if="getTripSummary(trip)?.changes > 0" class="text-xs text-ios-secondary">· {{ getTripSummary(trip)?.changes }}×</span>
                   </div>
                   <!-- Linien-Badges -->
                   <div class="flex flex-wrap gap-1">
@@ -409,7 +409,7 @@ onMounted(scrollToBottom)
                     >{{ line.number }}</span>
                   </div>
                 </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-ios-gray flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-ios-secondary flex-shrink-0">
                   <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
@@ -419,9 +419,9 @@ onMounted(scrollToBottom)
 
         <div v-if="loading" class="flex justify-start">
           <div class="bg-white dark:bg-ios-dark-card px-4 py-3 rounded-2xl rounded-bl-md shadow-sm flex gap-1.5 items-center">
-            <span class="w-2 h-2 rounded-full bg-ios-gray animate-bounce" style="animation-delay:0ms"></span>
-            <span class="w-2 h-2 rounded-full bg-ios-gray animate-bounce" style="animation-delay:150ms"></span>
-            <span class="w-2 h-2 rounded-full bg-ios-gray animate-bounce" style="animation-delay:300ms"></span>
+            <span class="w-2 h-2 rounded-full bg-ios-secondary animate-bounce" style="animation-delay:0ms"></span>
+            <span class="w-2 h-2 rounded-full bg-ios-secondary animate-bounce" style="animation-delay:150ms"></span>
+            <span class="w-2 h-2 rounded-full bg-ios-secondary animate-bounce" style="animation-delay:300ms"></span>
           </div>
         </div>
 
@@ -445,7 +445,7 @@ onMounted(scrollToBottom)
         :disabled="loading"
         placeholder="Nachricht eingeben…"
         rows="1"
-        class="flex-1 bg-ios-secondary dark:bg-ios-dark rounded-2xl px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-ios-gray resize-none outline-none leading-relaxed disabled:opacity-50"
+        class="flex-1 bg-ios-gray dark:bg-ios-dark-bg rounded-2xl px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-ios-secondary resize-none outline-none leading-relaxed disabled:opacity-50"
         style="max-height:120px;overflow-y:auto;touch-action:pan-y;"
         @input="e => { e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,120)+'px' }"
       />
