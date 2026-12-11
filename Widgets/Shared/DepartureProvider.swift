@@ -34,18 +34,21 @@ struct DepartureProvider: AppIntentTimelineProvider {
         return Timeline(entries: entries, policy: .after(NextDepartures.reloadDate(slots: slots, now: now)))
     }
 
-    private func resolveStop(_ c: DepartureIntent) -> Stop? {
+    private func resolveStop(_ c: DepartureIntent) async -> Stop? {
         let data = SettingsPersistence().load()
         let all = data.stops + [data.homeStop].compactMap { $0 }
         if let id = c.stop?.id, let s = all.first(where: { $0.id == id }) { return s }
         // Nichts gewählt: nächste Haltestelle (wie in der App zuoberst), sonst die erste der Liste.
         // ponytail: letzte bekannte Position des Systems; ohne Berechtigung/Fix gilt die Listenreihenfolge.
         let loc = CLLocationManager().location?.coordinate
-        return Geo.sorted(data.stops, lat: loc?.latitude, lon: loc?.longitude).first ?? data.homeStop
+        if let s = Geo.sorted(data.stops, lat: loc?.latitude, lon: loc?.longitude).first ?? data.homeStop { return s }
+        // Noch nichts synchronisiert: nächste Haltestelle per GPS (wie die „In der Nähe“-Karte).
+        guard let loc, let n = try? await EFAClient.live.findNearestStops(lat: loc.latitude, lon: loc.longitude).first else { return nil }
+        return Stop(stopId: n.id, stopName: n.name, lat: n.lat, lon: n.lon)
     }
 
     private func load(_ c: DepartureIntent, now: Date) async -> [DepartureEntry] {
-        guard let stop = resolveStop(c) else {
+        guard let stop = await resolveStop(c) else {
             return [DepartureEntry(date: now, stopName: "", departures: [], status: .noStop, configuration: c)]
         }
         do {
