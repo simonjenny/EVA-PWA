@@ -26,9 +26,6 @@ struct SettingsView: View {
                     }
                     .padding(.bottom, 12)
 
-                    SectionLabel("ÖV-Assistent")
-                    AssistantSettingsCard().padding(.bottom, 12)
-
                     SectionLabel("Reiseplaner")
                     SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
                         if let home = settings.homeStop {
@@ -250,107 +247,35 @@ struct StopConfigCard: View {
     }
 }
 
-/// Karte „ÖV-Assistent“: OpenRouter-Key, Modell, Chatverlauf.
-struct AssistantSettingsCard: View {
-    @Environment(AssistantStore.self) private var store
-    var client: OpenRouterClient = .live
-
-    @State private var key = ""
-    @State private var reveal = false
-    @State private var models: [ModelInfo] = []
-    @State private var loading = false
-    @State private var error: String?
-    @State private var confirmClear = false
-
-    private var options: [ModelInfo] {
-        store.model.isEmpty || models.contains { $0.id == store.model } ? models : [ModelInfo(id: store.model, name: store.model)] + models
-    }
-
-    var body: some View {
-        SettingsCard("OpenRouter API Key", footer: "Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
-            HStack(spacing: 8) {
-                Group {
-                    if reveal { TextField("sk-or-…", text: $key) } else { SecureField("sk-or-…", text: $key) }
-                }
-                .font(.system(size: 16)).textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .onChange(of: key) {
-                    store.setApiKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
-                    models = []; error = nil
-                }
-                Button { reveal.toggle() } label: {
-                    Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
-                }
-                .padding(.vertical, -8).padding(.trailing, -8)
-                .accessibilityLabel(Text(reveal ? "API Key verbergen" : "API Key anzeigen"))
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .padding(12)
-
-            Divider().overlay(PWA.separator.opacity(0.4))
-            Text("Modell").font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
-                .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 12)
-            Group {
-                if loading {
-                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Modelle werden geladen…") }
-                        .foregroundStyle(PWA.secondary)
-                } else if !options.isEmpty {
-                    Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
-                        if store.model.isEmpty { Text("Modell wählen…").tag("") }
-                        ForEach(options) { Text($0.name).tag($0.id) }
-                    }
-                    .labelsHidden().pickerStyle(.menu).tint(PWA.label)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12).frame(minHeight: 44)
-                    .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                } else {
-                    HStack {
-                        Text(store.model.isEmpty ? "Kein Modell ausgewählt" : store.model).foregroundStyle(PWA.secondary).lineLimit(1)
-                        Spacer()
-                        Button("Laden") { Task { await loadModels() } }
-                            .foregroundStyle(PWA.blue).fontWeight(.medium).frame(minHeight: 44)
-                            .disabled(store.apiKey.isEmpty)
-                    }
-                }
-            }
-            .font(.system(size: 14.4)).padding(.horizontal, 12).padding(.bottom, 12)
-            if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
-
-            Divider().overlay(PWA.separator.opacity(0.4))
-            Button { confirmClear = true } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "trash").font(.system(size: 16)).foregroundStyle(.red)
-                    Text("Chatverlauf löschen").font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red)
-                    Spacer()
-                    if !store.history.isEmpty {
-                        Text("\(store.history.count) Nachrichten").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
-                    }
-                }
-                .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).disabled(store.history.isEmpty).opacity(store.history.isEmpty ? 0.4 : 1)
-            .confirmationDialog("Chatverlauf löschen?", isPresented: $confirmClear, titleVisibility: .visible) {
-                Button("Löschen", role: .destructive) { store.clearHistory() }
-            }
-        }
-        .onAppear {
-            key = store.apiKey
-            if !key.isEmpty && models.isEmpty { Task { await loadModels() } }
-        }
-    }
-
-    private func loadModels() async {
-        loading = true; error = nil
-        defer { loading = false }
-        do {
-            models = try await client.fetchToolCapableModels(apiKey: store.apiKey)
-            if store.model.isEmpty, let first = models.first { store.setModel(first.id) }
-        } catch { self.error = String(localized: "Modelle konnten nicht geladen werden – API Key prüfen") }
-    }
-}
-
 #Preview {
     SettingsView()
         .environment(SettingsStore(persistence: .init(suiteName: "preview-settings")))
-        .environment(AssistantStore(defaults: UserDefaults(suiteName: "preview-settings")!))
+}
+
+/// Einfacher Umbruch-Container für Chips.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(proposal.width ?? 300, subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let r = arrange(bounds.width, subviews)
+        for (i, f) in r.frames.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + f.minX, y: bounds.minY + f.minY), proposal: .unspecified)
+        }
+    }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, maxW: CGFloat = 0
+        for s in subviews {
+            let sz = s.sizeThatFits(.unspecified)
+            if x > 0, x + sz.width > width { x = 0; y += rowH + spacing; rowH = 0 }
+            frames.append(CGRect(x: x, y: y, width: sz.width, height: sz.height))
+            x += sz.width + spacing; rowH = max(rowH, sz.height); maxW = max(maxW, x - spacing)
+        }
+        return (CGSize(width: maxW, height: y + rowH), frames)
+    }
 }
