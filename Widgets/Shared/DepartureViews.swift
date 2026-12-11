@@ -3,7 +3,7 @@ import EVAUI
 import SwiftUI
 import WidgetKit
 
-/// Eine Zeile (mittleres Widget): Badge, Richtung, grosse Restzeit in Dringlichkeitsfarbe.
+/// Eine Zeile (mittleres Widget): Badge, Richtung, grosse Restzeit; Zeilenhintergrund in der Linienfarbe.
 private struct Row: View {
     let dep: NextDeparture
     let now: Date
@@ -11,13 +11,15 @@ private struct Row: View {
 
     var body: some View {
         let m = dep.minutes(at: now)
-        HStack(spacing: 10) {
-            LineBadge(line: dep.line, style: dep.style, minWidth: compact ? 32 : 46)
-            Text(dep.direction).font(.subheadline.weight(.medium)).lineLimit(1)
+        HStack(spacing: 12) {
+            LineBadge(line: dep.line, style: dep.style, minWidth: 52)
+            Text(dep.direction).font(.system(size: 16, weight: .semibold)).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(Countdown.label(m)).font(.system(.body, design: .rounded).weight(.bold)).monospacedDigit()
+            Text(Countdown.label(m)).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
                 .foregroundStyle(Countdown.urgency(m).color).fixedSize()
         }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(dep.style.backgroundColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(m))"))
     }
@@ -75,7 +77,7 @@ struct DepartureWidgetView: View {
             switch family {
             #if os(iOS)
             case .systemSmall: small
-            case .systemMedium: list(limit: 4, compact: false)
+            case .systemMedium: list(limit: 2, compact: false)
             #endif
             case .accessoryRectangular: list(limit: 2, compact: false, title: false)
             case .accessoryInline: inline
@@ -87,7 +89,12 @@ struct DepartureWidgetView: View {
             }
         }
         #if os(iOS)
-        .containerBackground(PWA.card, for: .widget)
+        .containerBackground(for: .widget) {
+            ZStack {
+                PWA.card
+                (entry.departures.first?.style.backgroundColor ?? PWA.blue).opacity(0.18)
+            }
+        }
         #else
         .containerBackground(.fill.tertiary, for: .widget)
         #endif
@@ -95,7 +102,8 @@ struct DepartureWidgetView: View {
 
     @ViewBuilder private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(entry.stopName).font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
+            Label(entry.stopName, systemImage: "mappin.circle.fill")
+                .font(.footnote.bold()).foregroundStyle(PWA.blue).lineLimit(1)
             if let d = entry.departures.first {
                 Hero(dep: d, next: entry.departures.dropFirst().first, now: entry.date)
             } else {
@@ -107,11 +115,10 @@ struct DepartureWidgetView: View {
     }
 
     private func list(limit: Int, compact: Bool, title: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: title ? 8 : 4) {
+        VStack(alignment: .leading, spacing: title ? 6 : 4) {
             if title {
-                Label(entry.stopName, systemImage: "mappin.and.ellipse")
-                    .font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
-                    .padding(.bottom, 2)
+                Label(entry.stopName, systemImage: "mappin.circle.fill")
+                    .font(.footnote.bold()).foregroundStyle(PWA.blue).lineLimit(1)
             }
             if entry.departures.isEmpty {
                 Message(entry: entry).font(.caption).foregroundStyle(.secondary)

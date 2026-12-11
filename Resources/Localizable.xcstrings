@@ -267,6 +267,9 @@
     "Chatverlauf löschen" : {
 
     },
+    "danach %@" : {
+
+    },
     "Darstellung" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -821,6 +824,9 @@
           }
         }
       }
+    },
+    "Min." : {
+
     },
     "Mit der Kamera-App scannen (neues Gerät) oder Link teilen und dort importieren." : {
       "localizations" : {
