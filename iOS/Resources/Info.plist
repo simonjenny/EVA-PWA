@@ -34,6 +34,9 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht.</string>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 </dict>
 </plist>
