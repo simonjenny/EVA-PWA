@@ -1,0 +1,74 @@
+import Foundation
+
+/// Störungsmeldung der BVB (Port von `getDisruptions()` in efa.js).
+public struct Disruption: Codable, Hashable, Sendable, Identifiable {
+    public var id: String
+    public var title: String
+    public var description: String
+    public var cause: String
+    public var validFrom: String?
+    public var validTo: String?
+    public var affectedLines: [String]
+    public var affectedStops: [String]
+}
+
+struct DisruptionEnvelope: Decodable {
+    var items: [Disruption]
+
+    enum K: String, CodingKey { case infos }
+    enum InfoK: String, CodingKey { case current }
+
+    init(from decoder: Decoder) throws {
+        let infos = try? decoder.container(keyedBy: K.self).nestedContainer(keyedBy: InfoK.self, forKey: .infos)
+        items = infos?.lenientArray(Raw.self, .current).map(\.value) ?? []
+    }
+
+    struct Raw: Decodable {
+        var value: Disruption
+        enum K: String, CodingKey { case id, urlText, content, properties, timestamps, affected }
+        struct Props: Decodable { var additionalContent: String?; var genericParams: [String: JSONValue]? }
+        struct Stamps: Decodable {
+            var validity: [Span]
+            struct Span: Decodable { var from: String?; var to: String? }
+            enum K: String, CodingKey { case validity }
+            init(from d: Decoder) throws { validity = try d.container(keyedBy: K.self).lenientArray(Span.self, .validity) }
+        }
+        struct Affected: Decodable {
+            var lines: [Line]; var stops: [StopRef]
+            enum K: String, CodingKey { case lines, stops }
+            init(from d: Decoder) throws {
+                let c = try d.container(keyedBy: K.self)
+                lines = c.lenientArray(Line.self, .lines); stops = c.lenientArray(StopRef.self, .stops)
+            }
+        }
+        struct Line: Decodable { var number: String?; var name: String? }
+        struct StopRef: Decodable { var name: String? }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: K.self)
+            let props = try? c.decodeIfPresent(Props.self, forKey: .properties)
+            let span = (try? c.decodeIfPresent(Stamps.self, forKey: .timestamps))?.validity.first
+            let aff = try? c.decodeIfPresent(Affected.self, forKey: .affected)
+            let lines = aff?.lines ?? [], stops = aff?.stops ?? []
+            value = Disruption(
+                id: c.lenientString(.id) ?? UUID().uuidString,
+                title: c.lenientString(.urlText) ?? "",
+                description: firstNonEmpty(props?.additionalContent, c.lenientString(.content)),
+                cause: props?.genericParams?["AlertCause"]?.string ?? "",
+                validFrom: span?.from, validTo: span?.to,
+                affectedLines: lines.compactMap { firstNonEmpty($0.number, $0.name).nilIfEmpty },
+                affectedStops: stops.compactMap { $0.name?.nilIfEmpty })
+        }
+    }
+}
+
+private extension String { var nilIfEmpty: String? { isEmpty ? nil : self } }
+
+extension EFAClient {
+    public static let disruptionsURL = URL(string: "https://ems.ivi.bvb.ch/addinfo/nvbw/bvb_homepage_device")!
+
+    /// Aktuelle Störungen und Baustellen im BVB-Netz.
+    public func getDisruptions() async throws -> [Disruption] {
+        try await fetch(DisruptionEnvelope.self, Self.disruptionsURL).items
+    }
+}

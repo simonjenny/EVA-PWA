@@ -41,3 +41,7 @@ Xcode 27.2 (iOS-/watchOS-SDK 27.2), `xcodegen generate`:
 - Englisch: Katalog (`Resources/Localizable.xcstrings`) enthält Übersetzungen; Texte mit Interpolation in Xcode auf korrekte Platzhalter (`%@`/`%lld`) prüfen (Xcode markiert veraltete/neue Einträge).
 - Assistent (OpenRouter) und `getDisruptions` der PWA bewusst nicht portiert.
 - Watch-Widgets lesen die Einstellungen aus dem App-Group-Container der Watch (nach dem ersten Sync vom iPhone).
+
+## Update: ÖV-Assistent portiert
+
+Der ÖV-Assistent (4. Tab) ist jetzt vollständig portiert: OpenRouter-Client, Tool-Loop (max. 5 Runden, Tools search_stops/get_departures/plan_trip/get_disruptions/get_nearest_stop), `getDisruptions()`, Markdown-Rendering, Verbindungskarten, Einstellungsabschnitt (API-Key im Schlüsselbund, Modellwahl, Verlauf löschen). Frühere Aussagen, der Assistent sei bewusst nicht portiert, gelten nicht mehr. Max-Abfahrten nutzt wie die PWA die Auswahl 1/3/5/7/9. API-Key und Chatverlauf bleiben lokal auf dem iPhone (nicht App Group, nicht Watch).

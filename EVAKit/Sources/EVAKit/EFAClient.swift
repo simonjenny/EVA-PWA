@@ -22,7 +22,7 @@ public enum EFAError: Error, Equatable, LocalizedError, Sendable {
 public struct EFAClient: Sendable {
     public typealias Transport = @Sendable (URL) async throws -> Data
 
-    private let transport: Transport
+    let transport: Transport
 
     public init(transport: @escaping Transport) { self.transport = transport }
 
@@ -52,10 +52,9 @@ public struct EFAClient: Sendable {
 
     private static let coordFormat = ("coordOutputFormat", "WGS84[DD.DDDDD]")
 
-    func fetch<T: Decodable>(_ type: T.Type, _ url: URL) async throws -> T {
-        let data: Data
+    func fetchData(_ url: URL) async throws -> Data {
         do {
-            data = try await transport(url)
+            return try await transport(url)
         } catch let e as EFAError {
             throw e
         } catch let e as URLError {
@@ -68,6 +67,10 @@ public struct EFAClient: Sendable {
         } catch {
             throw EFAError.network
         }
+    }
+
+    func fetch<T: Decodable>(_ type: T.Type, _ url: URL) async throws -> T {
+        let data = try await fetchData(url)
         do { return try JSONDecoder().decode(T.self, from: data) } catch { throw EFAError.decoding }
     }
 

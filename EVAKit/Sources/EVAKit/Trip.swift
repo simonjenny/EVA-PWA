@@ -263,17 +263,33 @@ struct TripEnvelope: Decodable {
 
 extension EFAClient {
     /// XSLT_TRIP_REQUEST2. `arrival == true` → itdTripDateTimeDepArr=arr.
-    public func planTrip(originId: String, destinationId: String, at date: Date, arrival: Bool = false) async throws -> [Trip] {
+    func tripURL(originId: String, destinationId: String, at date: Date, arrival: Bool) -> URL {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = EFA.timeZone
         let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let d = String(format: "%04d%02d%02d", c.year!, c.month!, c.day!)
         let t = String(format: "%02d%02d", c.hour!, c.minute!)
-        let url = Self.url("XSLT_TRIP_REQUEST2", [
+        return Self.url("XSLT_TRIP_REQUEST2", [
             ("outputFormat", "JSON"), ("language", "de"), ("sessionID", "0"),
             ("type_origin", "stop"), ("name_origin", originId),
             ("type_destination", "stop"), ("name_destination", destinationId),
             ("itdDate", d), ("itdTime", t), ("itdTripDateTimeDepArr", arrival ? "arr" : "dep"),
         ])
+    }
+
+    public func planTrip(originId: String, destinationId: String, at date: Date, arrival: Bool = false) async throws -> [Trip] {
+        let url = tripURL(originId: originId, destinationId: destinationId, at: date, arrival: arrival)
         return Trip.propagateInfos(try await fetch(TripEnvelope.self, url).trips)
+    }
+
+    /// Wie `planTrip`, liefert zusätzlich das rohe Trip-JSON (für den Assistenten-Chatverlauf).
+    public func planTripRaw(originId: String, destinationId: String, at date: Date, arrival: Bool = false) async throws -> [(trip: Trip, raw: Data)] {
+        let data = try await fetchData(tripURL(originId: originId, destinationId: destinationId, at: date, arrival: arrival))
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw EFAError.decoding }
+        let items: [Any] = (obj["trips"] as? [Any]) ?? (obj["trips"].map { [$0] } ?? [])
+        return items.compactMap { item in
+            guard let raw = try? JSONSerialization.data(withJSONObject: item),
+                  let trip = try? JSONDecoder().decode(Trip.self, from: raw) else { return nil }
+            return (trip, raw)
+        }
     }
 }

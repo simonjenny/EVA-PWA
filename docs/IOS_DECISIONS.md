@@ -30,3 +30,7 @@
 - Durchgeführt: `swift build` von EVAKit/EVAUI (macOS-SDK, Swift 6) ohne Warnungen; die 50 XCTest-Tests liefen über einen lokalen Mini-XCTest-Shim (50 Tests, 199 Assertions, 0 Fehler);
   `swiftc -typecheck` der App-/Watch-/Widget-Quellen gegen das macOS-SDK; `xcodegen generate`.
 - Blinde Flecken dieser Prüfung (nur von Hand gelesen): `#if os(iOS)`-Code (VisionKit-Scanner, UIPasteboard, `fullScreenCover`), `WatchSync`/WatchConnectivity, `accessory*`-Widgetfamilien, `#Preview`-Makros, Signierung/Embedding der Watch-/Widget-Targets.
+
+## Update: ÖV-Assistent portiert
+
+Der ÖV-Assistent (4. Tab) ist jetzt vollständig portiert: OpenRouter-Client, Tool-Loop (max. 5 Runden, Tools search_stops/get_departures/plan_trip/get_disruptions/get_nearest_stop), `getDisruptions()`, Markdown-Rendering, Verbindungskarten, Einstellungsabschnitt (API-Key im Schlüsselbund, Modellwahl, Verlauf löschen). Frühere Aussagen, der Assistent sei bewusst nicht portiert, gelten nicht mehr. Max-Abfahrten nutzt wie die PWA die Auswahl 1/3/5/7/9. API-Key und Chatverlauf bleiben lokal auf dem iPhone (nicht App Group, nicht Watch).

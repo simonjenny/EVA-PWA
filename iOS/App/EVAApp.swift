@@ -8,6 +8,7 @@ struct EVAApp: App {
     private let sync: WatchSync
     @State private var network = NetworkMonitor()
     @State private var location = LocationService()
+    @State private var assistant = AssistantStore()
 
     init() {
         let store = SettingsStore()
@@ -26,6 +27,7 @@ struct EVAApp: App {
                 .environment(settings)
                 .environment(network)
                 .environment(location)
+                .environment(assistant)
                 .preferredColorScheme(settings.appearance.colorScheme)
         }
     }

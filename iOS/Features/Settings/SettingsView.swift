@@ -2,7 +2,7 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-/// Einstellungen (Port von SettingsView.vue ohne den ÖV-Assistenten).
+/// Einstellungen (Port von SettingsView.vue).
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
 
@@ -40,6 +40,8 @@ struct SettingsView: View {
                     Text("Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.")
                 }
 
+                AssistantSettingsSection()
+
                 Section {
                     Picker("Automatisch aktualisieren", selection: $settings.refreshInterval) {
                         ForEach(SettingsData.refreshChoices, id: \.self) { s in
@@ -48,8 +50,10 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityLabel(Text("Automatisch aktualisieren"))
-                    Stepper("Maximale Abfahrten: \(settings.maxDepartures)",
-                            value: $settings.maxDepartures, in: SettingsData.maxDeparturesRange)
+                    Picker("Maximale Abfahrten", selection: $settings.maxDepartures) {
+                        ForEach(SettingsData.maxDepartureChoices, id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    .pickerStyle(.segmented)
                 } header: {
                     Text("Abfahrten")
                 } footer: {
@@ -142,7 +146,7 @@ struct StopFilterView: View {
         .toolbar {
             if let stop, !stop.filters.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Alle zurücksetzen", role: .destructive) {
+                    Button("Alle abwählen", role: .destructive) {
                         for f in stop.filters { settings.removeFilter(stopID: stop.id, filterID: f.id) }
                     }
                 }
@@ -161,4 +165,67 @@ struct StopFilterView: View {
 
 #Preview {
     SettingsView().environment(SettingsStore(persistence: .init(suiteName: "preview-settings")))
+}
+
+/// Abschnitt „ÖV-Assistent“: OpenRouter-Key, Modell, Chatverlauf.
+struct AssistantSettingsSection: View {
+    @Environment(AssistantStore.self) private var store
+    var client: OpenRouterClient = .live
+
+    @State private var key = ""
+    @State private var reveal = false
+    @State private var models: [ModelInfo] = []
+    @State private var loading = false
+    @State private var error: String?
+    @State private var confirmClear = false
+
+    private var options: [ModelInfo] {
+        store.model.isEmpty || models.contains { $0.id == store.model } ? models : [ModelInfo(id: store.model, name: store.model)] + models
+    }
+
+    var body: some View {
+        Section {
+            HStack {
+                Group {
+                    if reveal { TextField("sk-or-…", text: $key) } else { SecureField("sk-or-…", text: $key) }
+                }
+                .textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .onChange(of: key) { store.setApiKey(key.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel(Text(reveal ? "API Key verbergen" : "API Key anzeigen"))
+            }
+            if !options.isEmpty {
+                Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
+                    if store.model.isEmpty { Text("Modell wählen…").tag("") }
+                    ForEach(options) { Text($0.name).tag($0.id) }
+                }
+            }
+            Button {
+                Task { await loadModels() }
+            } label: {
+                HStack { Text(models.isEmpty ? "Modelle laden" : "Modelle neu laden"); if loading { ProgressView() } }
+            }
+            .disabled(store.apiKey.isEmpty || loading)
+            if let error { Text(error).font(.footnote).foregroundStyle(.red) }
+            if !store.history.isEmpty {
+                Button("Chatverlauf löschen (\(store.history.count))", role: .destructive) { confirmClear = true }
+                    .confirmationDialog("Chatverlauf löschen?", isPresented: $confirmClear, titleVisibility: .visible) {
+                        Button("Löschen", role: .destructive) { store.clearHistory() }
+                    }
+            }
+        } header: {
+            Text("ÖV-Assistent")
+        } footer: {
+            Text("Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt.")
+        }
+        .onAppear { key = store.apiKey }
+    }
+
+    private func loadModels() async {
+        loading = true; error = nil
+        defer { loading = false }
+        do { models = try await client.fetchToolCapableModels(apiKey: store.apiKey) }
+        catch { self.error = (error as? LocalizedError)?.errorDescription ?? String(localized: "Modelle konnten nicht geladen werden") }
+    }
 }

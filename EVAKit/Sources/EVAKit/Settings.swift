@@ -49,6 +49,8 @@ public enum Appearance: String, Codable, CaseIterable, Sendable {
 public struct SettingsData: Codable, Equatable, Sendable {
     public static let refreshChoices = [15, 30, 60, 120]
     public static let maxDeparturesRange = 1...10
+    /// Auswahl wie in der PWA (Chips).
+    public static let maxDepartureChoices = [1, 3, 5, 7, 9]
 
     public var stops: [Stop] = []
     public var homeStop: Stop?
