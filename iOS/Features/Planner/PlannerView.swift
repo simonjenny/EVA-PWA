@@ -80,7 +80,8 @@ struct PlannerView: View {
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 16)
-        .background(PWA.card.shadow(.drop(color: PWA.separator.opacity(0.4), radius: 0, y: 1)).ignoresSafeArea(edges: .top))
+        .background(alignment: .top) { PWA.card.ignoresSafeArea(edges: .top) }
+        .overlay(alignment: .bottom) { Rectangle().fill(PWA.separator).frame(height: 0.5) }
     }
 
     private func roundButton(_ symbol: String, label: String, busy: Bool = false, action: @escaping () -> Void) -> some View {
