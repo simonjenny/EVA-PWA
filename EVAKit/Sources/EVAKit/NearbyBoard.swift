@@ -18,8 +18,9 @@ public final class NearbyBoard {
     public func update(lat: Double?, lon: Double?, configured: [Stop], maxDepartures: Int) async {
         guard let lat, let lon else { stop = nil; return }
         do {
-            guard let nearest = try await client.findNearestStop(lat: lat, lon: lon),
-                  !configured.contains(where: { $0.stopId == nearest.id }) else { stop = nil; return }
+            // Nächste Haltestelle, die noch nicht konfiguriert ist (die PWA zeigt sonst nichts an).
+            guard let nearest = try await client.findNearestStops(lat: lat, lon: lon)
+                .first(where: { p in !configured.contains { $0.stopId == p.id } }) else { stop = nil; return }
             stop = nearest
             if expanded { await fetchDepartures(maxDepartures: maxDepartures) }
         } catch {

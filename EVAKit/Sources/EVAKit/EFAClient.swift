@@ -137,16 +137,22 @@ public struct EFAClient: Sendable {
 
     /// XML_COORD_REQUEST – nächste Haltestelle im Umkreis von 1 km.
     public func findNearestStop(lat: Double, lon: Double) async throws -> StopResult? {
+        try await findNearestStops(lat: lat, lon: lon).first
+    }
+
+    /// Bis zu 5 Haltestellen im Umkreis von 1 km, nächste zuerst.
+    public func findNearestStops(lat: Double, lon: Double) async throws -> [StopResult] {
         let url = Self.url("XML_COORD_REQUEST", [
             ("outputFormat", "JSON"),
             ("coord", String(format: "%.6f:%.6f:WGS84", locale: Locale(identifier: "en_US_POSIX"), lon, lat)),
             Self.coordFormat, ("type_1", "STOP"), ("radius_1", "1000"), ("max_1", "5"), ("inclFilter", "1"),
         ])
-        guard let pin = try await fetch(CoordEnvelope.self, url).pins.first(where: { $0.type == "STOP" }) else { return nil }
-        let fullName = firstNonEmpty(pin.attrs["STOP_NAME_WITH_PLACE"],
-                                     (pin.locality.isEmpty ? "" : pin.locality + ", ") + pin.desc)
-        let ll = parseLonLat(pin.coords)
-        return StopResult(id: firstNonEmpty(pin.stateless, pin.id), name: fullName,
-                          place: pin.locality, lat: ll?.lat, lon: ll?.lon)
+        return try await fetch(CoordEnvelope.self, url).pins.filter { $0.type == "STOP" }.map { pin in
+            let fullName = firstNonEmpty(pin.attrs["STOP_NAME_WITH_PLACE"],
+                                         (pin.locality.isEmpty ? "" : pin.locality + ", ") + pin.desc)
+            let ll = parseLonLat(pin.coords)
+            return StopResult(id: firstNonEmpty(pin.stateless, pin.id), name: fullName,
+                              place: pin.locality, lat: ll?.lat, lon: ll?.lon)
+        }
     }
 }
