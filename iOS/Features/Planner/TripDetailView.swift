@@ -10,25 +10,22 @@ struct TripDetailView: View {
     var date: Date = Date()
 
     var body: some View {
-        List {
-          Group {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(trip.departure?.name ?? "?") → \(trip.arrival?.name ?? "?")").font(.headline)
-                    Text("\(trip.departure?.dateTime?.label ?? "–") – \(trip.arrival?.dateTime?.label ?? "–")  ·  \(trip.durationLabel ?? "–")")
-                        .monospacedDigit().foregroundStyle(.secondary)
+        ScrollView {
+            VStack(spacing: 0) {
+                header
+                VStack(spacing: 0) {
+                    ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
+                        LegTimeline(leg: leg, prev: i > 0 ? trip.legs[i - 1] : nil,
+                                    next: i + 1 < trip.legs.count ? trip.legs[i + 1] : nil)
+                    }
                 }
-                .accessibilityElement(children: .combine)
+                .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 24)
             }
-            ForEach(Array(trip.legs.enumerated()), id: \.offset) { _, leg in
-                LegSection(leg: leg)
-            }
-          }
-          .listRowBackground(PWA.card)
         }
-        .scrollContentBackground(.hidden).pwaPage()
-        .navigationTitle("Reisedetails")
+        .pwaPage()
+        .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
+        .toolbarBackground(PWA.card, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: trip.shareText(shareURL: shareURL), subject: Text("Reiseverbindung")) {
@@ -36,6 +33,27 @@ struct TripDetailView: View {
                 }
             }
         }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reisedetails").font(.system(size: 30, weight: .bold)).tracking(-0.4)
+                .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                Text(trip.departure?.dateTime?.label ?? "–").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.label)
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                Text(trip.arrival?.dateTime?.label ?? "–").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.label)
+                Text("·"); Text(trip.durationLabel ?? "–"); Text("·")
+                Text(trip.changes == 0 ? String(localized: "Direkt")
+                     : trip.changes == 1 ? String(localized: "1 Umstieg") : String(localized: "\(trip.changes) Umstiege"))
+            }
+            .font(.system(size: 14)).foregroundStyle(PWA.secondary).monospacedDigit()
+            .accessibilityElement(children: .combine)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.bottom, 16)
+        .background(alignment: .top) { PWA.card.ignoresSafeArea(edges: .top) }
+        .overlay(alignment: .bottom) { Rectangle().fill(PWA.separator).frame(height: 0.5) }
     }
 
     /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
@@ -53,54 +71,165 @@ struct TripDetailView: View {
     }
 }
 
-private struct LegSection: View {
+/// Timeline wie PWA: [Zeit 48] [Punkt+Linie 24] [Inhalt].
+private struct LegTimeline: View {
     let leg: TripLeg
+    let prev: TripLeg?
+    let next: TripLeg?
     @State private var showStops = false
+    @State private var openDisruptions: Set<Int> = []
+
+    private var color: Color { leg.style.backgroundColor }
 
     var body: some View {
-        Section {
-            HStack(spacing: 10) {
-                if leg.isWalk {
-                    Image(systemName: "figure.walk").frame(minWidth: 36)
-                    Text(leg.timeMinute.map { "Fussweg · \($0) Min." } ?? "Fussweg")
+        if leg.isWalk { walk } else { transit }
+    }
+
+    private var walk: some View {
+        HStack(alignment: .center, spacing: 0) {
+            Color.clear.frame(width: 48)
+            DashedLine().frame(width: 24)
+            HStack(spacing: 8) {
+                Image(systemName: "figure.walk")
+                Text(leg.timeMinute.map { "Fussweg \($0) Min." } ?? "Fussweg").font(.system(size: 14))
+            }
+            .foregroundStyle(PWA.secondary).padding(.leading, 12).padding(.vertical, 12)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 48)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var transit: some View {
+        VStack(spacing: 0) {
+            row(time: leg.departure?.dateTime?.label ?? "–", dim: prev.map { !$0.isWalk } ?? false, top: .dot, bottom: .line) {
+                if prev == nil || prev!.isWalk {
+                    stopName(leg.departure)
                 } else {
-                    LineBadge(line: leg.line.isEmpty ? leg.modeLabel : leg.line, style: leg.style)
-                    VStack(alignment: .leading) {
-                        Text(leg.modeLabel).font(.caption).foregroundStyle(.secondary)
-                        if !leg.destination.isEmpty { Text("→ \(leg.destination)").font(.subheadline) }
+                    Text("Abfahrt").font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                }
+            }
+            row(time: nil, top: .line, bottom: .line) { info.padding(.vertical, 8) }
+            if showStops {
+                ForEach(Array(leg.intermediateStops.enumerated()), id: \.offset) { _, s in
+                    row(time: s.dateTime?.label, small: true, top: .line, bottom: .ring) {
+                        Text(s.name).font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.vertical, 2)
                     }
                 }
             }
-            .accessibilityElement(children: .combine)
-            if let p = leg.departure { pointRow(p, symbol: "circle") }
-            if !leg.intermediateStops.isEmpty {
-                DisclosureGroup(isExpanded: $showStops) {
-                    ForEach(Array(leg.intermediateStops.enumerated()), id: \.offset) { _, s in
-                        Text(s.name).font(.subheadline).foregroundStyle(.secondary)
+            row(time: leg.arrival?.dateTime?.label ?? "–", top: .line, bottom: next == nil ? .none : .separator) {
+                VStack(alignment: .leading, spacing: 4) {
+                    stopName(leg.arrival)
+                    if let n = next, !n.isWalk {
+                        Text("Umstieg · Abfahrt \(n.departure?.dateTime?.label ?? "–")")
+                            .font(.system(size: 12)).foregroundStyle(PWA.secondary)
                     }
-                } label: { Text("\(leg.intermediateStops.count) Zwischenhalte") }
+                }
+                .padding(.bottom, 12)
             }
-            if let p = leg.arrival, leg.points.count > 1 { pointRow(p, symbol: "circle.fill") }
-            ForEach(Array(leg.disruptions.enumerated()), id: \.offset) { _, d in
-                DisclosureGroup {
-                    if !d.text.isEmpty { Text(d.text).font(.footnote) }
+        }
+    }
+
+    private var info: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(leg.line.isEmpty ? leg.modeLabel : leg.line).font(.system(size: 13, weight: .bold))
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(leg.style.backgroundColor, in: RoundedRectangle(cornerRadius: 8))
+                    .foregroundStyle(leg.style.textColor)
+                Text(leg.modeLabel).font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.label)
+                if !leg.destination.isEmpty {
+                    Text("→ \(leg.destination)").font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                }
+            }
+            ForEach(Array(leg.disruptions.enumerated()), id: \.offset) { i, d in
+                let open = openDisruptions.contains(i)
+                Button {
+                    if open { openDisruptions.remove(i) } else { openDisruptions.insert(i) }
                 } label: {
-                    Label(d.title, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(.yellow)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(d.title).font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.leading)
+                                .foregroundStyle(Color.yellow.opacity(0.9))
+                            if open, !d.text.isEmpty {
+                                Text(d.text).font(.system(size: 12)).foregroundStyle(PWA.secondary).multilineTextAlignment(.leading)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(.yellow)
+                            .rotationEffect(.degrees(open ? 180 : 0))
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 44)
+                    .background(Color.yellow.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.yellow.opacity(0.3)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(open ? Text("Ausgeklappt") : Text("Eingeklappt"))
+            }
+            if !leg.intermediateStops.isEmpty {
+                Button { withAnimation { showStops.toggle() } } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.down").font(.system(size: 11)).rotationEffect(.degrees(showStops ? 180 : 0))
+                        Text(showStops ? "Ausblenden" : "\(leg.intermediateStops.count) Zwischenstationen")
+                    }
+                    .font(.system(size: 13)).foregroundStyle(PWA.blue).frame(minHeight: 44)
                 }
             }
         }
     }
 
-    private func pointRow(_ p: TripPoint, symbol: String) -> some View {
-        HStack {
-            Image(systemName: symbol).imageScale(.small).foregroundStyle(leg.style.backgroundColor)
-            Text(p.dateTime?.label ?? "–").monospacedDigit().bold()
-            if let t = p.dateTime, t.delayMinutes > 0 { Text("+\(t.delayMinutes)").font(.caption.bold()).foregroundStyle(.red) }
-            Text(p.name)
-            Spacer()
-            if !p.platform.isEmpty { Text("Gl. \(p.platform)").font(.caption).foregroundStyle(.secondary) }
+    private func stopName(_ p: TripPoint?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(p?.name ?? "").font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.label)
+            if let pl = p?.platform, !pl.isEmpty {
+                Text("Gleis/Steig \(pl)").font(.system(size: 12)).foregroundStyle(PWA.secondary)
+            }
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    enum Mark { case dot, line, ring, separator, none }
+
+    private func row<C: View>(time: String?, dim: Bool = false, small: Bool = false, top: Mark, bottom: Mark,
+                              @ViewBuilder content: () -> C) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            Text(time ?? "").font(.system(size: small ? 12 : 15, weight: small ? .regular : .bold)).monospacedDigit()
+                .foregroundStyle(dim || small ? PWA.secondary : PWA.label)
+                .frame(width: 48, alignment: .trailing).padding(.trailing, 12).padding(.top, small ? 2 : 0)
+            Rail(color: color, top: top, bottom: bottom).frame(width: 24)
+            content().padding(.leading, 12).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private struct Rail: View {
+        let color: Color
+        let top: Mark
+        let bottom: Mark
+        var body: some View {
+            GeometryReader { g in
+                let x = g.size.width / 2
+                Path { p in
+                    if top == .line || top == .ring { p.move(to: .init(x: x, y: 0)); p.addLine(to: .init(x: x, y: 10)) }
+                    if bottom != .none { p.move(to: .init(x: x, y: 10)); p.addLine(to: .init(x: x, y: g.size.height)) }
+                }
+                .stroke(bottom == .separator ? PWA.separator : color, lineWidth: 1.5)
+                if top == .dot || top == .line && bottom != .ring {
+                    Circle().fill(color).frame(width: 12, height: 12).position(x: x, y: 10)
+                        .opacity(top == .dot || bottom == .separator || bottom == .none ? 1 : 0)
+                }
+                if bottom == .ring { Circle().stroke(color, lineWidth: 2).background(Circle().fill(PWA.background)).frame(width: 8, height: 8).position(x: x, y: 10) }
+            }
+        }
+    }
+}
+
+private struct DashedLine: View {
+    var body: some View {
+        GeometryReader { g in
+            Path { p in p.move(to: .init(x: g.size.width / 2, y: 0)); p.addLine(to: .init(x: g.size.width / 2, y: g.size.height)) }
+                .stroke(PWA.separator, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
+        }
     }
 }
 
