@@ -36,24 +36,24 @@ private struct Hero: View {
     var body: some View {
         let m = dep.minutes(at: now)
         let tint = Countdown.urgency(m).color
-        VStack(alignment: .leading, spacing: 6) {
-            Text(dep.line).font(.system(size: 26, weight: .heavy, design: .rounded))
+        VStack(alignment: .leading, spacing: 5) {
+            Text(dep.line).font(.system(size: 28, weight: .heavy, design: .rounded))
                 .foregroundStyle(dep.style.textColor).lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, 12).padding(.vertical, 2)
                 .background(dep.style.backgroundColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Text(dep.direction).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Text(dep.direction).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(m <= 0 ? String(localized: "Jetzt") : "\(m)")
-                    .font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                    .font(.system(size: 48, weight: .heavy, design: .rounded)).foregroundStyle(tint)
                     .minimumScaleFactor(0.6).lineLimit(1)
-                if m > 0 { Text("Min.").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(tint) }
+                if m > 0 { Text("Min.").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(tint) }
             }
             if let next {
-                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.caption).foregroundStyle(.secondary)
+                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(m))"))
     }
@@ -105,7 +105,8 @@ struct DepartureWidgetView: View {
     @ViewBuilder private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(entry.stopName, systemImage: "mappin.circle.fill")
-                .font(.footnote.bold()).foregroundStyle(PWA.blue).lineLimit(1)
+                .font(.system(size: 15, weight: .bold)).foregroundStyle(PWA.blue)
+                .lineLimit(1).minimumScaleFactor(0.8)
             if let d = entry.departures.first {
                 Hero(dep: d, next: entry.departures.dropFirst().first, now: entry.date)
             } else {
