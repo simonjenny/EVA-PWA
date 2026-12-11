@@ -13,6 +13,13 @@ struct DepartureEntry: TimelineEntry {
 struct DepartureProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> DepartureEntry { .sample }
 
+    #if os(watchOS)
+    // watchOS verlangt Empfehlungen für den Smart Stack; eine Standardkonfiguration genügt.
+    func recommendations() -> [AppIntentRecommendation<DepartureIntent>] {
+        [AppIntentRecommendation(intent: DepartureIntent(), description: "Abfahrten")]
+    }
+    #endif
+
     func snapshot(for configuration: DepartureIntent, in context: Context) async -> DepartureEntry {
         if context.isPreview { return .sample }
         return await load(configuration, now: Date()).first ?? .sample

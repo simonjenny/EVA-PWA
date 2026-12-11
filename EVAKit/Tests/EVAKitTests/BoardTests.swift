@@ -79,14 +79,15 @@ final class NearbyTests: XCTestCase {
 @MainActor
 final class BoardTests: XCTestCase {
     func test_failureKeepsLastKnownState() async throws {
-        nonisolated(unsafe) var fail = false
-        let c = EFAClient { _ in if fail { throw EFAError.offline }; return try fixture("dm") }
+        final class Flag: @unchecked Sendable { var on = false }
+        let fail = Flag()
+        let c = EFAClient { _ in if fail.on { throw EFAError.offline }; return try fixture("dm") }
         let board = DepartureBoard(client: c)
         let stop = Stop(stopId: "51000001", stopName: "Aeschenplatz")
         await board.fetch(stop, maxDepartures: 5)
         let before = board.state(for: stop)
         XCTAssertFalse(before.departures.isEmpty)
-        fail = true
+        fail.on = true
         await board.fetch(stop, maxDepartures: 5)
         let after = board.state(for: stop)
         XCTAssertTrue(after.departures == before.departures)

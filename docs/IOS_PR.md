@@ -17,7 +17,7 @@ Native Umsetzung der PWA «ÖV» (EFA-BW, Basel/BW) mit funktionaler Parität:
 Commits: Meilensteine 1–7 (`git log main..ios-app`).
 
 ## Setup
-1. Vollständiges **Xcode 16+** installieren (iOS 17 / watchOS 10 SDK), `brew install xcodegen`.
+1. **Xcode 16+** installieren (iOS 17 / watchOS 10 SDK), `brew install xcodegen`.
 2. `xcodegen generate` im Repo-Root → `OV.xcodeproj` (nicht eingecheckt, `project.yml` ist die Quelle).
 3. In `project.yml` `DEVELOPMENT_TEAM` setzen (für Geräte; Simulator braucht keine Signierung). App Group `group.ch.b65.ov` im Developer-Portal anlegen und allen vier Targets zuweisen.
 4. Build/Test:
@@ -27,12 +27,12 @@ Commits: Meilensteine 1–7 (`git log main..ios-app`).
    ```
 5. Icon: aktuell aus `pwa-512x512.png` abgeleitet (Platzhalter).
 
-## Verifikation – ehrlicher Stand
-Auf der Entwicklungsmaschine war **kein Xcode** installiert (nur Command Line Tools, kein iOS-/watchOS-SDK, kein XCTest). Deshalb:
-- ❌ `xcodebuild` iOS/watchOS und `xcodebuild test` **nicht ausgeführt**; Warnungsfreiheit (`SWIFT_TREAT_WARNINGS_AS_ERRORS` ist aktiv) unter iOS/watchOS ist unbestätigt.
-- ✅ `swift build` EVAKit/EVAUI ohne Warnungen; 50 Tests über XCTest-Shim grün (50 Tests, 199 Assertions); `swiftc -typecheck` aller App-/Watch-/Widget-Quellen gegen das macOS-SDK; `xcodegen generate`.
-- ⚠️ Nur von Hand geprüft: `#if os(iOS)`-Code (VisionKit-Scanner, UIPasteboard), WatchConnectivity (`WatchSync`), `accessory*`-Widgetfamilien, Previews, Embedding/Signierung der Watch-/Widget-Targets.
-**Erster Schritt nach dem Merge der Umgebung: Build + Test in Xcode und Warnungen beheben.**
+## Verifikation
+Xcode 27.2 (iOS-/watchOS-SDK 27.2), `xcodegen generate`:
+- ✅ `xcodebuild -scheme OV -destination 'platform=iOS Simulator,name=iPhone 17' build` (inkl. eingebetteter Watch-App, iOS-Widgets, Watch-Widgets): ohne Fehler und Warnungen (Warnungen sind als Fehler gesetzt).
+- ✅ `xcodebuild test` (Scheme `OV`): 50 Tests, 0 Fehler; `swift test` im Package ebenfalls grün.
+- ✅ `xcodebuild -scheme OVWatch -destination 'generic/platform=watchOS Simulator' build`.
+- ⚠️ Nicht geprüft: Lauf im Simulator/auf Gerät (UI, Widget-Konfiguration, Watch-Kopplung/WatchConnectivity, QR-Scanner), Signierung mit Team-ID.
 
 ## Offene Punkte
 - Xcode-Build/Test (siehe oben), Simulator-/Geräte-Test inkl. Watch-Kopplung und Widget-Konfiguration.
