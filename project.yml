@@ -1,0 +1,46 @@
+name: OV
+options:
+  bundleIdPrefix: ch.b65
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  developmentLanguage: de
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: "" # placeholder: set your Team ID for device builds (simulator needs none)
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+packages:
+  EVAKit:
+    path: EVAKit
+targets:
+  OV:
+    type: application
+    platform: iOS
+    sources: [iOS]
+    dependencies:
+      - package: EVAKit
+    entitlements:
+      path: iOS/Resources/OV.entitlements
+      properties:
+        com.apple.security.application-groups: [group.ch.b65.ov]
+    info:
+      path: iOS/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: ÖV
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht."
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [ch.b65.ov]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.b65.ov
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  OV:
+    build:
+      targets:
+        OV: all
+    test:
+      targets: []

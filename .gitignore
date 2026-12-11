@@ -26,3 +26,12 @@ pnpm-debug.log*
 # IDE/editor
 .vscode/
 .idea/
+
+# Xcode / Swift
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+build/
