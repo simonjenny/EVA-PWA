@@ -7,6 +7,13 @@ struct WatchHomeView: View {
     @Environment(LocationService.self) private var location
     @Environment(\.scenePhase) private var scenePhase
     @State private var nearby = NearbyBoard()
+    @State private var path: [Stop] = []
+    @State private var autoOpened: Stop?
+
+    /// Wie beim Widget ohne Auswahl: nächstgelegene Haltestelle der Liste, sonst die Heimhaltestelle.
+    private var target: Stop? {
+        Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude).first ?? settings.homeStop
+    }
 
     private var stops: [Stop] {
         var list = Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude)
@@ -15,7 +22,7 @@ struct WatchHomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if let n = nearby.stop {
                     Section("In der Nähe") {
@@ -42,6 +49,11 @@ struct WatchHomeView: View {
             }
             .navigationTitle("ÖV")
             .navigationDestination(for: Stop.self) { WatchStopView(stop: $0) }
+        }
+        // Öffnet die Abfahrten automatisch; folgt dem Standort, solange nichts anderes gewählt wurde.
+        .onChange(of: target, initial: true) { _, t in
+            guard let t, path.isEmpty || path == autoOpened.map({ [$0] }) else { return }
+            path = [t]; autoOpened = t
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { location.start() } else { location.stop() }
