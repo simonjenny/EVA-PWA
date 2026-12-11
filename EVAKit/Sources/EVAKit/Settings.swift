@@ -184,6 +184,9 @@ public final class SettingsStore {
 
     public func clearAll() { data.stops = [] }
 
-    /// PWA-Import: bestehende Haltestellen ersetzen.
-    public func replaceStops(_ stops: [Stop]) { data.stops = stops }
+    /// PWA-Import: bestehende Haltestellen ersetzen (Duplikate nach `stopId` entfallen, wie `addStop`).
+    public func replaceStops(_ stops: [Stop]) {
+        var seen = Set<String>()
+        data.stops = stops.filter { seen.insert($0.stopId).inserted }
+    }
 }

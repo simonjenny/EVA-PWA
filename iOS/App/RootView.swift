@@ -1,9 +1,13 @@
+import EVAKit
 import SwiftUI
 
 enum AppTab: Hashable { case home, planner, settings }
 
 struct RootView: View {
+    @Environment(SettingsStore.self) private var settings
     @State private var tab: AppTab = .home
+    @State private var pendingImport: [Stop]?
+    @State private var importFailed = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -17,5 +21,19 @@ struct RootView: View {
                 .tabItem { Label("Einstellungen", systemImage: "gearshape.fill") }
                 .tag(AppTab.settings)
         }
+        // Web-Link (https://ov.b65.ch/?import=…) oder ch.b65.ov://?import=…
+        .onOpenURL { url in
+            if let stops = try? ConfigCode.decode(url.absoluteString) { pendingImport = stops } else { importFailed = true }
+        }
+        .alert("Haltestellen importieren?", isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } })) {
+            Button("Ersetzen", role: .destructive) {
+                if let s = pendingImport { settings.replaceStops(s) }
+                pendingImport = nil
+            }
+            Button("Abbrechen", role: .cancel) { pendingImport = nil }
+        } message: {
+            Text("\(pendingImport?.count ?? 0) Haltestellen. Deine bisherigen Haltestellen werden ersetzt.")
+        }
+        .alert("Ungültiger Code oder Link", isPresented: $importFailed) { Button("OK", role: .cancel) {} }
     }
 }

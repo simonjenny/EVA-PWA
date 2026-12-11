@@ -33,6 +33,7 @@ targets:
         CFBundleDisplayName: ÖV
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht."
+        NSCameraUsageDescription: "ÖV nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren."
         CFBundleURLTypes:
           - CFBundleURLSchemes: [ch.b65.ov]
     settings:

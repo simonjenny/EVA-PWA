@@ -85,6 +85,8 @@ struct SettingsView: View {
                         Text("Suche nach einer Haltestelle, um sie den Abfahrten hinzuzufügen.")
                     }
                 }
+
+                DataSection()
             }
             .navigationTitle("Einstellungen")
         }
