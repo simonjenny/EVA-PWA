@@ -3,30 +3,55 @@ import EVAUI
 import SwiftUI
 import WidgetKit
 
-/// Eine Zeile: Badge, Richtung, Abfahrtszeit (fest, immer korrekt) und – im grossen Widget – live tickende Restzeit.
+/// Eine Zeile (mittleres Widget): Badge, Richtung, grosse Restzeit in Dringlichkeitsfarbe.
 private struct Row: View {
     let dep: NextDeparture
     let now: Date
     var compact = false
 
     var body: some View {
-        let tint = Countdown.urgency(dep.minutes(at: now)).color
-        HStack(spacing: 8) {
-            LineBadge(line: dep.line, style: dep.style, minWidth: compact ? 32 : 42)
-                .font(.caption)
-            Text(dep.direction).font(compact ? .caption2 : .footnote).lineLimit(1)
+        let m = dep.minutes(at: now)
+        HStack(spacing: 10) {
+            LineBadge(line: dep.line, style: dep.style, minWidth: compact ? 32 : 46)
+            Text(dep.direction).font(.subheadline.weight(.medium)).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if !compact, dep.date > now {
-                Text(timerInterval: now...dep.date, pauseTime: nil, countsDown: true, showsHours: false)
-                    .font(.caption2).monospacedDigit().foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing).frame(width: 42, alignment: .trailing)
-            }
-            Text(dep.date, format: .dateTime.hour().minute())
-                .font(compact ? .caption.bold() : .subheadline.bold()).monospacedDigit().foregroundStyle(tint)
-                .fixedSize()
+            Text(Countdown.label(m)).font(.system(.body, design: .rounded).weight(.bold)).monospacedDigit()
+                .foregroundStyle(Countdown.urgency(m).color).fixedSize()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(dep.minutes(at: now)))"))
+        .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(m))"))
+    }
+}
+
+/// Kleines Widget: genau eine Abfahrt, gross.
+private struct Hero: View {
+    let dep: NextDeparture
+    let next: NextDeparture?
+    let now: Date
+
+    var body: some View {
+        let m = dep.minutes(at: now)
+        let tint = Countdown.urgency(m).color
+        VStack(alignment: .leading, spacing: 6) {
+            Text(dep.line).font(.system(size: 26, weight: .heavy, design: .rounded))
+                .foregroundStyle(dep.style.textColor).lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 12).padding(.vertical, 2)
+                .background(dep.style.backgroundColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Text(dep.direction).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Spacer(minLength: 0)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(m <= 0 ? String(localized: "Jetzt") : "\(m)")
+                    .font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                if m > 0 { Text("Min.").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(tint) }
+            }
+            if let next {
+                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(m))"))
     }
 }
 
@@ -49,7 +74,7 @@ struct DepartureWidgetView: View {
         Group {
             switch family {
             #if os(iOS)
-            case .systemSmall: list(limit: 2, compact: true)
+            case .systemSmall: small
             case .systemMedium: list(limit: 4, compact: false)
             #endif
             case .accessoryRectangular: list(limit: 2, compact: false, title: false)
@@ -68,8 +93,21 @@ struct DepartureWidgetView: View {
         #endif
     }
 
+    @ViewBuilder private var small: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(entry.stopName).font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
+            if let d = entry.departures.first {
+                Hero(dep: d, next: entry.departures.dropFirst().first, now: entry.date)
+            } else {
+                Message(entry: entry).font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func list(limit: Int, compact: Bool, title: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: title ? 6 : 4) {
+        VStack(alignment: .leading, spacing: title ? 8 : 4) {
             if title {
                 Label(entry.stopName, systemImage: "mappin.and.ellipse")
                     .font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)

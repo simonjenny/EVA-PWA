@@ -50,8 +50,11 @@ struct DepartureProvider: AppIntentTimelineProvider {
         }
         do {
             let list = try await NextDepartures.fetch(stop: stop, line: c.line, direction: c.direction, now: now)
-            return NextDepartures.slots(list, now: now).map {
-                DepartureEntry(date: $0.date, stopName: stop.stopName, departures: $0.departures, configuration: c)
+            // Ein Eintrag pro Minute (30 Min.), damit die angezeigten Minuten ohne Neuladen stimmen.
+            return (0..<30).map { k in
+                let t = now.addingTimeInterval(Double(k) * 60)
+                return DepartureEntry(date: t, stopName: stop.stopName,
+                                      departures: Array(list.filter { $0.date >= t }.prefix(4)), configuration: c)
             }
         } catch {
             return [DepartureEntry(date: now, stopName: stop.stopName, departures: [], status: .failed, configuration: c)]
