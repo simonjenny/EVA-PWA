@@ -11,6 +11,10 @@ struct EVAApp: App {
 
     init() {
         let store = SettingsStore()
+        // UI-Tests: `-seedStop <EFA-ID>` legt eine Haltestelle an (nur wenn noch keine existiert).
+        if let id = UserDefaults.standard.string(forKey: "seedStop"), store.stops.isEmpty {
+            store.addStop(stopId: id, stopName: "Basel SBB", lat: 47.5476, lon: 7.5896)
+        }
         _settings = State(initialValue: store)
         let sync = WatchSync(store: store)
         store.onChange = { data in

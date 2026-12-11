@@ -114,9 +114,11 @@ struct HomeView: View {
     }
 
     private func toggle(_ stop: Stop) {
-        if expanded.remove(stop.id) == nil {
-            expanded.insert(stop.id)
-            Task { await board.fetchAll(stop, maxDepartures: settings.maxDepartures) }
+        withAnimation(.snappy) {
+            if expanded.remove(stop.id) == nil {
+                expanded.insert(stop.id)
+                Task { await board.fetchAll(stop, maxDepartures: settings.maxDepartures) }
+            }
         }
     }
 

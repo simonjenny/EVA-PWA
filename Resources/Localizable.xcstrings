@@ -12,8 +12,20 @@
         }
       }
     },
-    "%@ Haltestellen. Deine bisherigen Haltestellen werden ersetzt." : {},
-    "%@ Nachrichten" : {},
+    ", danach %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", then %@"
+          }
+        }
+      }
+    },
+    "·" : {
+
+    },
     "%@ · Stand %@" : {
       "localizations" : {
         "en" : {
@@ -44,6 +56,9 @@
         }
       }
     },
+    "%@ Haltestellen. Deine bisherigen Haltestellen werden ersetzt." : {
+
+    },
     "%lld Haltestellen. Deine bisherigen Haltestellen werden ersetzt." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -51,6 +66,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld stops. Your existing stops will be replaced."
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
           }
         }
       }
@@ -110,27 +136,8 @@
         }
       }
     },
-    "%lld min" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld min"
-          }
-        }
-      }
-    },
-    ", danach %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", then %@"
-          }
-        }
-      }
+    "→ %@" : {
+
     },
     "Abbrechen" : {
       "extractionState" : "stale",
@@ -174,7 +181,6 @@
         }
       }
     },
-    "Abfahrten, Verbindungen oder Störungen im BVB-Netz." : {},
     "Aktualisieren" : {
       "localizations" : {
         "en" : {
@@ -218,7 +224,9 @@
         }
       }
     },
-    "Ausgeklappt" : {},
+    "Ausgeklappt" : {
+
+    },
     "Automatisch aktualisieren" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -241,7 +249,9 @@
         }
       }
     },
-    "Chatverlauf löschen" : {},
+    "danach %@" : {
+
+    },
     "Darstellung" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -286,8 +296,12 @@
         }
       }
     },
-    "Eingabe löschen" : {},
-    "Eingeklappt" : {},
+    "Eingabe löschen" : {
+
+    },
+    "Eingeklappt" : {
+
+    },
     "Einstellungen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -396,7 +410,9 @@
         }
       }
     },
-    "Gib Start und Ziel ein, um Verbindungen zu finden." : {},
+    "Gib Start und Ziel ein, um Verbindungen zu finden." : {
+
+    },
     "Gl. %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -408,7 +424,9 @@
         }
       }
     },
-    "Gleis/Steig %@" : {},
+    "Gleis/Steig %@" : {
+
+    },
     "Haltestelle" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -518,6 +536,28 @@
         }
       }
     },
+    "in %lld Minuten" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %lld minutes"
+          }
+        }
+      }
+    },
+    "in 1 Minute" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in 1 minute"
+          }
+        }
+      }
+    },
     "In deiner Nähe" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -536,6 +576,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nearby"
+          }
+        }
+      }
+    },
+    "jetzt" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "now"
           }
         }
       }
@@ -635,6 +686,16 @@
         }
       }
     },
+    "Keine passenden Abfahrten gefunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching departures found"
+          }
+        }
+      }
+    },
     "Keine Verbindungen gefunden" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -646,16 +707,8 @@
         }
       }
     },
-    "Keine Verbindungen gefunden." : {},
-    "Keine passenden Abfahrten gefunden" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No matching departures found"
-          }
-        }
-      }
+    "Keine Verbindungen gefunden." : {
+
     },
     "Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku. Die maximale Anzahl gilt für alle Haltestellen, auch die Haltestelle in deiner Nähe." : {
       "extractionState" : "stale",
@@ -679,6 +732,17 @@
         }
       }
     },
+    "Linie (optional)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line (optional)"
+          }
+        }
+      }
+    },
     "Linie %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -696,17 +760,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Line %@ to %@, %@"
-          }
-        }
-      }
-    },
-    "Linie (optional)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Line (optional)"
           }
         }
       }
@@ -754,7 +807,9 @@
         }
       }
     },
-    "Min." : {},
+    "Min." : {
+
+    },
     "Mit der Kamera-App scannen (neues Gerät) oder Link teilen und dort importieren." : {
       "localizations" : {
         "en" : {
@@ -798,7 +853,28 @@
         }
       }
     },
-    "Nachricht" : {},
+    "Nächste Abfahrten deiner Haltestelle." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next departures of your stop."
+          }
+        }
+      }
+    },
+    "nicht gewählt" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not selected"
+          }
+        }
+      }
+    },
     "Noch keine Haltestellen konfiguriert" : {
       "localizations" : {
         "en" : {
@@ -820,17 +896,6 @@
         }
       }
     },
-    "Nächste Abfahrten deiner Haltestelle." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next departures of your stop."
-          }
-        }
-      }
-    },
     "Offline – Abfahrten können veraltet sein" : {
       "localizations" : {
         "en" : {
@@ -840,6 +905,19 @@
           }
         }
       }
+    },
+    "Öffne ÖV auf dem iPhone, um Haltestellen zu synchronisieren." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ÖV on your iPhone to sync stops."
+          }
+        }
+      }
+    },
+    "Ohne Auswahl werden alle angezeigt" : {
+
     },
     "Ohne Auswahl werden alle Linien angezeigt." : {
       "extractionState" : "stale",
@@ -852,7 +930,6 @@
         }
       }
     },
-    "Ohne Auswahl werden alle angezeigt" : {},
     "QR-Code exportieren" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -959,7 +1036,6 @@
         }
       }
     },
-    "Senden" : {},
     "Serverfehler (HTTP %lld)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1034,17 +1110,6 @@
         }
       }
     },
-    "Suche Verbindungen…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searching connections…"
-          }
-        }
-      }
-    },
     "Suche fehlgeschlagen – bitte erneut versuchen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1056,8 +1121,12 @@
         }
       }
     },
-    "Suche läuft…" : {},
-    "Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen." : {},
+    "Suche läuft…" : {
+
+    },
+    "Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen." : {
+
+    },
     "Suche nach einer Haltestelle, um sie den Abfahrten hinzuzufügen." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1065,6 +1134,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search for a stop to add it to your departures."
+          }
+        }
+      }
+    },
+    "Suche Verbindungen…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching connections…"
           }
         }
       }
@@ -1123,7 +1203,9 @@
         }
       }
     },
-    "Umstieg · Abfahrt %@" : {},
+    "Umstieg · Abfahrt %@" : {
+
+    },
     "Unbekannter Fehler." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1222,7 +1304,9 @@
         }
       }
     },
-    "Wohin möchtest du?" : {},
+    "Wohin möchtest du?" : {
+
+    },
     "Zeigt alle Abfahrten" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1289,7 +1373,9 @@
         }
       }
     },
-    "Zu den Einstellungen →" : {},
+    "Zu den Einstellungen →" : {
+
+    },
     "Zug" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1332,65 +1418,7 @@
           }
         }
       }
-    },
-    "danach %@" : {},
-    "in %lld Minuten" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in %lld minutes"
-          }
-        }
-      }
-    },
-    "in 1 Minute" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in 1 minute"
-          }
-        }
-      }
-    },
-    "jetzt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "now"
-          }
-        }
-      }
-    },
-    "nicht gewählt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "not selected"
-          }
-        }
-      }
-    },
-    "·" : {},
-    "· %@×" : {},
-    "Öffne ÖV auf dem iPhone, um Haltestellen zu synchronisieren." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open ÖV on your iPhone to sync stops."
-          }
-        }
-      }
-    },
-    "→ %@" : {}
+    }
   },
   "version" : "1.0"
 }

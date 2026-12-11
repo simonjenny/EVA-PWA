@@ -14,3 +14,21 @@ final class SmokeTests: XCTestCase {
         }
     }
 }
+
+/// Funktionstest: Haltestellenkarte klappt auf und wieder zu.
+@MainActor
+final class CardTests: XCTestCase {
+    func testStopCardTogglesExpandedState() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-seedStop", "8500010"]
+        app.launch()
+        let header = app.buttons["Basel SBB"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 10))
+        XCTAssertEqual(header.value as? String, "Eingeklappt")
+        header.tap()
+        XCTAssertEqual(header.value as? String, "Ausgeklappt")
+        let open = XCTAttachment(screenshot: app.screenshot()); open.name = "ausgeklappt"; open.lifetime = .keepAlways; add(open)
+        header.tap()
+        XCTAssertEqual(header.value as? String, "Eingeklappt")
+    }
+}
