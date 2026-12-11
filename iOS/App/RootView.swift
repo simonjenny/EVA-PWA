@@ -16,6 +16,7 @@ struct RootView: View {
     }()
     @State private var pendingImport: [Stop]?
     @State private var importFailed = false
+    @State private var sharedTrip: SharedTrip?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -32,7 +33,12 @@ struct RootView: View {
         .tint(PWA.blue)
         // Web-Link (https://ov.b65.ch/?import=…) oder ch.b65.ov://?import=…
         .onOpenURL { url in
-            if let stops = try? ConfigCode.decode(url.absoluteString) { pendingImport = stops } else { importFailed = true }
+            if let q = SharedTripQuery(url: url) {
+                Task { sharedTrip = await q.load().map(SharedTrip.init) }
+            } else if let stops = try? ConfigCode.decode(url.absoluteString) { pendingImport = stops } else { importFailed = true }
+        }
+        .sheet(item: $sharedTrip) { t in
+            NavigationStack { TripDetailView(trip: t.trip) }
         }
         .alert("Haltestellen importieren?", isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } })) {
             Button("Ersetzen", role: .destructive) {
@@ -52,4 +58,9 @@ struct RootView: View {
         .environment(SettingsStore(persistence: .init(suiteName: "preview-root")))
         .environment(NetworkMonitor())
         .environment(LocationService())
+}
+
+struct SharedTrip: Identifiable {
+    let trip: Trip
+    var id: Trip { trip }
 }

@@ -17,7 +17,7 @@
 - Dunkelmodus: statt PWA-Toggle ein `Appearance`-Picker (System/Hell/Dunkel); Standard folgt dem System.
 - «Max. Abfahrten» als Stepper (1–10), Refresh-Intervall 15/30/60/120 s wie in der PWA.
 - URL-Schema `ch.b65.ov://` (Import). Universal Links für `ov.b65.ch` bräuchten eine `apple-app-site-association` auf dem Server und eine Team-ID: ausserhalb des Umfangs.
-- Share-Links von Verbindungen (`/trip/detail?from&to&date&dep`) werden erzeugt, in der App aber noch nicht geöffnet (nur Web).
+- Share-Links von Verbindungen (`/trip/detail?from&to&date&dep`) öffnet die App über `ch.b65.ov://trip/detail?…` als Detail-Sheet (`SharedTripQuery`). Der https-Link öffnet erst in der App, wenn Universal Links (AASA + Team-ID) eingerichtet sind.
 - `getDisruptions()` wird vom Siri-Intent «Störungen» genutzt; Störungen pro Verbindung kommen aus den Trip-Daten (`infos`/`hints`).
 - iPhone ist die Quelle der Wahrheit: Einstellungen gehen per `WatchConnectivity.applicationContext` (JSON, `WatchSyncCodec`) einseitig auf die Watch. Die Watch lädt Abfahrten selbst via EVAKit und fragt ihren Standort selbst ab.
 - Widgets/Complications teilen sich eine Codebasis (`Widgets/Shared`); iOS- und Watch-Bundle unterscheiden sich nur in den Familien. Reload-Policy: 5–20 min (≈ 72 Reloads/Tag), mehrere Timeline-Einträge pro Abfahrt, pro Minute ein Timeline-Eintrag (30 Stück), Restzeit als Minutenlabel. Kein `Text(date, style: .timer/.relative)`: der zählt nach Ablauf hoch. Ohne gewählte Haltestelle zeigen Widget und Watch die nächstgelegene (Liste, Heimhaltestelle, sonst GPS).
@@ -33,3 +33,7 @@
 
 ## Design: Liquid Glass
 `pwaCard` (EVAUI/Theme.swift) ist eine Glaskarte: ab iOS/watchOS 26 `glassEffect`, sonst Material (Deployment-Ziel bleibt iOS 17), bei «Transparenz reduzieren» deckend. Haltestellenkarten sind mit den Linienfarben getönt, der Seitenhintergrund ist ein Farbverlauf, die Uhr-Zeilen sind wie das Widget getönt. Ersetzt die frühere 1:1-PWA-Optik; die Funktion bleibt gleich.
+
+## Weitere Updates
+- Watch zeigt «Zuletzt synchronisiert» bzw. «Noch keine Daten vom iPhone»; Smart-Stack-Relevanz (watchOS 11): Widget rückt bei 150 m um eine gespeicherte Haltestelle nach oben.
+- UI-Rauchtest `OVUITests` (drei Tabs, Screenshots als Anhang) neben den Package-Tests.

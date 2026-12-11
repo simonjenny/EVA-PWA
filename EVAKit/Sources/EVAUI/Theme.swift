@@ -58,7 +58,7 @@ struct GlassCard: ViewModifier {
                                   startPoint: .topLeading, endPoint: .bottomTrailing)
         if reduceTransparency {
             content.background { shape.fill(PWA.card); shape.fill(wash) }
-        } else if #available(iOS 26, watchOS 26, *) {
+        } else if #available(iOS 26, watchOS 26, macOS 26, *) {
             content
                 .background { shape.fill(wash) }
                 .glassEffect(.regular, in: shape)
@@ -99,20 +99,6 @@ public struct PageHeader<Trailing: View>: View {
             trailing
         }
         .padding(.top, 12)
-    }
-}
-
-public extension View {
-    /// Listen-/Formularseite im PWA-Look: grosser Titel statt Navigationsleiste, PWA-Hintergrund.
-    func pwaScreen(_ title: LocalizedStringKey) -> some View {
-        scrollContentBackground(.hidden)
-            .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                PageHeader(title).padding(.horizontal, 16).padding(.bottom, 4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.ultraThinMaterial)
-            }
-            .pwaPage()
     }
 }
 

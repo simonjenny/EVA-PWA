@@ -19,6 +19,18 @@ struct DepartureProvider: AppIntentTimelineProvider {
     func recommendations() -> [AppIntentRecommendation<DepartureIntent>] {
         [AppIntentRecommendation(intent: DepartureIntent(), description: "Abfahrten")]
     }
+
+    /// Smart Stack: Widget rückt nach oben, sobald man sich einer gespeicherten Haltestelle nähert (150 m).
+    @available(watchOS 11.0, *)
+    func relevance() async -> WidgetRelevance<DepartureIntent> {
+        let attrs = SettingsPersistence().load().stops.compactMap { s -> WidgetRelevanceAttribute<DepartureIntent>? in
+            guard let lat = s.lat, let lon = s.lon else { return nil }
+            let intent = DepartureIntent(); intent.stop = StopEntity(s)
+            let region = CLCircularRegion(center: .init(latitude: lat, longitude: lon), radius: 150, identifier: s.id)
+            return WidgetRelevanceAttribute(configuration: intent, context: .location(region))
+        }
+        return WidgetRelevance(attrs)
+    }
     #endif
 
     func snapshot(for configuration: DepartureIntent, in context: Context) async -> DepartureEntry {

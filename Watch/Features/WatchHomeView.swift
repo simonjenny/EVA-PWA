@@ -9,6 +9,7 @@ struct WatchHomeView: View {
     @State private var nearby = NearbyBoard()
     @State private var path: [Stop] = []
     @State private var autoOpened: Stop?
+    @AppStorage(WatchSync.lastSyncKey) private var lastSync = 0.0
 
     /// Wie beim Widget ohne Auswahl: nächstgelegene Haltestelle der Liste, sonst Heimhaltestelle, sonst die per GPS gefundene.
     private var target: Stop? {
@@ -44,6 +45,10 @@ struct WatchHomeView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
+                Text(lastSync > 0
+                     ? "Zuletzt synchronisiert: \(Date(timeIntervalSince1970: lastSync).formatted(.relative(presentation: .named)))"
+                     : "Noch keine Daten vom iPhone")
+                    .font(.caption2).foregroundStyle(.secondary)
                 if location.status == .denied {
                     Text("Standort verweigert – Suche in der Nähe nicht verfügbar.").font(.footnote).foregroundStyle(.secondary)
                 }

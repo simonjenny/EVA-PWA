@@ -216,3 +216,15 @@ final class WatchSyncTests: XCTestCase {
         XCTAssertNil(WatchSyncCodec.decode(["x": 1]))
     }
 }
+
+final class SharedTripQueryTests: XCTestCase {
+    func testParsesShareLink() {
+        let q = SharedTripQuery(url: URL(string: "https://ov.b65.ch/trip/detail?from=1&to=2&date=20261211&dep=20:00")!)
+        XCTAssertEqual(q, SharedTripQuery(url: URL(string: "ch.b65.ov://trip/detail?from=1&to=2&date=20261211&dep=20:00")!))
+        XCTAssertEqual(q?.from, "1"); XCTAssertEqual(q?.dep, "20:00")
+    }
+    func testRejectsOtherLinks() {
+        XCTAssertNil(SharedTripQuery(url: URL(string: "https://ov.b65.ch/?import=abc")!))
+        XCTAssertNil(SharedTripQuery(url: URL(string: "https://ov.b65.ch/trip/detail?from=1")!))
+    }
+}

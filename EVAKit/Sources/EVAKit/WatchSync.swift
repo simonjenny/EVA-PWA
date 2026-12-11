@@ -22,6 +22,8 @@ import WatchConnectivity
 @MainActor
 public final class WatchSync: NSObject, WCSessionDelegate {
     private let store: SettingsStore
+    /// UserDefaults-Schlüssel (Watch): Zeitpunkt des letzten Empfangs vom iPhone.
+    public nonisolated static let lastSyncKey = "watch-last-sync"
     /// Wird nach Empfang aufgerufen (Watch: Widget-Timelines neu laden).
     public var onReceive: (@MainActor () -> Void)?
 
@@ -54,6 +56,7 @@ public final class WatchSync: NSObject, WCSessionDelegate {
 
     public nonisolated func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) {
         guard let data = WatchSyncCodec.decode(ctx) else { return }
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: WatchSync.lastSyncKey)
         Task { @MainActor in
             self.store.apply(data)
             self.onReceive?()
