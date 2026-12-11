@@ -33,18 +33,52 @@ extension UIColor {
 #endif
 
 public extension View {
-    /// Weisse Karte (dunkel #242426), rounded-2xl, shadow-card.
-    func pwaCard(radius: CGFloat = 16) -> some View {
-        background {
-            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(PWA.card)
-                .shadow(color: .black.opacity(0.08), radius: 1.5, y: 1)
-        }
+    /// Glaskarte (Liquid Glass ab iOS/watchOS 26, sonst Material), optional mit Farbverlauf aus `tint`
+    /// (z. B. den Linienfarben einer Haltestelle). Ohne Tönung: neutrales Glas.
+    func pwaCard(radius: CGFloat = 16, tint: [Color] = []) -> some View {
+        modifier(GlassCard(radius: radius, tint: tint))
     }
 
-    /// Seitenhintergrund der PWA (#F2F2F7 / #121214).
+    /// Seitenhintergrund: weicher, farbiger Verlauf statt flachem Grau.
     func pwaPage() -> some View {
-        background(PWA.background.ignoresSafeArea())
+        background { PageBackground().ignoresSafeArea() }
             .tint(PWA.blue)
+    }
+}
+
+struct GlassCard: ViewModifier {
+    let radius: CGFloat
+    let tint: [Color]
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let wash = LinearGradient(colors: tint.isEmpty ? [.clear] : tint.map { $0.opacity(scheme == .dark ? 0.30 : 0.20) },
+                                  startPoint: .topLeading, endPoint: .bottomTrailing)
+        if reduceTransparency {
+            content.background { shape.fill(PWA.card); shape.fill(wash) }
+        } else if #available(iOS 26, watchOS 26, *) {
+            content
+                .background { shape.fill(wash) }
+                .glassEffect(.regular, in: shape)
+        } else {
+            content.background { shape.fill(.regularMaterial); shape.fill(wash) }
+                .overlay { shape.strokeBorder(.white.opacity(scheme == .dark ? 0.08 : 0.5), lineWidth: 0.5) }
+                .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+        }
+    }
+}
+
+struct PageBackground: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        ZStack {
+            PWA.background
+            LinearGradient(colors: [PWA.blue.opacity(scheme == .dark ? 0.25 : 0.14), .clear], startPoint: .top, endPoint: .center)
+            RadialGradient(colors: [Color.purple.opacity(scheme == .dark ? 0.18 : 0.10), .clear],
+                           center: .bottomTrailing, startRadius: 0, endRadius: 420)
+        }
     }
 }
 
@@ -76,7 +110,7 @@ public extension View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 PageHeader(title).padding(.horizontal, 16).padding(.bottom, 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(PWA.background)
+                    .background(.ultraThinMaterial)
             }
             .pwaPage()
     }

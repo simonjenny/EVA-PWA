@@ -80,8 +80,9 @@ struct PlannerView: View {
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 16)
-        .background(alignment: .top) { PWA.card.ignoresSafeArea(edges: .top) }
-        .overlay(alignment: .bottom) { Rectangle().fill(PWA.separator).frame(height: 0.5) }
+        .padding(.top, 4)
+        .pwaCard(radius: 24)
+        .padding(.horizontal, 8)
     }
 
     private func roundButton(_ symbol: String, label: String, busy: Bool = false, action: @escaping () -> Void) -> some View {
@@ -269,8 +270,7 @@ struct TripRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16).padding(.vertical, 12)
         }
-        .background(PWA.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PWA.separator))
+        .pwaCard()
         .accessibilityElement(children: .combine)
     }
 

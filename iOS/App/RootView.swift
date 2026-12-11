@@ -30,8 +30,6 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .tint(PWA.blue)
-        .toolbarBackground(PWA.card, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
         // Web-Link (https://ov.b65.ch/?import=…) oder ch.b65.ov://?import=…
         .onOpenURL { url in
             if let stops = try? ConfigCode.decode(url.absoluteString) { pendingImport = stops } else { importFailed = true }

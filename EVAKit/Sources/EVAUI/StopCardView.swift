@@ -38,7 +38,14 @@ public struct StopCardView: View {
 
             content.padding(.horizontal, 12).padding(.bottom, 12)
         }
-        .pwaCard()
+        .pwaCard(tint: lineTints)
+    }
+
+    /// Bis zu drei verschiedene Linienfarben der angezeigten Abfahrten.
+    private var lineTints: [Color] {
+        var seen: [Color] = []
+        for d in state.departures { let c = LineStyle.style(for: d.servingLine).backgroundColor; if !seen.contains(c) { seen.append(c) } }
+        return Array(seen.prefix(3))
     }
 
     @ViewBuilder private var content: some View {

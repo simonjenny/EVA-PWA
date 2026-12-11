@@ -30,6 +30,9 @@ struct WatchStopView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Linie \(g.departure.servingLine?.displayNumber ?? "") nach \(g.departure.servingLine?.direction ?? ""), \(spokenCountdown(m))"))
                 }
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(LineStyle.style(for: g.departure.servingLine).backgroundColor.opacity(0.28)))
             }
             if let e = state.error, let at = state.fetchedAt {
                 Text("\(e) · Stand \(at.formatted(date: .omitted, time: .shortened))")

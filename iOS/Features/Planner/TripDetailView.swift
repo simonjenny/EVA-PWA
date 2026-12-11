@@ -25,7 +25,6 @@ struct TripDetailView: View {
         .pwaPage()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
-        .toolbarBackground(PWA.card, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: trip.shareText(shareURL: shareURL), subject: Text("Reiseverbindung")) {
@@ -52,8 +51,9 @@ struct TripDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16).padding(.bottom, 16)
-        .background(alignment: .top) { PWA.card.ignoresSafeArea(edges: .top) }
-        .overlay(alignment: .bottom) { Rectangle().fill(PWA.separator).frame(height: 0.5) }
+        .padding(.top, 8)
+        .pwaCard(radius: 24)
+        .padding(.horizontal, 8)
     }
 
     /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
