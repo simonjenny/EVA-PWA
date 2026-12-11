@@ -47,3 +47,8 @@ struct WatchStopView: View {
         }
     }
 }
+
+#Preview {
+    NavigationStack { WatchStopView(stop: PreviewSamples.stop) }
+        .environment(SettingsStore(persistence: .init(suiteName: "preview-watchstop")))
+}

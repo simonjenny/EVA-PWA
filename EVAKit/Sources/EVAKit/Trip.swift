@@ -175,12 +175,12 @@ public struct TripLeg: Decodable, Hashable, Sendable {
     public var line: String { firstNonEmpty(number, name) }
     public var modeLabel: String {
         switch typeCode {
-        case nil, 99, 100: "Fussweg"
-        case 1, 6: trainType.isEmpty ? "Zug" : trainType
-        case 2: "S-Bahn"
-        case 3, 5, 7: "Bus"
-        case 4: "Tram"
-        default: "Linie"
+        case nil, 99, 100: String(localized: "Fussweg")
+        case 1, 6: trainType.isEmpty ? String(localized: "Zug") : trainType
+        case 2: String(localized: "S-Bahn")
+        case 3, 5, 7: String(localized: "Bus")
+        case 4: String(localized: "Tram")
+        default: String(localized: "Linie")
         }
     }
     public var departure: TripPoint? { points.first }
@@ -223,8 +223,8 @@ public struct Trip: Decodable, Hashable, Sendable, Identifiable {
         let p = duration.split(separator: ":").compactMap { Int($0) }
         guard p.count >= 2 else { return nil }
         let total = p[0] * 60 + p[1]
-        if total < 60 { return "\(total) Min." }
-        return p[1] > 0 ? "\(p[0]) Std. \(p[1]) Min." : "\(p[0]) Std."
+        if total < 60 { return String(localized: "\(total) Min.") }
+        return p[1] > 0 ? String(localized: "\(p[0]) Std. \(p[1]) Min.") : String(localized: "\(p[0]) Std.")
     }
 
     /// PWA `propagateInfos`: Legs ohne Meldungen erben die der gleichen Linie aus anderen Verbindungen.

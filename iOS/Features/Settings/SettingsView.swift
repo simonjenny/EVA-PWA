@@ -158,3 +158,7 @@ struct StopFilterView: View {
         loading = false
     }
 }
+
+#Preview {
+    SettingsView().environment(SettingsStore(persistence: .init(suiteName: "preview-settings")))
+}

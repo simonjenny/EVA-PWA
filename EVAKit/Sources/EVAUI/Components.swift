@@ -158,3 +158,16 @@ public struct UpdatedLabel: View {
         Text("Zuletzt aktualisiert: \(date.formatted(date: .omitted, time: .shortened))")
     }
 }
+
+/// Beispieldaten für Previews (iOS, Watch, Widgets).
+public enum PreviewSamples {
+    public static let stop = Stop(stopId: "51000001", stopName: "Aeschenplatz")
+
+    public static func departures(now: Date = Date()) -> [Departure] {
+        [("10", "Dornach, Bahnhof", 2, 4), ("8", "Neuweilerstrasse", 5, 4), ("37", "Bad. Bahnhof", 9, 3), ("S3", "Olten", 14, 2)]
+            .map { line, dir, min, mot in
+                Departure(stopID: "51000001", countdown: min,
+                          servingLine: ServingLine(number: line, motType: mot, direction: dir))
+            }
+    }
+}

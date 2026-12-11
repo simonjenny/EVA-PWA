@@ -49,3 +49,8 @@ extension View {
         #endif
     }
 }
+
+#Preview {
+    StationPicker(title: "Von") { _ in }
+        .environment(SettingsStore(persistence: .init(suiteName: "preview-picker")))
+}

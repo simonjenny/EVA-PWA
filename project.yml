@@ -17,7 +17,7 @@ targets:
   OV:
     type: application
     platform: iOS
-    sources: [iOS]
+    sources: [iOS, Resources]
     dependencies:
       - package: EVAKit
         product: EVAKit
@@ -46,7 +46,7 @@ targets:
   OVWidgets:
     type: app-extension
     platform: iOS
-    sources: [Widgets/Shared, Widgets/iOS]
+    sources: [Widgets/Shared, Widgets/iOS, Resources]
     dependencies:
       - package: EVAKit
         product: EVAKit
@@ -69,7 +69,7 @@ targets:
   OVWatch:
     type: application
     platform: watchOS
-    sources: [Watch]
+    sources: [Watch, Resources]
     dependencies:
       - package: EVAKit
         product: EVAKit
@@ -93,7 +93,7 @@ targets:
   OVWatchWidgets:
     type: app-extension
     platform: watchOS
-    sources: [Widgets/Shared, Widgets/Watch]
+    sources: [Widgets/Shared, Widgets/Watch, Resources]
     dependencies:
       - package: EVAKit
         product: EVAKit

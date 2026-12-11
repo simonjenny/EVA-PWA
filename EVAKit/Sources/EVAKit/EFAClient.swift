@@ -9,11 +9,11 @@ public enum EFAError: Error, Equatable, LocalizedError, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .offline: "Keine Internetverbindung"
-        case .timeout: "Zeitüberschreitung – EFA antwortet nicht"
-        case .http(let code): "Serverfehler (HTTP \(code))"
-        case .decoding: "Unerwartete Antwort vom Server"
-        case .network: "Verbindungsfehler – bitte prüfe deine Verbindung"
+        case .offline: String(localized: "Keine Internetverbindung")
+        case .timeout: String(localized: "Zeitüberschreitung – EFA antwortet nicht")
+        case .http(let code): String(localized: "Serverfehler (HTTP \(code))")
+        case .decoding: String(localized: "Unerwartete Antwort vom Server")
+        case .network: String(localized: "Verbindungsfehler – bitte prüfe deine Verbindung")
         }
     }
 }

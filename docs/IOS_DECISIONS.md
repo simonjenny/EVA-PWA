@@ -13,9 +13,20 @@
 - QR-/Link-Format identisch zur PWA (`?import=<base64(utf8(JSON))>`, kompakte Schlüssel `i,n,la,lo,f`).
 - Der Assistent (AssistantView/OpenRouter) der PWA ist nicht Teil des Paritätsumfangs.
 
-## Verifikationsstand (Meilenstein 1)
-- Auf der Entwicklungsmaschine ist nur die Command Line Tools-Installation vorhanden, **kein vollständiges Xcode**.
-  `xcodebuild` (iOS/watchOS-Simulator, `xcodebuild test`) konnte deshalb nicht ausgeführt werden.
-- EVAKit baut mit `swift build` (Swift 6) ohne Warnungen.
-- Die 31 XCTest-Tests wurden über einen lokalen Mini-XCTest-Shim ausgeführt (31 Tests, 120 Assertions, 0 Fehler).
-- `xcodegen generate` validiert die Projektspezifikation.
+## Weitere Entscheidungen
+- Dunkelmodus: statt PWA-Toggle ein `Appearance`-Picker (System/Hell/Dunkel); Standard folgt dem System.
+- «Max. Abfahrten» als Stepper (1–10), Refresh-Intervall 15/30/60/120 s wie in der PWA.
+- URL-Schema `ch.b65.ov://` (Import). Universal Links für `ov.b65.ch` bräuchten eine `apple-app-site-association` auf dem Server und eine Team-ID: ausserhalb des Umfangs.
+- Share-Links von Verbindungen (`/trip/detail?from&to&date&dep`) werden erzeugt, in der App aber noch nicht geöffnet (nur Web).
+- `getDisruptions()` der PWA wird nur vom Assistenten genutzt und wurde nicht portiert; Störungen pro Verbindung kommen aus den Trip-Daten (`infos`/`hints`).
+- iPhone ist die Quelle der Wahrheit: Einstellungen gehen per `WatchConnectivity.applicationContext` (JSON, `WatchSyncCodec`) einseitig auf die Watch. Die Watch lädt Abfahrten selbst via EVAKit und fragt ihren Standort selbst ab.
+- Widgets/Complications teilen sich eine Codebasis (`Widgets/Shared`); iOS- und Watch-Bundle unterscheiden sich nur in den Familien. Reload-Policy: 5–20 min (≈ 72 Reloads/Tag), mehrere Timeline-Einträge pro Abfahrt, Restzeit tickt via `Text(date, style: .relative)`.
+- Lokalisierung: Quellsprache Deutsch, `Resources/Localizable.xcstrings` (de + en) wird in alle vier Targets eingebunden. Package-Texte (`String(localized:)`, SwiftUI-Literale) lösen gegen das Haupt-Bundle auf.
+- `NSCameraUsageDescription` für den QR-Scanner (VisionKit).
+
+## Verifikationsstand (bis Meilenstein 7)
+- Auf der Entwicklungsmaschine ist nur die Command Line Tools-Installation vorhanden, **kein vollständiges Xcode** (kein iOS-/watchOS-SDK, kein XCTest).
+  `xcodebuild` (iOS/watchOS-Simulator) und `xcodebuild test` konnten deshalb **nicht** ausgeführt werden; Warnungsfreiheit unter iOS/watchOS ist unbestätigt.
+- Durchgeführt: `swift build` von EVAKit/EVAUI (macOS-SDK, Swift 6) ohne Warnungen; die 50 XCTest-Tests liefen über einen lokalen Mini-XCTest-Shim (50 Tests, 199 Assertions, 0 Fehler);
+  `swiftc -typecheck` der App-/Watch-/Widget-Quellen gegen das macOS-SDK; `xcodegen generate`.
+- Blinde Flecken dieser Prüfung (nur von Hand gelesen): `#if os(iOS)`-Code (VisionKit-Scanner, UIPasteboard, `fullScreenCover`), `WatchSync`/WatchConnectivity, `accessory*`-Widgetfamilien, `#Preview`-Makros, Signierung/Embedding der Watch-/Widget-Targets.

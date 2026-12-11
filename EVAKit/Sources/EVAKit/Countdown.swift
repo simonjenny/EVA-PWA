@@ -30,8 +30,8 @@ public enum Countdown {
     /// "—", "Jetzt", "1 min", "N min"
     public static func label(_ minutes: Int?) -> String {
         guard let m = minutes else { return "—" }
-        if m <= 0 { return "Jetzt" }
-        return "\(m) min"
+        if m <= 0 { return String(localized: "Jetzt") }
+        return String(localized: "\(m) min")
     }
 
     /// Nach Countdown aufsteigend, unbekannte zuletzt (stabil).

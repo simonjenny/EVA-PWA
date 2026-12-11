@@ -37,3 +37,10 @@ struct RootView: View {
         .alert("Ungültiger Code oder Link", isPresented: $importFailed) { Button("OK", role: .cancel) {} }
     }
 }
+
+#Preview {
+    RootView()
+        .environment(SettingsStore(persistence: .init(suiteName: "preview-root")))
+        .environment(NetworkMonitor())
+        .environment(LocationService())
+}

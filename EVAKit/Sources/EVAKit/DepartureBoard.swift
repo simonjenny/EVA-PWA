@@ -13,6 +13,11 @@ public final class DepartureBoard {
         public var allDepartures: [Departure] = []
         public var allLoading = false
         public var allFetchedAt: Date?
+        public init(departures: [Departure] = [], fetchedAt: Date? = nil, loading: Bool = true, error: String? = nil,
+                    allDepartures: [Departure] = [], allLoading: Bool = false, allFetchedAt: Date? = nil) {
+            self.departures = departures; self.fetchedAt = fetchedAt; self.loading = loading; self.error = error
+            self.allDepartures = allDepartures; self.allLoading = allLoading; self.allFetchedAt = allFetchedAt
+        }
     }
 
     public private(set) var states: [String: State] = [:]
