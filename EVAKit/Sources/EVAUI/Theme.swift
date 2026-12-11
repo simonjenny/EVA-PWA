@@ -35,8 +35,10 @@ extension UIColor {
 public extension View {
     /// Weisse Karte (dunkel #242426), rounded-2xl, shadow-card.
     func pwaCard(radius: CGFloat = 16) -> some View {
-        background(PWA.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .shadow(color: .black.opacity(0.08), radius: 1.5, y: 1)
+        background {
+            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(PWA.card)
+                .shadow(color: .black.opacity(0.08), radius: 1.5, y: 1)
+        }
     }
 
     /// Seitenhintergrund der PWA (#F2F2F7 / #121214).
@@ -77,5 +79,44 @@ public extension View {
                     .background(PWA.background)
             }
             .pwaPage()
+    }
+}
+
+/// Abschnittstitel über einer Karte (text-xs semibold uppercase tracking-wide).
+public struct SectionLabel: View {
+    let text: LocalizedStringKey
+    public init(_ text: LocalizedStringKey) { self.text = text }
+    public var body: some View {
+        Text(text).font(.system(size: 13.6, weight: .semibold)).tracking(0.5).textCase(.uppercase)
+            .foregroundStyle(PWA.secondary).padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Weisse Einstellungs-Karte mit optionalem Titel (Kopfzeile + Trennlinie) und Fusszeile.
+public struct SettingsCard<Content: View>: View {
+    let title: LocalizedStringKey?
+    let footer: LocalizedStringKey?
+    let content: Content
+    public init(_ title: LocalizedStringKey? = nil, footer: LocalizedStringKey? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title; self.footer = footer; self.content = content()
+    }
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let title {
+                Text(title).font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
+                    .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 12)
+                Divider().overlay(PWA.separator.opacity(0.4))
+            }
+            content
+            if let footer {
+                Text(footer).font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .pwaCard()
     }
 }

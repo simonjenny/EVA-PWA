@@ -2,29 +2,6 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-/// Abschnitt „Daten“ der Einstellungen: QR-/Link-Export und -Import (Format identisch zur PWA).
-struct DataSection: View {
-    @State private var showExport = false
-    @State private var showImport = false
-
-    var body: some View {
-        Section {
-            Button { showExport = true } label: {
-                Label("QR-Code exportieren", systemImage: "qrcode").frame(minHeight: 44)
-            }
-            Button { showImport = true } label: {
-                Label("Einstellungen importieren", systemImage: "square.and.arrow.down").frame(minHeight: 44)
-            }
-        } header: {
-            Text("Daten")
-        } footer: {
-            Text("Export-Link oder -Code ist mit der Web-App ÖV austauschbar.")
-        }
-        .sheet(isPresented: $showExport) { ExportSheet() }
-        .sheet(isPresented: $showImport) { ImportSheet() }
-    }
-}
-
 struct ExportSheet: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(\.dismiss) private var dismiss

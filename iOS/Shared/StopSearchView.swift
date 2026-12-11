@@ -2,11 +2,12 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-/// Haltestellensuche mit Autocomplete (350 ms Debounce, ab 2 Zeichen; Port der Suche in SettingsView.vue).
-/// Gedacht als Inhalt einer `Section`.
+/// Suchfeld im PWA-Stil (graue Box mit Lupe) + Ergebnisliste; 350 ms Debounce, ab 2 Zeichen.
+/// Gedacht als Inhalt einer `SettingsCard`.
 struct StopSearchView: View {
     let placeholder: LocalizedStringKey
     let onSelect: (StopResult) -> Void
+    var maxResults = 8
     var client: EFAClient = .live
 
     @State private var query = ""
@@ -15,27 +16,45 @@ struct StopSearchView: View {
     @State private var error: String?
 
     var body: some View {
-        Group {
-            TextField(placeholder, text: $query)
-                .autocorrectionDisabled()
-                .frame(minHeight: 44)
-            if searching {
-                HStack(spacing: 8) { ProgressView(); Text("Suche…").foregroundStyle(.secondary) }
-            } else if let error {
-                Text(error).foregroundStyle(.red)
-            } else if query.trimmingCharacters(in: .whitespaces).count >= 2 && results.isEmpty {
-                Text("Keine Haltestellen gefunden").foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.secondary)
+                TextField(placeholder, text: $query).font(.system(size: 16)).foregroundStyle(PWA.label)
+                    .autocorrectionDisabled().textInputAutocapitalization(.never)
+                if !query.isEmpty {
+                    Button { query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
+                    }
+                    .padding(.vertical, -8).padding(.trailing, -8)
+                    .accessibilityLabel(Text("Eingabe löschen"))
+                }
             }
-            ForEach(results.prefix(8)) { r in
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(12)
+
+            if searching {
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Suche…") }
+                    .font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
+            } else if let error {
+                Text(error).font(.system(size: 14)).foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
+            } else if query.trimmingCharacters(in: .whitespaces).count >= 2 && results.isEmpty {
+                Text("Keine Haltestellen gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
+            }
+            ForEach(results.prefix(maxResults)) { r in
+                Divider().overlay(PWA.separator.opacity(0.4))
                 Button {
                     onSelect(r)
                     query = ""
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(r.name).font(.body)
-                        if !r.place.isEmpty { Text(r.place).font(.caption).foregroundStyle(.secondary) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(r.name).font(.system(size: 14, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
+                        if !r.place.isEmpty { Text(r.place).font(.system(size: 12)).foregroundStyle(PWA.secondary).lineLimit(1) }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

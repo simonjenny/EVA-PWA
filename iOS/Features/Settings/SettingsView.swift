@@ -2,161 +2,244 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-/// Einstellungen (Port von SettingsView.vue).
+/// Einstellungen (Port von SettingsView.vue): Abschnitte als weisse Karten.
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
+    @Environment(\.colorScheme) private var scheme
+    @State private var showExport = false
+    @State private var showImport = false
 
     var body: some View {
         @Bindable var settings = settings
         NavigationStack {
-            Form {
-              Group {
-                Section("Darstellung") {
-                    Picker("Erscheinungsbild", selection: $settings.appearance) {
-                        Text("System").tag(Appearance.system)
-                        Text("Hell").tag(Appearance.light)
-                        Text("Dunkel").tag(Appearance.dark)
-                    }
-                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    PageHeader("Einstellungen").padding(.bottom, 12)
 
-                Section {
-                    if let home = settings.homeStop {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(home.stopName)
-                                Text("Heimhaltestelle").font(.caption).foregroundStyle(.secondary)
+                    SectionLabel("Allgemein")
+                    SettingsCard {
+                        Toggle("Dark Mode", isOn: Binding(
+                            get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
+                            set: { settings.appearance = $0 ? .dark : .light }))
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                            .padding(.horizontal, 16).frame(minHeight: 56)
+                    }
+                    .padding(.bottom, 12)
+
+                    SectionLabel("ÖV-Assistent")
+                    AssistantSettingsCard().padding(.bottom, 12)
+
+                    SectionLabel("Reiseplaner")
+                    SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
+                        if let home = settings.homeStop {
+                            HStack(spacing: 12) {
+                                Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
+                                    Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                                }
+                                Spacer(minLength: 0)
+                                Button("Entfernen") { settings.setHomeStop(nil) }
+                                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                             }
-                            Spacer()
-                            Button("Entfernen", role: .destructive) { settings.setHomeStop(nil) }
-                                .frame(minHeight: 44)
-                        }
-                    } else {
-                        StopSearchView(placeholder: "Heimhaltestelle suchen…") { r in
-                            settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
+                            .padding(.horizontal, 16).padding(.vertical, 8)
+                        } else {
+                            StopSearchView(placeholder: "Heimhaltestelle suchen…", onSelect: { r in
+                                settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
+                            }, maxResults: 5)
                         }
                     }
-                } header: {
-                    Text("Reiseplaner")
-                } footer: {
-                    Text("Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.")
-                }
+                    .padding(.bottom, 12)
 
-                AssistantSettingsSection()
-
-                Section {
-                    Picker("Automatisch aktualisieren", selection: $settings.refreshInterval) {
-                        ForEach(SettingsData.refreshChoices, id: \.self) { s in
-                            Text(s >= 60 ? "\(s / 60) min" : "\(s) s").tag(s)
+                    SectionLabel("Abfahrten")
+                    SettingsCard("Automatisch aktualisieren", footer: "Lege fest, wie oft die Abfahrtszeiten im Hintergrund aktualisiert werden. Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku.") {
+                        ChoiceRow(options: SettingsData.refreshChoices, selection: $settings.refreshInterval) {
+                            $0 >= 60 ? "\($0 / 60) min" : "\($0) s"
                         }
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityLabel(Text("Automatisch aktualisieren"))
-                    Picker("Maximale Abfahrten", selection: $settings.maxDepartures) {
-                        ForEach(SettingsData.maxDepartureChoices, id: \.self) { Text("\($0)").tag($0) }
+                    SettingsCard("Maximale Abfahrten", footer: "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe.") {
+                        ChoiceRow(options: SettingsData.maxDepartureChoices, selection: $settings.maxDepartures) { "\($0)" }
                     }
-                    .pickerStyle(.segmented)
-                } header: {
-                    Text("Abfahrten")
-                } footer: {
-                    Text("Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku. Die maximale Anzahl gilt für alle Haltestellen, auch die Haltestelle in deiner Nähe.")
-                }
-
-                Section("Haltestelle hinzufügen") {
-                    StopSearchView(placeholder: "Haltestelle suchen…") { r in
-                        settings.addStop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon)
-                    }
-                }
-
-                Section {
-                    ForEach(settings.stops) { stop in
-                        NavigationLink {
-                            StopFilterView(stopID: stop.id)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(stop.stopName)
-                                Text(stop.filters.isEmpty ? "Alle Linien" : "\(stop.filters.count) Linien ausgewählt")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            .frame(minHeight: 44, alignment: .leading)
+                    SettingsCard("Haltestelle hinzufügen") {
+                        StopSearchView(placeholder: "Haltestelle suchen…") { r in
+                            settings.addStop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon)
                         }
                     }
-                    .onDelete { offsets in
-                        for i in offsets { settings.removeStop(id: settings.stops[i].id) }
-                    }
-                } header: {
-                    Text("Haltestellen")
-                } footer: {
+                    ForEach(settings.stops) { StopConfigCard(stopID: $0.id) }
                     if settings.stops.isEmpty {
-                        Text("Suche nach einer Haltestelle, um sie den Abfahrten hinzuzufügen.")
+                        Text("Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen.")
+                            .font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                            .frame(maxWidth: .infinity).padding(.top, 4)
+                    }
+
+                    SectionLabel("Daten").padding(.top, 12)
+                    SettingsCard {
+                        actionRow("qrcode", "QR-Code exportieren", "Auf einem anderen Gerät scannen oder URL kopieren") { showExport = true }
+                        Divider().overlay(PWA.separator.opacity(0.4))
+                        actionRow("square.and.arrow.down", "Einstellungen importieren", "Export-URL oder Code einfügen") { showImport = true }
                     }
                 }
-
-                DataSection()
-              }
-              .listRowBackground(PWA.card)
+                .padding(.horizontal, 16).padding(.bottom, 32)
             }
-            .pwaScreen("Einstellungen")
+            .toolbar(.hidden, for: .navigationBar)
+            .pwaPage()
+            .sheet(isPresented: $showExport) { ExportSheet() }
+            .sheet(isPresented: $showImport) { ImportSheet() }
         }
+    }
+
+    private func actionRow(_ symbol: String, _ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(PWA.blue).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                    Text(subtitle).font(.system(size: 13.6)).foregroundStyle(PWA.secondary).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
-/// Linien-/Richtungsfilter einer Haltestelle (Filter-Panel aus SettingsView.vue).
-struct StopFilterView: View {
+/// Zeile mit gleich breiten Textoptionen, aktive blau (Intervall / max. Abfahrten).
+private struct ChoiceRow: View {
+    let options: [Int]
+    @Binding var selection: Int
+    let label: (Int) -> String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.element) { i, o in
+                if i > 0 { Rectangle().fill(PWA.separator.opacity(0.4)).frame(width: 0.5, height: 24) }
+                Button { selection = o } label: {
+                    Text(label(o)).font(.system(size: 15.2, weight: .medium))
+                        .foregroundStyle(selection == o ? PWA.blue : PWA.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .accessibilityAddTraits(selection == o ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 16).padding(.bottom, 4)
+    }
+}
+
+/// Konfigurierte Haltestelle: Name, Filter-Chips, ausklappbare Linienauswahl (PWA „Linien auswählen“).
+struct StopConfigCard: View {
     let stopID: String
     var client: EFAClient = .live
 
     @Environment(SettingsStore.self) private var settings
+    @State private var open = false
     @State private var lines: [LineDirection] = []
-    @State private var loading = true
+    @State private var loading = false
     @State private var error: String?
 
     private var stop: Stop? { settings.stops.first { $0.id == stopID } }
 
     var body: some View {
-        List {
-            if let stop {
-                Section {
-                    if loading {
-                        HStack(spacing: 8) { ProgressView(); Text("Linien werden geladen…").foregroundStyle(.secondary) }
-                    } else if let error {
-                        ErrorBox(error) { Task { await load(stop) } }
-                    } else if lines.isEmpty {
-                        Text("Keine Linien gefunden").foregroundStyle(.secondary)
+        if let stop {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(stop.stopName).font(.system(size: 15.2, weight: .semibold)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text(stop.filters.isEmpty ? "Alle Linien" : stop.filters.count == 1 ? "1 Linie ausgewählt" : "\(stop.filters.count) Linien ausgewählt")
+                            .font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                     }
-                    ForEach(lines) { entry in
-                        let selected = stop.filters.contains { $0.line == entry.line && $0.direction == entry.direction }
-                        Button {
-                            settings.toggleFilter(stopID: stop.id, line: entry.line, direction: entry.direction)
-                        } label: {
-                            HStack(spacing: 12) {
-                                LineBadge(line: entry.line.isEmpty ? "?" : entry.line,
-                                          style: LineStyle.style(number: entry.line, motType: entry.motType), minWidth: 44)
-                                Text(entry.direction).foregroundStyle(.primary).frame(maxWidth: .infinity, alignment: .leading)
-                                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected ? Color.accentColor : .secondary)
-                            }
-                            .frame(minHeight: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
-                } footer: {
-                    Text("Ohne Auswahl werden alle Linien angezeigt.")
+                    Spacer(minLength: 8)
+                    Button("Entfernen") { settings.removeStop(id: stop.id) }
+                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }
+                .padding(.horizontal, 16).padding(.vertical, 8)
+
+                if !stop.filters.isEmpty && !open {
+                    FlowLayout(spacing: 6) {
+                        ForEach(stop.filters) { f in
+                            HStack(spacing: 4) {
+                                Text(f.line.isEmpty ? "?" : f.line).font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(LineStyle.style(number: f.line, motType: 0).textColor)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(LineStyle.style(number: f.line, motType: 0).backgroundColor,
+                                                in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                Text(f.direction).font(.system(size: 13.6)).foregroundStyle(PWA.label).lineLimit(1)
+                            }
+                            .padding(.leading, 6).padding(.trailing, 8).padding(.vertical, 4)
+                            .background(PWA.muted, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16).padding(.bottom, 12)
+                }
+
+                Divider().overlay(PWA.separator.opacity(0.4))
+                Button {
+                    open.toggle()
+                    if open && lines.isEmpty { Task { await load(stop) } }
+                } label: {
+                    HStack {
+                        Text(open ? "Auswahl schliessen" : "Linien auswählen")
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.blue)
+                        Spacer()
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(PWA.secondary)
+                            .rotationEffect(.degrees(open ? 180 : 0))
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 48).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(Text(open ? "Ausgeklappt" : "Eingeklappt"))
+
+                if open { panel(stop) }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .pwaCard()
         }
-        .navigationTitle(stop?.stopName ?? "")
-        .scrollContentBackground(.hidden).pwaPage()
-        .toolbar {
-            if let stop, !stop.filters.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Alle abwählen", role: .destructive) {
+    }
+
+    @ViewBuilder private func panel(_ stop: Stop) -> some View {
+        Divider().overlay(PWA.separator.opacity(0.4))
+        if loading {
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Linien werden geladen…") }
+                .font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(20)
+        } else if let error {
+            Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(16)
+        } else if lines.isEmpty {
+            Text("Keine Linien gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(16)
+        } else {
+            HStack {
+                Text("Ohne Auswahl werden alle angezeigt").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                Spacer()
+                if !stop.filters.isEmpty {
+                    Button("Alle abwählen") {
                         for f in stop.filters { settings.removeFilter(stopID: stop.id, filterID: f.id) }
                     }
+                    .font(.system(size: 13.6, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }
             }
+            .padding(.horizontal, 16).padding(.vertical, 2)
+            ForEach(lines) { entry in
+                let selected = stop.filters.contains { $0.line == entry.line && $0.direction == entry.direction }
+                Divider().overlay(PWA.separator.opacity(0.25))
+                Button { settings.toggleFilter(stopID: stop.id, line: entry.line, direction: entry.direction) } label: {
+                    HStack(spacing: 12) {
+                        LineBadge(line: entry.line.isEmpty ? "?" : entry.line,
+                                  style: LineStyle.style(number: entry.line, motType: entry.motType), minWidth: 40)
+                            .dynamicTypeSize(...DynamicTypeSize.large)
+                        Text(entry.direction).font(.system(size: 15.2)).foregroundStyle(PWA.label).lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ZStack {
+                            Circle().strokeBorder(selected ? .clear : PWA.separator, lineWidth: 2).background(Circle().fill(selected ? PWA.blue : .clear))
+                            if selected { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white) }
+                        }
+                        .frame(width: 24, height: 24)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 48).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
         }
-        .task { if let stop { await load(stop) } }
     }
 
     private func load(_ stop: Stop) async {
@@ -167,12 +250,8 @@ struct StopFilterView: View {
     }
 }
 
-#Preview {
-    SettingsView().environment(SettingsStore(persistence: .init(suiteName: "preview-settings")))
-}
-
-/// Abschnitt „ÖV-Assistent“: OpenRouter-Key, Modell, Chatverlauf.
-struct AssistantSettingsSection: View {
+/// Karte „ÖV-Assistent“: OpenRouter-Key, Modell, Chatverlauf.
+struct AssistantSettingsCard: View {
     @Environment(AssistantStore.self) private var store
     var client: OpenRouterClient = .live
 
@@ -188,48 +267,90 @@ struct AssistantSettingsSection: View {
     }
 
     var body: some View {
-        Section {
-            HStack {
+        SettingsCard("OpenRouter API Key", footer: "Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
+            HStack(spacing: 8) {
                 Group {
                     if reveal { TextField("sk-or-…", text: $key) } else { SecureField("sk-or-…", text: $key) }
                 }
-                .textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .onChange(of: key) { store.setApiKey(key.trimmingCharacters(in: .whitespacesAndNewlines)) }
-                Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel(Text(reveal ? "API Key verbergen" : "API Key anzeigen"))
+                .font(.system(size: 16)).textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .onChange(of: key) {
+                    store.setApiKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
+                    models = []; error = nil
+                }
+                Button { reveal.toggle() } label: {
+                    Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
+                }
+                .padding(.vertical, -8).padding(.trailing, -8)
+                .accessibilityLabel(Text(reveal ? "API Key verbergen" : "API Key anzeigen"))
             }
-            if !options.isEmpty {
-                Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
-                    if store.model.isEmpty { Text("Modell wählen…").tag("") }
-                    ForEach(options) { Text($0.name).tag($0.id) }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(12)
+
+            Divider().overlay(PWA.separator.opacity(0.4))
+            Text("Modell").font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
+                .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 12)
+            Group {
+                if loading {
+                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Modelle werden geladen…") }
+                        .foregroundStyle(PWA.secondary)
+                } else if !options.isEmpty {
+                    Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
+                        if store.model.isEmpty { Text("Modell wählen…").tag("") }
+                        ForEach(options) { Text($0.name).tag($0.id) }
+                    }
+                    .labelsHidden().pickerStyle(.menu).tint(PWA.label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 12).frame(minHeight: 44)
+                    .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                } else {
+                    HStack {
+                        Text(store.model.isEmpty ? "Kein Modell ausgewählt" : store.model).foregroundStyle(PWA.secondary).lineLimit(1)
+                        Spacer()
+                        Button("Laden") { Task { await loadModels() } }
+                            .foregroundStyle(PWA.blue).fontWeight(.medium).frame(minHeight: 44)
+                            .disabled(store.apiKey.isEmpty)
+                    }
                 }
             }
-            Button {
-                Task { await loadModels() }
-            } label: {
-                HStack { Text(models.isEmpty ? "Modelle laden" : "Modelle neu laden"); if loading { ProgressView() } }
-            }
-            .disabled(store.apiKey.isEmpty || loading)
-            if let error { Text(error).font(.footnote).foregroundStyle(.red) }
-            if !store.history.isEmpty {
-                Button("Chatverlauf löschen (\(store.history.count))", role: .destructive) { confirmClear = true }
-                    .confirmationDialog("Chatverlauf löschen?", isPresented: $confirmClear, titleVisibility: .visible) {
-                        Button("Löschen", role: .destructive) { store.clearHistory() }
+            .font(.system(size: 14.4)).padding(.horizontal, 12).padding(.bottom, 12)
+            if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
+
+            Divider().overlay(PWA.separator.opacity(0.4))
+            Button { confirmClear = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "trash").font(.system(size: 16)).foregroundStyle(.red)
+                    Text("Chatverlauf löschen").font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red)
+                    Spacer()
+                    if !store.history.isEmpty {
+                        Text("\(store.history.count) Nachrichten").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                     }
+                }
+                .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
             }
-        } header: {
-            Text("ÖV-Assistent")
-        } footer: {
-            Text("Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt.")
+            .buttonStyle(.plain).disabled(store.history.isEmpty).opacity(store.history.isEmpty ? 0.4 : 1)
+            .confirmationDialog("Chatverlauf löschen?", isPresented: $confirmClear, titleVisibility: .visible) {
+                Button("Löschen", role: .destructive) { store.clearHistory() }
+            }
         }
-        .onAppear { key = store.apiKey }
+        .onAppear {
+            key = store.apiKey
+            if !key.isEmpty && models.isEmpty { Task { await loadModels() } }
+        }
     }
 
     private func loadModels() async {
         loading = true; error = nil
         defer { loading = false }
-        do { models = try await client.fetchToolCapableModels(apiKey: store.apiKey) }
-        catch { self.error = (error as? LocalizedError)?.errorDescription ?? String(localized: "Modelle konnten nicht geladen werden") }
+        do {
+            models = try await client.fetchToolCapableModels(apiKey: store.apiKey)
+            if store.model.isEmpty, let first = models.first { store.setModel(first.id) }
+        } catch { self.error = String(localized: "Modelle konnten nicht geladen werden – API Key prüfen") }
     }
+}
+
+#Preview {
+    SettingsView()
+        .environment(SettingsStore(persistence: .init(suiteName: "preview-settings")))
+        .environment(AssistantStore(defaults: UserDefaults(suiteName: "preview-settings")!))
 }
