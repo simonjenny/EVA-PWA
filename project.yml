@@ -20,6 +20,9 @@ targets:
     sources: [iOS]
     dependencies:
       - package: EVAKit
+        product: EVAKit
+      - package: EVAKit
+        product: EVAUI
     entitlements:
       path: iOS/Resources/OV.entitlements
       properties:
@@ -43,4 +46,5 @@ schemes:
       targets:
         OV: all
     test:
-      targets: []
+      targets:
+        - package: EVAKit/EVAKitTests
