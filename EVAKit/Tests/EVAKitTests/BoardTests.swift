@@ -116,3 +116,52 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(store.stops.first?.stopName ?? "", "A")
     }
 }
+
+final class TripTests: XCTestCase {
+    func test_planTripParsesFixture() async throws {
+        let trips = try await client(fixture: "trip").planTrip(originId: "51000001", destinationId: "51000300", at: Date())
+        XCTAssertEqual(trips.count, 2)
+        let t = trips[0]
+        XCTAssertEqual(t.legs.count, 2)
+        XCTAssertEqual(t.departure?.name, "Aeschenplatz")
+        XCTAssertEqual(t.departure?.dateTime?.label, "08:56")
+        XCTAssertEqual(t.durationLabel, "8 Min.")
+        XCTAssertEqual(t.legs[0].line, "10")
+        XCTAssertTrue(t.legs[0].kind == .tram)
+        XCTAssertTrue(t.legs[1].isWalk)
+        XCTAssertEqual(t.legs[1].timeMinute, 7)
+        XCTAssertEqual(t.changes, 0)
+        XCTAssertTrue(t.legs[0].disruptions.isEmpty, "Timetable-Hints sind keine Störungen")
+        XCTAssertEqual(t.legs[1].style.background, "#8E8E93")
+    }
+
+    func test_durationLabel() {
+        func d(_ s: String) -> String? { try? JSONDecoder().decode(Trip.self, from: Data("{\"duration\":\"\(s)\",\"legs\":[]}".utf8)).durationLabel }
+        XCTAssertEqual(d("00:55"), "55 Min.")
+        XCTAssertEqual(d("01:05"), "1 Std. 5 Min.")
+        XCTAssertEqual(d("02:00"), "2 Std.")
+    }
+
+    func test_singleLegObjectAndInfosVariants() throws {
+        let json = """
+        {"duration":"00:10","legs":{"leg":{"mode":{"type":"3","number":"36","destination":"X"},
+         "points":[{"name":"A","usage":"departure","dateTime":{"date":"01.01.2027","time":"10:00:00","rtTime":"10:03"}},
+                   {"name":"B","usage":"arrival","dateTime":{"date":"01.01.2027","time":"10:10"}}],
+         "infos":{"info":{"infoText":{"subtitle":"Umleitung","content":"<p>Bus&nbsp;f&auml;hrt</p>"}}}}}}
+        """
+        let t = try JSONDecoder().decode(Trip.self, from: Data(json.utf8))
+        XCTAssertEqual(t.legs.count, 1)
+        XCTAssertTrue(t.legs[0].kind == .bus)
+        XCTAssertEqual(t.legs[0].disruptions.first?.title, "Umleitung")
+        XCTAssertEqual(t.legs[0].disruptions.first?.text, "Bus fährt")
+        XCTAssertEqual(t.departure?.dateTime?.label, "10:00")
+        XCTAssertEqual(t.departure?.dateTime?.delayMinutes, 3)
+        XCTAssertTrue(t.hasDisruptions)
+    }
+
+    func test_planTripEmpty() async throws {
+        let none = try await EFAClient(transport: { _ in Data("{\"trips\":null}".utf8) })
+            .planTrip(originId: "1", destinationId: "2", at: Date())
+        XCTAssertTrue(none.isEmpty)
+    }
+}

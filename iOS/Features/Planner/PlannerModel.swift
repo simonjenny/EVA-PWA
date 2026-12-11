@@ -1,0 +1,62 @@
+import EVAKit
+import Foundation
+import Observation
+
+/// Zustand des Reiseplaners (Port der Refs in TripPlannerView.vue). Bleibt beim Tab-Wechsel erhalten.
+@MainActor @Observable
+final class PlannerModel {
+    var origin: StopResult?
+    var destination: StopResult?
+    var date = Date()
+    var arrival = false          // itdTripDateTimeDepArr = arr
+    var trips: [Trip] = []
+    var loading = false
+    var homeLoading = false
+    var error: String?
+    var searched = false
+
+    var client: EFAClient = .live
+
+    var canSearch: Bool { origin != nil && destination != nil && !loading }
+
+    func swap() { (origin, destination) = (destination, origin) }
+
+    func search() async {
+        guard let origin, let destination else { return }
+        loading = true; error = nil; trips = []; searched = true
+        defer { loading = false }
+        do {
+            let result = try await client.planTrip(originId: origin.id, destinationId: destination.id,
+                                                   at: date, arrival: arrival)
+            // PWA filtert bereits abgefahrene Verbindungen (nur bei Abfahrtssuche relevant).
+            let now = Date().addingTimeInterval(-60)
+            trips = result.filter { ($0.departure?.dateTime?.planned ?? .distantFuture) >= now || arrival }
+        } catch let e as EFAError {
+            error = e.errorDescription
+        } catch {
+            self.error = String(localized: "Verbindung konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.")
+        }
+    }
+
+    /// „Nach Hause": nächste Haltestelle → Home-Stop, jetzt, Abfahrt.
+    func takeMeHome(home: Stop, coordinate: (lat: Double, lon: Double)?, denied: Bool) async {
+        error = nil
+        guard let coordinate else {
+            error = denied ? String(localized: "Standortzugriff verweigert.")
+                           : String(localized: "Standort noch nicht verfügbar. Bitte kurz warten und erneut versuchen.")
+            return
+        }
+        homeLoading = true
+        defer { homeLoading = false }
+        do {
+            guard let nearby = try await client.findNearestStop(lat: coordinate.lat, lon: coordinate.lon) else {
+                error = String(localized: "Keine Haltestelle in der Nähe gefunden."); return
+            }
+            origin = nearby
+            destination = StopResult(id: home.stopId, name: home.stopName, lat: home.lat, lon: home.lon)
+            date = Date(); arrival = false
+            await search()
+        } catch let e as EFAError { error = e.errorDescription }
+        catch { self.error = String(localized: "Unbekannter Fehler.") }
+    }
+}

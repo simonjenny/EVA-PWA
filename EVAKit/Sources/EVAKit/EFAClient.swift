@@ -52,7 +52,7 @@ public struct EFAClient: Sendable {
 
     private static let coordFormat = ("coordOutputFormat", "WGS84[DD.DDDDD]")
 
-    private func fetch<T: Decodable>(_ type: T.Type, _ url: URL) async throws -> T {
+    func fetch<T: Decodable>(_ type: T.Type, _ url: URL) async throws -> T {
         let data: Data
         do {
             data = try await transport(url)
