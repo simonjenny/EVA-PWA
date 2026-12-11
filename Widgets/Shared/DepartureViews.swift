@@ -136,7 +136,7 @@ struct DepartureWidgetView: View {
 
     @ViewBuilder private var inline: some View {
         if let d = entry.departures.first {
-            Text("\(d.line) → \(d.direction) \(Text(d.date, style: .relative))")
+            Text("\(d.line) → \(d.direction) \(Countdown.label(d.minutes(at: entry.date)))")
         } else {
             Message(entry: entry)
         }
@@ -146,7 +146,7 @@ struct DepartureWidgetView: View {
         if let d = entry.departures.first {
             VStack(spacing: 0) {
                 Text(d.line).font(.caption.bold()).minimumScaleFactor(0.6).lineLimit(1)
-                Text(d.date, style: .relative).font(.caption2).monospacedDigit()
+                Text(Countdown.label(d.minutes(at: entry.date))).font(.caption2).monospacedDigit()
                     .multilineTextAlignment(.center).minimumScaleFactor(0.5)
             }
         } else {
@@ -157,7 +157,7 @@ struct DepartureWidgetView: View {
     #if os(watchOS)
     @ViewBuilder private var corner: some View {
         if let d = entry.departures.first {
-            Text(d.date, style: .timer).monospacedDigit()
+            Text(Countdown.label(d.minutes(at: entry.date))).monospacedDigit()
                 .widgetCurvesContent()
                 .widgetLabel { Text("\(d.line) → \(d.direction)") }
         } else {
