@@ -8,6 +8,7 @@ private struct Row: View {
     let dep: NextDeparture
     let now: Date
     var compact = false
+    var fill = false
 
     var body: some View {
         let m = dep.minutes(at: now)
@@ -19,6 +20,7 @@ private struct Row: View {
                 .foregroundStyle(Countdown.urgency(m).color).fixedSize()
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
+        .frame(maxHeight: fill ? .infinity : nil)
         .background(dep.style.backgroundColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(m))"))
@@ -118,14 +120,15 @@ struct DepartureWidgetView: View {
         VStack(alignment: .leading, spacing: title ? 6 : 4) {
             if title {
                 Label(entry.stopName, systemImage: "mappin.circle.fill")
-                    .font(.footnote.bold()).foregroundStyle(PWA.blue).lineLimit(1)
+                    .font(.system(size: 19, weight: .bold)).foregroundStyle(PWA.blue).lineLimit(1)
             }
             if entry.departures.isEmpty {
                 Message(entry: entry).font(.caption).foregroundStyle(.secondary)
             } else {
-                ForEach(entry.departures.prefix(limit)) { Row(dep: $0, now: entry.date, compact: compact) }
+                ForEach(entry.departures.prefix(limit)) {
+                    Row(dep: $0, now: entry.date, compact: compact, fill: title)
+                }
             }
-            if title { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
