@@ -10,9 +10,10 @@ struct WatchHomeView: View {
     @State private var path: [Stop] = []
     @State private var autoOpened: Stop?
 
-    /// Wie beim Widget ohne Auswahl: nächstgelegene Haltestelle der Liste, sonst die Heimhaltestelle.
+    /// Wie beim Widget ohne Auswahl: nächstgelegene Haltestelle der Liste, sonst Heimhaltestelle, sonst die per GPS gefundene.
     private var target: Stop? {
         Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude).first ?? settings.homeStop
+            ?? nearby.stop.map { Stop(stopId: $0.id, stopName: $0.name, lat: $0.lat, lon: $0.lon) }
     }
 
     private var stops: [Stop] {
