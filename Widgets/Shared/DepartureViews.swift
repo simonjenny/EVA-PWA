@@ -3,7 +3,7 @@ import EVAUI
 import SwiftUI
 import WidgetKit
 
-/// Eine Zeile: Badge, Richtung, live tickende Restzeit (`Text(date, style: .relative)` – kein Reload nötig).
+/// Eine Zeile: Badge, Richtung, Abfahrtszeit (fest, immer korrekt) und – im grossen Widget – live tickende Restzeit.
 private struct Row: View {
     let dep: NextDeparture
     let now: Date
@@ -11,14 +11,19 @@ private struct Row: View {
 
     var body: some View {
         let tint = Countdown.urgency(dep.minutes(at: now)).color
-        HStack(spacing: 6) {
-            LineBadge(line: dep.line, style: dep.style, minWidth: compact ? 30 : 40)
+        HStack(spacing: 8) {
+            LineBadge(line: dep.line, style: dep.style, minWidth: compact ? 32 : 42)
                 .font(.caption)
-            if !compact { Text(dep.direction).font(.caption).lineLimit(1) }
-            Spacer(minLength: 4)
-            Text(dep.date, style: .relative)
-                .font(.caption.bold()).monospacedDigit().foregroundStyle(tint)
-                .multilineTextAlignment(.trailing).frame(maxWidth: 70, alignment: .trailing)
+            Text(dep.direction).font(compact ? .caption2 : .footnote).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !compact, dep.date > now {
+                Text(timerInterval: now...dep.date, pauseTime: nil, countsDown: true, showsHours: false)
+                    .font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing).frame(width: 42, alignment: .trailing)
+            }
+            Text(dep.date, format: .dateTime.hour().minute())
+                .font(compact ? .caption.bold() : .subheadline.bold()).monospacedDigit().foregroundStyle(tint)
+                .fixedSize()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Linie \(dep.line) nach \(dep.direction), \(spokenCountdown(dep.minutes(at: now)))"))
@@ -56,12 +61,20 @@ struct DepartureWidgetView: View {
             default: list(limit: 3, compact: false)
             }
         }
+        #if os(iOS)
+        .containerBackground(PWA.card, for: .widget)
+        #else
         .containerBackground(.fill.tertiary, for: .widget)
+        #endif
     }
 
     private func list(limit: Int, compact: Bool, title: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if title { Text(entry.stopName).font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1) }
+        VStack(alignment: .leading, spacing: title ? 6 : 4) {
+            if title {
+                Label(entry.stopName, systemImage: "mappin.and.ellipse")
+                    .font(.caption.bold()).foregroundStyle(.secondary).lineLimit(1)
+                    .padding(.bottom, 2)
+            }
             if entry.departures.isEmpty {
                 Message(entry: entry).font(.caption).foregroundStyle(.secondary)
             } else {
