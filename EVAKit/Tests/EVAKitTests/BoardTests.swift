@@ -165,3 +165,41 @@ final class TripTests: XCTestCase {
         XCTAssertTrue(none.isEmpty)
     }
 }
+
+final class NextDeparturesTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func nd(_ line: String, _ minutes: Double) -> NextDeparture {
+        NextDeparture(line: line, direction: "X", date: now.addingTimeInterval(minutes * 60))
+    }
+
+    func test_slotsStartNowAndDropDeparted() {
+        let list = [nd("10", 2), nd("8", 5), nd("10", 9)]
+        let slots = NextDepartures.slots(list, now: now)
+        XCTAssertEqual(slots.count, 4)
+        XCTAssertEqual(slots[0].date, now)
+        XCTAssertEqual(slots[0].departures.count, 3)
+        XCTAssertEqual(slots[1].departures.first?.line, "10")   // ab Abfahrt der ersten: sie selbst noch ≥ date
+        XCTAssertEqual(slots[3].departures.count, 1)
+    }
+
+    func test_reloadWithinBudgetBounds() {
+        let soon = [DepartureSlot(date: now, departures: [])]
+        XCTAssertEqual(NextDepartures.reloadDate(slots: soon, now: now), now.addingTimeInterval(300))
+        let far = [DepartureSlot(date: now.addingTimeInterval(3600), departures: [])]
+        XCTAssertEqual(NextDepartures.reloadDate(slots: far, now: now), now.addingTimeInterval(1200))
+    }
+
+    func test_minutesRoundDown() {
+        XCTAssertEqual(nd("10", 3.9).minutes(at: now), 3)
+    }
+
+    func test_fetchAppliesOverrideFilterAndSkipsDeparted() async throws {
+        let stop = Stop(stopId: "51000001", stopName: "Aeschenplatz")
+        let all = try await NextDepartures.fetch(stop: stop, client: client(fixture: "dm"), now: .distantPast)
+        XCTAssertFalse(all.isEmpty)
+        let none = try await NextDepartures.fetch(stop: stop, line: "NOPE", client: client(fixture: "dm"), now: .distantPast)
+        XCTAssertTrue(none.isEmpty)
+        let past = try await NextDepartures.fetch(stop: stop, client: client(fixture: "dm"), now: .distantFuture)
+        XCTAssertTrue(past.isEmpty)
+    }
+}

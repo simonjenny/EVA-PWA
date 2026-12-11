@@ -1,0 +1,61 @@
+import EVAKit
+import WidgetKit
+
+struct DepartureEntry: TimelineEntry {
+    enum Status: Equatable { case ok, noStop, failed }
+    var date: Date
+    var stopName: String
+    var departures: [NextDeparture]
+    var status: Status = .ok
+    var configuration = DepartureIntent()
+}
+
+struct DepartureProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> DepartureEntry { .sample }
+
+    func snapshot(for configuration: DepartureIntent, in context: Context) async -> DepartureEntry {
+        if context.isPreview { return .sample }
+        return await load(configuration, now: Date()).first ?? .sample
+    }
+
+    func timeline(for configuration: DepartureIntent, in context: Context) async -> Timeline<DepartureEntry> {
+        let now = Date()
+        let entries = await load(configuration, now: now)
+        // Reload-Policy: 5–20 min (Budget), früher nur wenn die Slots ausgehen.
+        let slots = entries.map { DepartureSlot(date: $0.date, departures: $0.departures) }
+        return Timeline(entries: entries, policy: .after(NextDepartures.reloadDate(slots: slots, now: now)))
+    }
+
+    private func resolveStop(_ c: DepartureIntent) -> Stop? {
+        let data = SettingsPersistence().load()
+        let all = data.stops + [data.homeStop].compactMap { $0 }
+        if let id = c.stop?.id, let s = all.first(where: { $0.id == id }) { return s }
+        return data.stops.first ?? data.homeStop
+    }
+
+    private func load(_ c: DepartureIntent, now: Date) async -> [DepartureEntry] {
+        guard let stop = resolveStop(c) else {
+            return [DepartureEntry(date: now, stopName: "", departures: [], status: .noStop, configuration: c)]
+        }
+        do {
+            let list = try await NextDepartures.fetch(stop: stop, line: c.line, direction: c.direction, now: now)
+            return NextDepartures.slots(list, now: now).map {
+                DepartureEntry(date: $0.date, stopName: stop.stopName, departures: $0.departures, configuration: c)
+            }
+        } catch {
+            return [DepartureEntry(date: now, stopName: stop.stopName, departures: [], status: .failed, configuration: c)]
+        }
+    }
+}
+
+extension DepartureEntry {
+    static var sample: DepartureEntry {
+        let now = Date()
+        return DepartureEntry(date: now, stopName: "Aeschenplatz", departures: [
+            NextDeparture(line: "10", direction: "Dornach, Bahnhof", date: now.addingTimeInterval(180), motType: 4),
+            NextDeparture(line: "8", direction: "Neuweilerstrasse", date: now.addingTimeInterval(420), motType: 4),
+            NextDeparture(line: "11", direction: "Aesch BL", date: now.addingTimeInterval(660), motType: 4),
+            NextDeparture(line: "3", direction: "Birsfelden", date: now.addingTimeInterval(900), motType: 4),
+        ])
+    }
+}

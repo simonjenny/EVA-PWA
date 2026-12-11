@@ -1,5 +1,6 @@
 import EVAKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct EVAApp: App {
@@ -14,6 +15,7 @@ struct EVAApp: App {
                 .environment(network)
                 .environment(location)
                 .preferredColorScheme(settings.appearance.colorScheme)
+                .onAppear { settings.onChange = { _ in WidgetCenter.shared.reloadAllTimelines() } }
         }
     }
 }
