@@ -24,6 +24,7 @@ targets:
       - package: EVAKit
         product: EVAUI
       - target: OVWidgets
+      - target: OVWatch
     entitlements:
       path: iOS/Resources/OV.entitlements
       properties:
@@ -64,6 +65,53 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ch.b65.ov.widgets
+        SKIP_INSTALL: YES
+  OVWatch:
+    type: application
+    platform: watchOS
+    sources: [Watch]
+    dependencies:
+      - package: EVAKit
+        product: EVAKit
+      - package: EVAKit
+        product: EVAUI
+      - target: OVWatchWidgets
+    entitlements:
+      path: Watch/Resources/OVWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.ch.b65.ov]
+    info:
+      path: Watch/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: ÖV
+        WKCompanionAppBundleIdentifier: ch.b65.ov
+        WKApplication: true
+        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden. Der Standort verlässt dein Gerät nicht."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.b65.ov.watchkitapp
+  OVWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources: [Widgets/Shared, Widgets/Watch]
+    dependencies:
+      - package: EVAKit
+        product: EVAKit
+      - package: EVAKit
+        product: EVAUI
+    entitlements:
+      path: Widgets/Watch/OVWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.ch.b65.ov]
+    info:
+      path: Widgets/Watch/Info.plist
+      properties:
+        CFBundleDisplayName: ÖV Abfahrten
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.b65.ov.watchkitapp.widgets
         SKIP_INSTALL: YES
 schemes:
   OV:

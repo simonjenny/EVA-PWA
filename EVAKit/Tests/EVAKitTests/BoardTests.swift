@@ -203,3 +203,15 @@ final class NextDeparturesTests: XCTestCase {
         XCTAssertTrue(past.isEmpty)
     }
 }
+
+final class WatchSyncTests: XCTestCase {
+    func test_contextRoundTrip() throws {
+        var d = SettingsData()
+        d.stops = [Stop(stopId: "51000001", stopName: "Aeschenplatz", filters: [StopFilter(line: "10", direction: "")])]
+        d.homeStop = Stop(stopId: "51000300", stopName: "Basel SBB")
+        d.refreshInterval = 60
+        let ctx = try XCTUnwrap(WatchSyncCodec.encode(d))
+        XCTAssertEqual(WatchSyncCodec.decode(ctx), d)
+        XCTAssertNil(WatchSyncCodec.decode(["x": 1]))
+    }
+}

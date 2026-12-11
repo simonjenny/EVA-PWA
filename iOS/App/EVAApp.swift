@@ -4,9 +4,21 @@ import WidgetKit
 
 @main
 struct EVAApp: App {
-    @State private var settings = SettingsStore()
+    @State private var settings: SettingsStore
+    private let sync: WatchSync
     @State private var network = NetworkMonitor()
     @State private var location = LocationService()
+
+    init() {
+        let store = SettingsStore()
+        _settings = State(initialValue: store)
+        let sync = WatchSync(store: store)
+        store.onChange = { data in
+            sync.push(data)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        self.sync = sync
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,7 +27,6 @@ struct EVAApp: App {
                 .environment(network)
                 .environment(location)
                 .preferredColorScheme(settings.appearance.colorScheme)
-                .onAppear { settings.onChange = { _ in WidgetCenter.shared.reloadAllTimelines() } }
         }
     }
 }
