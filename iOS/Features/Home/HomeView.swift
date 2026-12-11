@@ -43,7 +43,14 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 12) {
+                    PageHeader("Abfahrten") {
+                        Button { Task { await refresh() } } label: {
+                            Image(systemName: "arrow.clockwise").font(.system(size: 20)).foregroundStyle(PWA.blue)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(Text("Aktualisieren"))
+                    }
                     statusLines
                     if let near = nearby.stop {
                         NearbyCardView(
@@ -68,13 +75,8 @@ struct HomeView: View {
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
             .refreshable { await refresh() }
-            .navigationTitle("Abfahrten")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { Task { await refresh() } } label: { Label("Aktualisieren", systemImage: "arrow.clockwise") }
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
+            .pwaPage()
             .task(id: key) { await loop() }
             .task(id: nearbyKey) {
                 await nearby.update(lat: location.latitude, lon: location.longitude,
@@ -96,17 +98,19 @@ struct HomeView: View {
             }
             if let t = board.lastUpdated { UpdatedLabel(t).foregroundStyle(.secondary) }
         }
-        .font(.caption)
+        .font(.system(size: 13.6))
         .accessibilityElement(children: .combine)
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("Noch keine Haltestellen konfiguriert", systemImage: "tram")
-        } actions: {
-            Button("Zu den Einstellungen", action: openSettings).frame(minHeight: 44)
+        VStack(spacing: 12) {
+            Image(systemName: "tram").font(.system(size: 56, weight: .light)).foregroundStyle(PWA.secondary).opacity(0.5)
+            Text("Noch keine Haltestellen konfiguriert").font(.system(size: 16)).foregroundStyle(PWA.secondary)
+            Button(action: openSettings) {
+                Text("Zu den Einstellungen →").font(.system(size: 16)).foregroundStyle(PWA.blue).frame(minHeight: 44)
+            }
         }
-        .padding(.top, 40)
+        .frame(maxWidth: .infinity).padding(.top, 64)
     }
 
     private func toggle(_ stop: Stop) {

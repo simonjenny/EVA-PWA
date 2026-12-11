@@ -10,6 +10,7 @@ struct SettingsView: View {
         @Bindable var settings = settings
         NavigationStack {
             Form {
+              Group {
                 Section("Darstellung") {
                     Picker("Erscheinungsbild", selection: $settings.appearance) {
                         Text("System").tag(Appearance.system)
@@ -91,8 +92,10 @@ struct SettingsView: View {
                 }
 
                 DataSection()
+              }
+              .listRowBackground(PWA.card)
             }
-            .navigationTitle("Einstellungen")
+            .pwaScreen("Einstellungen")
         }
     }
 }
@@ -143,6 +146,7 @@ struct StopFilterView: View {
             }
         }
         .navigationTitle(stop?.stopName ?? "")
+        .scrollContentBackground(.hidden).pwaPage()
         .toolbar {
             if let stop, !stop.filters.isEmpty {
                 ToolbarItem(placement: .primaryAction) {

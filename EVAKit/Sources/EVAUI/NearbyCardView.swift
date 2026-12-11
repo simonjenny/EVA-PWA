@@ -16,24 +16,24 @@ public struct NearbyCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onToggle) {
                 HStack(spacing: 12) {
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tint)
+                    Image(systemName: "chevron.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.blue)
                         .rotationEffect(.degrees(board.expanded ? 90 : 0))
-                    Image(systemName: "mappin.circle.fill").foregroundStyle(.tint).imageScale(.large)
+                    Image(systemName: "mappin.and.ellipse").font(.system(size: 20)).foregroundStyle(PWA.blue)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("In deiner Nähe").font(.caption2.weight(.semibold)).textCase(.uppercase).foregroundStyle(.tint)
-                        Text(stop.name).font(.headline).lineLimit(2)
+                        Text("In deiner Nähe").font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase).foregroundStyle(PWA.blue)
+                        Text(stop.name).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let d = Geo.formatDistance(km: distanceKm) {
-                        Text(d).font(.caption.weight(.semibold)).foregroundStyle(.tint)
+                        Text(d).font(.caption.weight(.semibold)).foregroundStyle(PWA.blue)
                             .padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(.tint.opacity(0.12), in: Capsule())
+                            .background(PWA.blue.opacity(0.1), in: Capsule())
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .frame(minHeight: 44)
-                .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.tint, lineWidth: 2))
+                .background(PWA.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PWA.blue, lineWidth: 2))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

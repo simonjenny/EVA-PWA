@@ -11,6 +11,7 @@ struct TripDetailView: View {
 
     var body: some View {
         List {
+          Group {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(trip.departure?.name ?? "?") → \(trip.arrival?.name ?? "?")").font(.headline)
@@ -22,7 +23,10 @@ struct TripDetailView: View {
             ForEach(Array(trip.legs.enumerated()), id: \.offset) { _, leg in
                 LegSection(leg: leg)
             }
+          }
+          .listRowBackground(PWA.card)
         }
+        .scrollContentBackground(.hidden).pwaPage()
         .navigationTitle("Reisedetails")
         .navigationBarTitleDisplayModeInline()
         .toolbar {

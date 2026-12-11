@@ -14,6 +14,7 @@ struct PlannerView: View {
     var body: some View {
         NavigationStack {
             List {
+              Group {
                 Section {
                     stationRow("Von", model.origin, .origin)
                     stationRow("Nach", model.destination, .destination)
@@ -49,8 +50,10 @@ struct PlannerView: View {
                     .disabled(!model.canSearch)
                 }
                 results
+              }
+              .listRowBackground(PWA.card)
             }
-            .navigationTitle("Reiseplaner")
+            .pwaScreen("Reiseplaner")
             .navigationDestination(for: Trip.self) { TripDetailView(trip: $0, origin: model.origin, destination: model.destination, date: model.date) }
             .sheet(item: $picking) { field in
                 StationPicker(title: field == .origin ? "Von" : "Nach") { s in
@@ -102,7 +105,7 @@ struct TripRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(trip.departure?.dateTime?.label ?? "–") → \(trip.arrival?.dateTime?.label ?? "–")")
-                    .font(.headline).monospacedDigit()
+                    .font(.system(size: 26, weight: .bold)).monospacedDigit()
                 if let d = trip.departure?.dateTime, d.delayMinutes > 0 {
                     Text("+\(d.delayMinutes)").font(.caption.bold()).foregroundStyle(.red)
                 }

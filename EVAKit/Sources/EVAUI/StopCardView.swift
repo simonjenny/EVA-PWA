@@ -19,11 +19,12 @@ public struct StopCardView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onToggle) {
                 HStack(spacing: 12) {
-                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
-                    Text(stop.stopName).font(.headline).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(stop.stopName).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     if let d = Geo.formatDistance(km: distanceKm) {
-                        Text(d).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                        Text(d).font(.system(size: 11, weight: .medium)).foregroundStyle(PWA.secondary)
                     }
                 }
                 .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 12)
@@ -37,7 +38,7 @@ public struct StopCardView: View {
 
             content.padding(.horizontal, 12).padding(.bottom, 12)
         }
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .pwaCard()
     }
 
     @ViewBuilder private var content: some View {
@@ -45,7 +46,7 @@ public struct StopCardView: View {
             if state.allLoading && state.allDepartures.isEmpty {
                 SkeletonRows(count: 5)
             } else if state.allDepartures.isEmpty {
-                Text("Keine Abfahrten gefunden").font(.subheadline).foregroundStyle(.secondary).padding(.horizontal, 4)
+                Text("Keine Abfahrten gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
             } else {
                 VStack(spacing: 6) {
                     ForEach(state.allDepartures) { DepartureRowView(departure: $0, fetchedAt: state.allFetchedAt) }
@@ -57,7 +58,7 @@ public struct StopCardView: View {
             } else if state.loading {
                 SkeletonRows(count: 2)
             } else {
-                Text("Keine passenden Abfahrten gefunden").font(.subheadline).foregroundStyle(.secondary).padding(.horizontal, 4)
+                Text("Keine passenden Abfahrten gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {

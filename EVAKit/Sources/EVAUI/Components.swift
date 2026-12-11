@@ -17,12 +17,12 @@ public struct LineBadge: View {
 
     public var body: some View {
         Text(line)
-            .font(.subheadline.bold())
+            .font(.system(size: 14, weight: .bold))
             .foregroundStyle(style.textColor)
             .lineLimit(1)
-            .padding(.horizontal, 10).padding(.vertical, 6)
+            .padding(.horizontal, 12).padding(.vertical, 6)
             .frame(minWidth: minWidth)
-            .background(style.backgroundColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(style.backgroundColor, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityLabel(Text("Linie \(line)"))
     }
 }
@@ -48,12 +48,14 @@ public struct CountdownPill: View {
     public init(minutes: Int?, secondary: Bool = false) { self.minutes = minutes; self.secondary = secondary }
 
     public var body: some View {
-        let tint = secondary ? Color.secondary : Countdown.urgency(minutes).color
+        let u = Countdown.urgency(minutes)
+        let muted = secondary || u == .unknown
+        let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.blue)
         Text(Countdown.label(minutes))
-            .font(.footnote.bold()).monospacedDigit()
+            .font(.system(size: 13, weight: .bold)).monospacedDigit()
             .foregroundStyle(tint)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(tint.opacity(0.14), in: Capsule())
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(muted ? PWA.muted : tint.opacity(0.12), in: Capsule())
     }
 }
 
@@ -86,17 +88,16 @@ public struct DepartureRowView: View {
             let direction = departure.servingLine?.direction ?? ""
             HStack(spacing: 12) {
                 LineBadge(departure.servingLine)
-                Text(direction).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                Spacer(minLength: 4)
+                Text(direction).font(.system(size: 13)).foregroundStyle(PWA.secondary).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(Array(mins.enumerated()), id: \.offset) { i, m in
                     CountdownPill(minutes: m, secondary: i > 0)
                 }
             }
             .padding(.horizontal, 8).padding(.vertical, 10)
-            .background(bordered ? AnyShapeStyle(.background) : AnyShapeStyle(.quaternary.opacity(0.5)),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(bordered ? PWA.card : PWA.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
-                if bordered { RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(.quaternary) }
+                if bordered { RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(PWA.separator.opacity(0.5)) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(spoken(direction: direction, mins: mins)))
@@ -122,7 +123,7 @@ public struct ErrorBox: View {
 
     public var body: some View {
         HStack(spacing: 12) {
-            Text(message).font(.subheadline).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
+            Text(message).font(.system(size: 14)).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
                 Button("Erneut versuchen", action: retry).font(.subheadline.bold()).frame(minHeight: 44)
             }
@@ -140,12 +141,18 @@ public struct SkeletonRows: View {
 
     public var body: some View {
         VStack(spacing: 6) {
-            ForEach(0..<count, id: \.self) { _ in
-                DepartureRowView(departure: Departure(countdown: 5, servingLine: ServingLine(number: "00", direction: "Haltestelle Richtung")),
-                                 fetchedAt: nil)
+            ForEach(0..<count, id: \.self) { i in
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 12).fill(PWA.skeleton).frame(width: 48, height: 28)
+                    RoundedRectangle(cornerRadius: 8).fill(PWA.skeleton).frame(height: 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.trailing, i % 2 == 0 ? 80 : 120)
+                    Capsule().fill(PWA.skeleton).frame(width: 56, height: 28)
+                }
+                .padding(.horizontal, 8).padding(.vertical, 10)
+                .background(PWA.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
-        .redacted(reason: .placeholder)
         .accessibilityHidden(true)
     }
 }

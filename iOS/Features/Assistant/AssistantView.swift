@@ -25,7 +25,12 @@ struct AssistantView: View {
             Group {
                 if store.isConfigured { chat } else { missingKey }
             }
-            .navigationTitle("ÖV-Assistent")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PageHeader("ÖV-Assistent").padding(.horizontal, 16).padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading).background(PWA.background)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .pwaPage()
             .navigationDestination(for: Trip.self) { TripDetailView(trip: $0) }
         }
     }
@@ -81,8 +86,10 @@ struct AssistantView: View {
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             FlowLayout(spacing: 8) {
                 ForEach(suggestions, id: \.self) { s in
-                    Button(s) { input = s; Task { await send() } }
-                        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
+                    Button { input = s; Task { await send() } } label: {
+                        Text(s).font(.system(size: 14)).foregroundStyle(PWA.blue)
+                            .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 44).pwaCard(radius: 22)
+                    }
                 }
             }
         }
@@ -95,17 +102,17 @@ struct AssistantView: View {
                 .lineLimit(1...5)
                 .focused($focused)
                 .padding(.horizontal, 14).padding(.vertical, 10)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .background(PWA.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .onSubmit { Task { await send() } }
                 .accessibilityLabel(Text("Nachricht"))
             Button { Task { await send() } } label: {
-                Image(systemName: "arrow.up.circle.fill").font(.system(size: 36))
+                Image(systemName: "arrow.up").font(.system(size: 18, weight: .bold)).foregroundStyle(.white).frame(width: 44, height: 44).background(PWA.blue, in: Circle())
             }
             .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || loading)
             .accessibilityLabel(Text("Senden"))
         }
         .padding(.horizontal).padding(.vertical, 8)
-        .background(.bar)
+        .background(PWA.card)
     }
 
     private func send() async {
@@ -147,7 +154,7 @@ private struct MessageView: View {
             Text(message.content)
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .foregroundStyle(.white)
-                .background(Color.accentColor, in: UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18, bottomTrailingRadius: 5, topTrailingRadius: 18))
+                .background(PWA.blue, in: UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16, bottomTrailingRadius: 6, topTrailingRadius: 16))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, 56)
         } else {
@@ -155,7 +162,7 @@ private struct MessageView: View {
                 MarkdownView(text: message.content)
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 5, bottomTrailingRadius: 18, topTrailingRadius: 18))
+                    .background(PWA.card, in: UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 6, bottomTrailingRadius: 16, topTrailingRadius: 16))
                 ForEach(Array((message.trips ?? []).enumerated()), id: \.offset) { _, ct in
                     if let trip = ct.trip { TripCard(trip: trip) }
                 }
@@ -180,9 +187,9 @@ private struct TripCard: View {
                         }
                         .font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(s.depTime).font(.headline).monospacedDigit()
+                            Text(s.depTime).font(.system(size: 16, weight: .semibold)).monospacedDigit()
                             Image(systemName: "arrow.right").imageScale(.small).foregroundStyle(.secondary)
-                            Text(s.arrTime).font(.headline).monospacedDigit()
+                            Text(s.arrTime).font(.system(size: 16, weight: .semibold)).monospacedDigit()
                             Text(s.duration).font(.caption).foregroundStyle(.secondary)
                             if s.changes > 0 { Text("· \(s.changes)×").font(.caption).foregroundStyle(.secondary) }
                         }
@@ -196,7 +203,7 @@ private struct TripCard: View {
                     Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                .pwaCard()
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)

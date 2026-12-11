@@ -55,12 +55,12 @@ final class NearbyTests: XCTestCase {
         }
     }
 
-    func test_nearbyShownOnlyWhenNotConfigured() async throws {
+    func test_nearbySkipsConfiguredStops() async throws {
         let board = NearbyBoard(client: nearbyClient())
         await board.update(lat: 47.5474, lon: 7.5895, configured: [], maxDepartures: 3)
         XCTAssertTrue(board.stop?.id == "51000300")
         await board.update(lat: 47.5474, lon: 7.5895, configured: [Stop(stopId: "51000300", stopName: "Basel SBB")], maxDepartures: 3)
-        XCTAssertNil(board.stop)
+        XCTAssertNotEqual(board.stop?.id, "51000300", "konfigurierte Haltestelle wird übersprungen")
         await board.update(lat: nil, lon: nil, configured: [], maxDepartures: 3)
         XCTAssertNil(board.stop)
     }

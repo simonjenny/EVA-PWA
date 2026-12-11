@@ -34,3 +34,7 @@
 ## Update: ÖV-Assistent portiert
 
 Der ÖV-Assistent (4. Tab) ist jetzt vollständig portiert: OpenRouter-Client, Tool-Loop (max. 5 Runden, Tools search_stops/get_departures/plan_trip/get_disruptions/get_nearest_stop), `getDisruptions()`, Markdown-Rendering, Verbindungskarten, Einstellungsabschnitt (API-Key im Schlüsselbund, Modellwahl, Verlauf löschen). Frühere Aussagen, der Assistent sei bewusst nicht portiert, gelten nicht mehr. Max-Abfahrten nutzt wie die PWA die Auswahl 1/3/5/7/9. API-Key und Chatverlauf bleiben lokal auf dem iPhone (nicht App Group, nicht Watch).
+
+## Update: PWA-Optik und "In deiner Nähe"
+- `EVAUI/Theme.swift` enthält die PWA-Tokens (Farben hell/dunkel, Karten mit shadow-card, 30-pt-Seitentitel). Alle Tabs nutzen eigenen Titel + PWA-Hintergrund; Listen (Einstellungen, Planer, Details) behalten native Zeilen, aber mit PWA-Farben.
+- Abweichung von der PWA: die Nähe-Karte zeigt die nächste *nicht konfigurierte* Haltestelle (bis zu 5 Kandidaten), statt sich zu verstecken, wenn die nächste bereits konfiguriert ist.
