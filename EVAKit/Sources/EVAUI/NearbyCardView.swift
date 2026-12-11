@@ -13,7 +13,7 @@ public struct NearbyCardView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             Button(action: onToggle) {
                 HStack(spacing: 12) {
                     Image(systemName: "chevron.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.blue)
@@ -32,8 +32,6 @@ public struct NearbyCardView: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .frame(minHeight: 44)
-                .background(PWA.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PWA.blue, lineWidth: 2))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -55,8 +53,10 @@ public struct NearbyCardView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 12).padding(.bottom, 12)
             }
         }
+        .pwaCard(tint: [PWA.blue])
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PWA.blue.opacity(0.6), lineWidth: 1.5))
     }
 }
