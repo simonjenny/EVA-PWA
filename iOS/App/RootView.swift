@@ -6,7 +6,15 @@ enum AppTab: Hashable { case home, assistant, planner, settings }
 
 struct RootView: View {
     @Environment(SettingsStore.self) private var settings
-    @State private var tab: AppTab = .home
+    // Launch-Argument `-tab planner|assistant|settings` (für Screenshots/UI-Tests).
+    @State private var tab: AppTab = {
+        switch UserDefaults.standard.string(forKey: "tab") {
+        case "planner": .planner
+        case "assistant": .assistant
+        case "settings": .settings
+        default: .home
+        }
+    }()
     @State private var pendingImport: [Stop]?
     @State private var importFailed = false
 

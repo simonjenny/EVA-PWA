@@ -35,5 +35,10 @@
 	<string>ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
 </dict>
 </plist>

@@ -270,7 +270,7 @@ struct MarkdownView: View {
 }
 
 /// Einfacher Umbruch-Container für die Vorschlags-Chips.
-private struct FlowLayout: Layout {
+struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

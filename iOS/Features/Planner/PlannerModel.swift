@@ -13,6 +13,7 @@ final class PlannerModel {
     var loading = false
     var homeLoading = false
     var error: String?
+    var homeError: String?
     var searched = false
 
     var client: EFAClient = .live
@@ -40,9 +41,9 @@ final class PlannerModel {
 
     /// „Nach Hause": nächste Haltestelle → Home-Stop, jetzt, Abfahrt.
     func takeMeHome(home: Stop, coordinate: (lat: Double, lon: Double)?, denied: Bool) async {
-        error = nil
+        homeError = nil
         guard let coordinate else {
-            error = denied ? String(localized: "Standortzugriff verweigert.")
+            homeError = denied ? String(localized: "Standortzugriff verweigert.")
                            : String(localized: "Standort noch nicht verfügbar. Bitte kurz warten und erneut versuchen.")
             return
         }
@@ -50,13 +51,13 @@ final class PlannerModel {
         defer { homeLoading = false }
         do {
             guard let nearby = try await client.findNearestStop(lat: coordinate.lat, lon: coordinate.lon) else {
-                error = String(localized: "Keine Haltestelle in der Nähe gefunden."); return
+                homeError = String(localized: "Keine Haltestelle in der Nähe gefunden."); return
             }
             origin = nearby
             destination = StopResult(id: home.stopId, name: home.stopName, lat: home.lat, lon: home.lon)
             date = Date(); arrival = false
             await search()
-        } catch let e as EFAError { error = e.errorDescription }
-        catch { self.error = String(localized: "Unbekannter Fehler.") }
+        } catch let e as EFAError { homeError = e.errorDescription }
+        catch { self.homeError = String(localized: "Unbekannter Fehler.") }
     }
 }
