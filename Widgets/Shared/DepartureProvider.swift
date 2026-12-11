@@ -1,3 +1,4 @@
+import CoreLocation
 import EVAKit
 import WidgetKit
 
@@ -37,7 +38,10 @@ struct DepartureProvider: AppIntentTimelineProvider {
         let data = SettingsPersistence().load()
         let all = data.stops + [data.homeStop].compactMap { $0 }
         if let id = c.stop?.id, let s = all.first(where: { $0.id == id }) { return s }
-        return data.stops.first ?? data.homeStop
+        // Nichts gewählt: nächste Haltestelle (wie in der App zuoberst), sonst die erste der Liste.
+        // ponytail: letzte bekannte Position des Systems; ohne Berechtigung/Fix gilt die Listenreihenfolge.
+        let loc = CLLocationManager().location?.coordinate
+        return Geo.sorted(data.stops, lat: loc?.latitude, lon: loc?.longitude).first ?? data.homeStop
     }
 
     private func load(_ c: DepartureIntent, now: Date) async -> [DepartureEntry] {

@@ -60,6 +60,8 @@ targets:
       path: Widgets/iOS/Info.plist
       properties:
         CFBundleDisplayName: ÖV Abfahrten
+        NSWidgetWantsLocation: true
+        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -107,6 +109,8 @@ targets:
       path: Widgets/Watch/Info.plist
       properties:
         CFBundleDisplayName: ÖV Abfahrten
+        NSWidgetWantsLocation: true
+        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

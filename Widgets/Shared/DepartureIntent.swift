@@ -24,12 +24,11 @@ struct StopEntityQuery: EntityQuery {
         stops().filter { identifiers.contains($0.id) }.map(StopEntity.init)
     }
     func suggestedEntities() async throws -> [StopEntity] { stops().map(StopEntity.init) }
-    func defaultResult() async -> StopEntity? { stops().first.map(StopEntity.init) }
 }
 
 struct DepartureIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Abfahrten"
-    static let description = IntentDescription("Nächste Abfahrten einer Haltestelle, optional nur für eine Linie und Richtung.")
+    static let description = IntentDescription("Nächste Abfahrten einer Haltestelle (ohne Auswahl: der nächstgelegenen), optional nur für eine Linie und Richtung.")
 
     @Parameter(title: "Haltestelle") var stop: StopEntity?
     @Parameter(title: "Linie (optional)") var line: String?

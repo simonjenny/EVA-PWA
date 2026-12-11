@@ -23,21 +23,11 @@
         }
       }
     },
+    "·" : {
+
+    },
     "· %@×" : {
 
-    },
-    "%@" : {
-
-    },
-    "%@ – %@  ·  %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ – %2$@  ·  %3$@"
-          }
-        }
-      }
     },
     "%@ · Stand %@" : {
       "localizations" : {
@@ -72,18 +62,8 @@
     "%@ Haltestellen. Deine bisherigen Haltestellen werden ersetzt." : {
 
     },
-    "%@ Zwischenhalte" : {
+    "%@ Nachrichten" : {
 
-    },
-    "%@: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@"
-          }
-        }
-      }
     },
     "%lld Haltestellen. Deine bisherigen Haltestellen werden ersetzt." : {
       "extractionState" : "stale",
@@ -165,9 +145,6 @@
     "→ %@" : {
 
     },
-    "+%@" : {
-
-    },
     "Abbrechen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -190,6 +167,7 @@
       }
     },
     "Abfahrten" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -234,6 +212,7 @@
       }
     },
     "Ankunft" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -257,7 +236,11 @@
         }
       }
     },
+    "Ausgeklappt" : {
+
+    },
     "Automatisch aktualisieren" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -281,6 +264,9 @@
         }
       }
     },
+    "Chatverlauf löschen" : {
+
+    },
     "Darstellung" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -293,6 +279,7 @@
       }
     },
     "Daten" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -301,9 +288,6 @@
           }
         }
       }
-    },
-    "Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt." : {
-
     },
     "Direkt" : {
       "extractionState" : "stale",
@@ -317,6 +301,7 @@
       }
     },
     "Dunkel" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -325,6 +310,12 @@
           }
         }
       }
+    },
+    "Eingabe löschen" : {
+
+    },
+    "Eingeklappt" : {
+
     },
     "Einstellungen" : {
       "extractionState" : "stale",
@@ -404,6 +395,7 @@
       }
     },
     "Export-Link oder -Code ist mit der Web-App ÖV austauschbar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -433,7 +425,11 @@
         }
       }
     },
+    "Gib Start und Ziel ein, um Verbindungen zu finden." : {
+
+    },
     "Gl. %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -442,6 +438,9 @@
           }
         }
       }
+    },
+    "Gleis/Steig %@" : {
+
     },
     "Haltestelle" : {
       "extractionState" : "stale",
@@ -499,6 +498,7 @@
       }
     },
     "Haltestellen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -530,6 +530,7 @@
       }
     },
     "Hell" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -711,6 +712,7 @@
       }
     },
     "Keine Verbindungen gefunden" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -720,7 +722,11 @@
         }
       }
     },
+    "Keine Verbindungen gefunden." : {
+
+    },
     "Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku. Die maximale Anzahl gilt für alle Haltestellen, auch die Haltestelle in deiner Nähe." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -826,7 +832,13 @@
         }
       }
     },
+    "Modell" : {
+
+    },
     "Modell wählen…" : {
+
+    },
+    "Modelle werden geladen…" : {
 
     },
     "Nach" : {
@@ -928,7 +940,11 @@
         }
       }
     },
+    "Ohne Auswahl werden alle angezeigt" : {
+
+    },
     "Ohne Auswahl werden alle Linien angezeigt." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -937,9 +953,6 @@
           }
         }
       }
-    },
-    "ÖV-Assistent" : {
-
     },
     "QR-Code exportieren" : {
       "extractionState" : "stale",
@@ -985,7 +998,6 @@
       }
     },
     "Reisedetails" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1136,7 +1148,14 @@
         }
       }
     },
+    "Suche läuft…" : {
+
+    },
+    "Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen." : {
+
+    },
     "Suche nach einer Haltestelle, um sie den Abfahrten hinzuzufügen." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1168,6 +1187,7 @@
       }
     },
     "System" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1209,6 +1229,9 @@
           }
         }
       }
+    },
+    "Umstieg · Abfahrt %@" : {
+
     },
     "Unbekannter Fehler." : {
       "extractionState" : "stale",
@@ -1298,6 +1321,7 @@
       }
     },
     "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1306,6 +1330,9 @@
           }
         }
       }
+    },
+    "Wohin möchtest du?" : {
+
     },
     "Zeigt alle Abfahrten" : {
       "extractionState" : "stale",
@@ -1399,7 +1426,6 @@
       }
     },
     "Zuletzt verwendet" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1410,6 +1436,7 @@
       }
     },
     "Zum Ändern doppeltippen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
