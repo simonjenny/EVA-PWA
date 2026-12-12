@@ -770,12 +770,12 @@
         }
       }
     },
-    "Keine Haltestelle. Öffne ÖV und füge eine hinzu." : {
+    "Keine Haltestelle. Öffne Eki und füge eine hinzu." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No stop. Open ÖV and add one."
+            "value" : "No stop. Open Eki and add one."
           }
         }
       }
@@ -1586,12 +1586,12 @@
         }
       }
     },
-    "Willkommen bei ÖV" : {
+    "Willkommen bei Eki" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to ÖV"
+            "value" : "Welcome to Eki"
           }
         }
       }
@@ -1774,12 +1774,12 @@
       }
     },
     "·" : {},
-    "Öffne ÖV auf dem iPhone, um Haltestellen zu synchronisieren." : {
+    "Öffne Eki auf dem iPhone, um Haltestellen zu synchronisieren." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open ÖV on your iPhone to sync stops."
+            "value" : "Open Eki on your iPhone to sync stops."
           }
         }
       }

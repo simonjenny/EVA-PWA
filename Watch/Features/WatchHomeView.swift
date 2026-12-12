@@ -41,7 +41,7 @@ struct WatchHomeView: View {
                         }
                     }
                     if stops.isEmpty {
-                        Text("Öffne ÖV auf dem iPhone, um Haltestellen zu synchronisieren.")
+                        Text("Öffne Eki auf dem iPhone, um Haltestellen zu synchronisieren.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -53,7 +53,7 @@ struct WatchHomeView: View {
                     Text("Standort verweigert – Suche in der Nähe nicht verfügbar.").font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("ÖV")
+            .navigationTitle("Eki")
             .navigationDestination(for: Stop.self) { WatchStopView(stop: $0) }
         }
         // Öffnet die Abfahrten automatisch; folgt dem Standort, solange nichts anderes gewählt wurde.

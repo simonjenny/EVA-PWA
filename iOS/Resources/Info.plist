@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>ÖV</string>
+	<string>Eki</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,21 +33,21 @@
 	<array>
 		<dict>
 			<key>INAlternativeAppName</key>
-			<string>Öffi</string>
+			<string>Ekki</string>
 			<key>INAlternativeAppNamePronunciationHint</key>
-			<string>Öffi</string>
+			<string>Ekki</string>
 		</dict>
 		<dict>
 			<key>INAlternativeAppName</key>
-			<string>Ö V</string>
+			<string>Ecki</string>
 			<key>INAlternativeAppNamePronunciationHint</key>
-			<string>Öh Fau</string>
+			<string>Ekki</string>
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>ÖV nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren.</string>
+	<string>Eki nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht.</string>
+	<string>Eki nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UILaunchScreen</key>

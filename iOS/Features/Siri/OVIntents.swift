@@ -37,7 +37,7 @@ enum SiriError: Error, CustomLocalizedStringResourceConvertible {
     case noLocation, nothingFound
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .noLocation: "Dein Standort ist nicht verfügbar. Erlaube ÖV den Standortzugriff."
+        case .noLocation: "Dein Standort ist nicht verfügbar. Erlaube Eki den Standortzugriff."
         case .nothingFound: "Dazu habe ich nichts gefunden."
         }
     }

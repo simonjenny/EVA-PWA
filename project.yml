@@ -32,17 +32,17 @@ targets:
     info:
       path: iOS/Resources/Info.plist
       properties:
-        CFBundleDisplayName: ÖV
+        CFBundleDisplayName: Eki
         NSSupportsLiveActivities: true
         INAlternativeAppNames:
-          - INAlternativeAppName: Öffi
-            INAlternativeAppNamePronunciationHint: Öffi
-          - INAlternativeAppName: Ö V
-            INAlternativeAppNamePronunciationHint: Öh Fau
+          - INAlternativeAppName: Ekki
+            INAlternativeAppNamePronunciationHint: Ekki
+          - INAlternativeAppName: Ecki
+            INAlternativeAppNamePronunciationHint: Ekki
         UILaunchScreen:
           UIColorName: LaunchBackground
-        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht."
-        NSCameraUsageDescription: "ÖV nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren."
+        NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht."
+        NSCameraUsageDescription: "Eki nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren."
         CFBundleURLTypes:
           - CFBundleURLSchemes: [ch.b65.ov]
     settings:
@@ -76,9 +76,9 @@ targets:
     info:
       path: Widgets/iOS/Info.plist
       properties:
-        CFBundleDisplayName: ÖV Abfahrten
+        CFBundleDisplayName: Eki Abfahrten
         NSWidgetWantsLocation: true
-        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
+        NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -102,10 +102,10 @@ targets:
     info:
       path: Watch/Resources/Info.plist
       properties:
-        CFBundleDisplayName: ÖV
+        CFBundleDisplayName: Eki
         WKCompanionAppBundleIdentifier: ch.b65.ov
         WKApplication: true
-        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden. Der Standort verlässt dein Gerät nicht."
+        NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, um die nächste Haltestelle zu finden. Der Standort verlässt dein Gerät nicht."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ch.b65.ov.watchkitapp
@@ -126,9 +126,9 @@ targets:
     info:
       path: Widgets/Watch/Info.plist
       properties:
-        CFBundleDisplayName: ÖV Abfahrten
+        CFBundleDisplayName: Eki Abfahrten
         NSWidgetWantsLocation: true
-        NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
+        NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

@@ -12,7 +12,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "tram.fill").font(.system(size: 44)).foregroundStyle(PWA.blue)
-                Text("Willkommen bei ÖV").font(.system(size: 28, weight: .bold))
+                Text("Willkommen bei Eki").font(.system(size: 28, weight: .bold))
                 Text("Live-Abfahrten für deine Haltestellen: auf dem Home-Screen, als Widget und auf der Watch. Wähle zuerst eine Haltestelle.")
                     .foregroundStyle(PWA.secondary)
                 StopSearchView(placeholder: "Haltestelle suchen…") { r in

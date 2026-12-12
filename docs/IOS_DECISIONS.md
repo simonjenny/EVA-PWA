@@ -3,7 +3,8 @@
 ## Vom Auftraggeber bestätigt
 - Name «ÖV», Bundle-ID `ch.b65.ov`, App Group `group.ch.b65.ov`.
 - Team-ID: Platzhalter (leer in `project.yml`); Simulator-Builds brauchen keine Signierung.
-- Icon: aus dem PWA-`icon.svg` / `pwa-512x512.png` abgeleitet (Platzhalter-Qualität).
+- App-Name: Eki (statt ÖV, wegen App-Store-Risiko).
+- Icon: Abfahrtstafel mit Linien 6, 8, 33 (hell und dunkel); die Watch nutzt die helle Variante, weil Dunkel dort schlecht lesbar ist.
 - Mindestversionen iOS 17 / watchOS 10; XcodeGen, `project.yml` ist die Quelle, `.xcodeproj` wird nicht eingecheckt.
 - Kein App Store / TestFlight: nur Sideloading. Privacy Manifest trotzdem vorhanden.
 
