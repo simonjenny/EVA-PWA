@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    DEVELOPMENT_TEAM: "" # placeholder: set your Team ID for device builds (simulator needs none)
+    DEVELOPMENT_TEAM: "NZ323VKN8G"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
 packages:
   EVAKit:
@@ -33,6 +33,11 @@ targets:
       path: iOS/Resources/Info.plist
       properties:
         CFBundleDisplayName: ÖV
+        INAlternativeAppNames:
+          - INAlternativeAppName: Öffi
+            INAlternativeAppNamePronunciationHint: Öffi
+          - INAlternativeAppName: Ö V
+            INAlternativeAppNamePronunciationHint: Öh Fau
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSLocationWhenInUseUsageDescription: "ÖV nutzt deinen Standort, um die nächste Haltestelle zu finden und Haltestellen nach Entfernung zu sortieren. Der Standort verlässt dein Gerät nicht."

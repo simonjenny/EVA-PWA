@@ -20,8 +20,10 @@ struct EVAApp: App {
         store.onChange = { data in
             sync.push(data)
             WidgetCenter.shared.reloadAllTimelines()
+            OVShortcuts.updateAppShortcutParameters()
         }
         self.sync = sync
+        OVShortcuts.updateAppShortcutParameters()
     }
 
     var body: some Scene {

@@ -3,6 +3,12 @@ import EVAUI
 import SwiftUI
 import WidgetKit
 
+/// Widget-Farbe der Restzeit: Rot/Orange wie in der App, normal = Weiss (Blau war auf dunklem Grund schlecht lesbar).
+private func widgetTint(_ m: Int?) -> Color {
+    let u = Countdown.urgency(m)
+    return u == .normal ? .primary : u.color
+}
+
 /// Eine Zeile (mittleres Widget): Badge, Richtung, grosse Restzeit; Zeilenhintergrund in der Linienfarbe.
 private struct Row: View {
     let dep: NextDeparture
@@ -17,7 +23,7 @@ private struct Row: View {
             Text(dep.direction).font(.system(size: 16, weight: .semibold)).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(Countdown.label(m)).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
-                .foregroundStyle(Countdown.urgency(m).color).fixedSize()
+                .foregroundStyle(widgetTint(m)).fixedSize()
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxHeight: fill ? .infinity : nil)
@@ -35,7 +41,7 @@ private struct Hero: View {
 
     var body: some View {
         let m = dep.minutes(at: now)
-        let tint = Countdown.urgency(m).color
+        let tint = widgetTint(m)
         VStack(alignment: .leading, spacing: 5) {
             Text(dep.line).font(.system(size: 28, weight: .heavy, design: .rounded))
                 .foregroundStyle(dep.style.textColor).lineLimit(1).minimumScaleFactor(0.6)
@@ -50,7 +56,7 @@ private struct Hero: View {
                 if m > 0 { Text("Min.").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(tint) }
             }
             if let next {
-                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
+                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.system(size: 15, weight: .semibold)).foregroundStyle(.primary.opacity(0.75))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -72,6 +78,7 @@ private struct Message: View {
 
 struct DepartureWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     let entry: DepartureEntry
 
     var body: some View {
@@ -94,7 +101,7 @@ struct DepartureWidgetView: View {
         .containerBackground(for: .widget) {
             ZStack {
                 PWA.card
-                (entry.departures.first?.style.backgroundColor ?? PWA.blue).opacity(0.18)
+                (entry.departures.first?.style.backgroundColor ?? PWA.blue).opacity(scheme == .dark ? 0.05 : 0.18)
             }
         }
         #else
@@ -104,9 +111,7 @@ struct DepartureWidgetView: View {
 
     @ViewBuilder private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(entry.stopName, systemImage: "mappin.circle.fill")
-                .font(.system(size: 15, weight: .bold)).foregroundStyle(PWA.blue)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            stopLabel(size: 15, lines: 1)
             if let d = entry.departures.first {
                 Hero(dep: d, next: entry.departures.dropFirst().first, now: entry.date)
             } else {
@@ -117,11 +122,20 @@ struct DepartureWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Haltestellenname in Primärfarbe (Blau auf dunklem Grund war zu schwach), nur das Symbol bleibt blau.
+    private func stopLabel(size: CGFloat, lines: Int) -> some View {
+        Label {
+            Text(entry.stopName).foregroundStyle(.primary)
+        } icon: {
+            Image(systemName: "mappin.circle.fill").foregroundStyle(.primary)
+        }
+        .font(.system(size: size, weight: .bold)).lineLimit(lines).minimumScaleFactor(0.8)
+    }
+
     private func list(limit: Int, compact: Bool, title: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: title ? 6 : 4) {
             if title {
-                Label(entry.stopName, systemImage: "mappin.circle.fill")
-                    .font(.system(size: 19, weight: .bold)).foregroundStyle(PWA.blue).lineLimit(1)
+                stopLabel(size: 19, lines: 1)
             }
             if entry.departures.isEmpty {
                 Message(entry: entry).font(.caption).foregroundStyle(.secondary)
