@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eki nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eki uses your location so the widget can show the nearest stop. Your location never leaves your device."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
