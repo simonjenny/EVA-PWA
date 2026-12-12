@@ -53,7 +53,10 @@ public final class DepartureBoard {
             states[stop.id, default: State()].fetchedAt = now
             states[stop.id, default: State()].error = nil
         } catch {
-            states[stop.id, default: State()].error = error.localizedDescription
+            // Abgebrochene Abfrage (View-Neuaufbau, Loop-Neustart) ist kein Verbindungsfehler.
+            if !Task.isCancelled, (error as? URLError)?.code != .cancelled {
+                states[stop.id, default: State()].error = error.localizedDescription
+            }
         }
         states[stop.id, default: State()].loading = false
     }

@@ -46,9 +46,11 @@ public struct NearbyCardView: View {
                     } else if board.departures.isEmpty {
                         Text("Keine Abfahrten gefunden").font(.subheadline).foregroundStyle(.secondary)
                     } else {
-                        VStack(spacing: 6) {
-                            ForEach(board.departures) {
-                                DepartureRowView(departure: $0, fetchedAt: board.fetchedAt, bordered: true)
+                        VStack(spacing: 0) {
+                            ForEach(Array(board.departures.enumerated()), id: \.element.id) { i, dep in
+                                if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
+                                DepartureRowView(departure: dep, fetchedAt: board.fetchedAt,
+                                                 showPlatform: DepartureRowView.hasMultiplePlatforms(board.departures))
                             }
                         }
                     }

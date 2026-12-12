@@ -15,6 +15,7 @@ struct HomeView: View {
     @State private var expanded: Set<String> = []
     @State private var disruptions: [Disruption] = []
     @State private var showMap = false
+    @State private var shownDisruption: Disruption?
 
     /// Ändert sich eines davon, startet der Refresh-Loop neu (sofortiger Abruf).
     private struct RefreshKey: Hashable {
@@ -45,17 +46,18 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 16) {
                     PageHeader("Abfahrten") {
+                        // Pull-to-refresh genügt; Stand der Daten klein neben der Karte.
+                        if let t = board.lastUpdated {
+                            Text(t.formatted(date: .omitted, time: .shortened))
+                                .font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
+                                .accessibilityLabel(Text("Zuletzt aktualisiert: \(t.formatted(date: .omitted, time: .shortened))"))
+                        }
                         Button { showMap = true } label: {
                             Image(systemName: "map").font(.system(size: 20)).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
                         }
                         .accessibilityLabel(Text("Karte"))
-                        Button { Task { await refresh() } } label: {
-                            Image(systemName: "arrow.clockwise").font(.system(size: 20)).foregroundStyle(PWA.blue)
-                                .frame(width: 44, height: 44)
-                        }
-                        .accessibilityLabel(Text("Aktualisieren"))
                     }
                     statusLines
                     if nearby.stop == nil, !nearby.resolved, location.status == .ok {
@@ -73,19 +75,23 @@ struct HomeView: View {
                         emptyState
                     } else {
                         ForEach(Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude)) { stop in
+                            let disruption = alert(for: stop)
                             StopCardView(
                                 stop: stop, state: board.state(for: stop),
                                 distanceKm: Geo.distanceKm(from: location.latitude, location.longitude, to: stop),
                                 expanded: expanded.contains(stop.id),
-                                alert: alert(for: stop),
+                                alert: disruption,
+                                onAlert: { shownDisruption = disruption },
                                 onToggle: { toggle(stop) })
                         }
                     }
                 }
-                .padding(.horizontal, 16).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.bottom, 110) // Platz für die schwebende Tab-Bar
             }
-            .refreshable { await refresh() }
-            .sheet(isPresented: $showMap) { StopsMapView() }
+            // Eigene Task: SwiftUI bricht .refreshable bei Neuaufbau der View ab, das ergäbe einen falschen Verbindungsfehler.
+            .refreshable { await Task { await refresh() }.value }
+            .sheet(isPresented: $showMap) { StopsMapView(board: board) }
+            .sheet(item: $shownDisruption) { DisruptionSheet(disruption: $0) }
             .toolbar(.hidden, for: .navigationBar)
             .pwaPage()
             .task(id: key) { await loop() }
@@ -108,7 +114,6 @@ struct HomeView: View {
             if location.status == .denied {
                 Text("Standort nicht verfügbar – keine Sortierung nach Entfernung").foregroundStyle(.secondary)
             }
-            if let t = board.lastUpdated { UpdatedLabel(t).foregroundStyle(.secondary) }
         }
         .font(.system(size: 13.6))
         .accessibilityElement(children: .combine)
@@ -125,10 +130,10 @@ struct HomeView: View {
         .frame(maxWidth: .infinity).padding(.top, 64)
     }
 
-    /// Titel der ersten Störung, die diese Haltestelle oder eine ihrer gezeigten Linien betrifft.
-    private func alert(for stop: Stop) -> String? {
+    /// Erste Störung, die diese Haltestelle oder eine ihrer gezeigten Linien betrifft.
+    private func alert(for stop: Stop) -> Disruption? {
         let lines = Set(board.state(for: stop).departures.compactMap { $0.servingLine?.displayNumber })
-        return disruptions.first { $0.affects(stopName: stop.stopName, lines: lines) }.map { $0.title.isEmpty ? $0.description : $0.title }
+        return disruptions.first { $0.affects(stopName: stop.stopName, lines: lines) }
     }
 
     private func loadDisruptions() async {
@@ -158,6 +163,30 @@ struct HomeView: View {
             await refresh()
             try? await Task.sleep(for: .seconds(settings.refreshInterval))
         }
+    }
+}
+
+/// Volltext einer Störung (Titel, Beschreibung, betroffene Linien).
+private struct DisruptionSheet: View {
+    let disruption: Disruption
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !disruption.title.isEmpty { Text(disruption.title).font(.headline) }
+                    if !disruption.description.isEmpty { Text(disruption.description).font(.body) }
+                    if !disruption.affectedLines.isEmpty {
+                        Text("Linien: \(disruption.affectedLines.joined(separator: ", "))").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+            }
+            .navigationTitle("Störung").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

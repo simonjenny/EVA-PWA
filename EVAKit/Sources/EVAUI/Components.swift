@@ -61,12 +61,12 @@ public struct CountdownPill: View {
     public var body: some View {
         let u = Countdown.urgency(minutes)
         let muted = secondary || u == .unknown
-        let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.blue)
+        // Farbe nur mit Bedeutung: normal = Standardtext, bald = orange, jetzt = rot, Folgezeit = grau.
+        let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.label)
         Text(showClock && (minutes ?? 0) > 0 && clock != nil ? clock!.formatted(date: .omitted, time: .shortened) : Countdown.label(minutes))
-            .font(.system(size: 13, weight: .bold)).monospacedDigit()
+            .font(.system(size: secondary ? 13 : 16, weight: secondary ? .medium : .bold)).monospacedDigit()
             .foregroundStyle(tint)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(muted ? PWA.muted : tint.opacity(0.12), in: Capsule())
+            .frame(minWidth: 44, alignment: .trailing)
     }
 }
 
@@ -82,15 +82,21 @@ public struct DepartureRowView: View {
     let departure: Departure
     let times: [Departure]
     let fetchedAt: Date?
-    var bordered: Bool
+    /// Gleis nur zeigen, wenn es an der Haltestelle mehrere gibt (sonst Rauschen).
+    let showPlatform: Bool
 
-    public init(departure: Departure, times: [Departure]? = nil, fetchedAt: Date?, bordered: Bool = false) {
+    public init(departure: Departure, times: [Departure]? = nil, fetchedAt: Date?, showPlatform: Bool = true) {
         self.departure = departure; self.times = times ?? [departure]
-        self.fetchedAt = fetchedAt; self.bordered = bordered
+        self.fetchedAt = fetchedAt; self.showPlatform = showPlatform
     }
 
-    public init(group: DepartureGroup, fetchedAt: Date?) {
-        self.init(departure: group.departure, times: group.times, fetchedAt: fetchedAt)
+    public init(group: DepartureGroup, fetchedAt: Date?, showPlatform: Bool = true) {
+        self.init(departure: group.departure, times: group.times, fetchedAt: fetchedAt, showPlatform: showPlatform)
+    }
+
+    /// true, wenn die Abfahrten auf mehr als ein Gleis/Steig verteilt sind.
+    public static func hasMultiplePlatforms(_ deps: [Departure]) -> Bool {
+        Set(deps.map(\.platformName).filter { !$0.isEmpty }).count > 1
     }
 
     public var body: some View {
@@ -101,7 +107,7 @@ public struct DepartureRowView: View {
                 LineBadge(departure.servingLine)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(direction).font(.system(size: 13)).foregroundStyle(PWA.secondary).lineLimit(1)
-                    if !departure.platformName.isEmpty {
+                    if showPlatform, !departure.platformName.isEmpty {
                         Text("Gleis/Steig \(departure.platformName)").font(.system(size: 11)).foregroundStyle(PWA.secondary)
                     }
                 }
@@ -117,11 +123,9 @@ public struct DepartureRowView: View {
                     }
                 }
             }
-            .padding(.horizontal, 8).padding(.vertical, 10)
-            .background(bordered ? PWA.card : PWA.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay {
-                if bordered { RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(PWA.separator.opacity(0.5)) }
-            }
+            .padding(.horizontal, 4).padding(.vertical, 10)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(spoken(direction: direction, mins: mins)))
         }
@@ -175,8 +179,7 @@ public struct SkeletonRows: View {
                         .padding(.trailing, i % 2 == 0 ? 80 : 120)
                     Capsule().fill(PWA.skeleton).frame(width: 56, height: 28)
                 }
-                .padding(.horizontal, 8).padding(.vertical, 10)
-                .background(PWA.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, 4).padding(.vertical, 10)
             }
         }
         .accessibilityHidden(true)
