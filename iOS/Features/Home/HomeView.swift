@@ -121,7 +121,8 @@ struct HomeView: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "tram").font(.system(size: 56, weight: .light)).foregroundStyle(PWA.secondary).opacity(0.5)
+            Image("OnboardingIcon").resizable().frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).accessibilityHidden(true)
             Text("Noch keine Haltestellen konfiguriert").font(.system(size: 16)).foregroundStyle(PWA.secondary)
             Button(action: openSettings) {
                 Text("Zu den Einstellungen →").font(.system(size: 16)).foregroundStyle(PWA.blue).frame(minHeight: 44)

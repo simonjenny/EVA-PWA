@@ -11,7 +11,9 @@ struct OnboardingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: "tram.fill").font(.system(size: 44)).foregroundStyle(PWA.blue)
+                Image("OnboardingIcon").resizable().frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityHidden(true)
                 Text("Willkommen bei Eki").font(.system(size: 28, weight: .bold))
                 Text("Live-Abfahrten für deine Haltestellen: auf dem Home-Screen, als Widget und auf der Watch. Wähle zuerst eine Haltestelle.")
                     .foregroundStyle(PWA.secondary)
