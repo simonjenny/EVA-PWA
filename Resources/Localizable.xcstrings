@@ -54,6 +54,16 @@
         }
       }
     },
+    "%lld Linien ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld lines selected"
+          }
+        }
+      }
+    },
     "%lld Min." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -61,6 +71,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld Nachrichten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld messages"
           }
         }
       }
@@ -161,12 +181,52 @@
         }
       }
     },
+    "1 Linie ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 line selected"
+          }
+        }
+      }
+    },
     "5 Minuten vorher erinnern" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remind me 5 minutes before"
+          }
+        }
+      }
+    },
+    "API Key anzeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show API key"
+          }
+        }
+      }
+    },
+    "API Key fehlt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key missing"
+          }
+        }
+      }
+    },
+    "API Key verbergen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide API key"
           }
         }
       }
@@ -213,12 +273,32 @@
         }
       }
     },
+    "Abfahrten ab meinem Standort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departures from my location"
+          }
+        }
+      }
+    },
     "Abfahrten nicht verfügbar" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Departures unavailable"
+          }
+        }
+      }
+    },
+    "Abfahrten, Verbindungen und Störungen im BVB-Netz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departures, journeys and disruptions on the BVB network."
           }
         }
       }
@@ -233,6 +313,36 @@
         }
       }
     },
+    "Aktuelle Störungen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current disruptions"
+          }
+        }
+      }
+    },
+    "Alle Linien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All lines"
+          }
+        }
+      }
+    },
+    "Alle abwählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect all"
+          }
+        }
+      }
+    },
     "Alle zurücksetzen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -240,6 +350,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset all"
+          }
+        }
+      }
+    },
+    "Allgemein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
           }
         }
       }
@@ -265,6 +385,26 @@
         }
       }
     },
+    "Assistent antwortet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant is replying"
+          }
+        }
+      }
+    },
+    "Auf einem anderen Gerät scannen oder URL kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan on another device or copy the URL"
+          }
+        }
+      }
+    },
     "Aus Zwischenablage einfügen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -277,6 +417,16 @@
       }
     },
     "Ausgeklappt" : {},
+    "Auswahl schliessen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close selection"
+          }
+        }
+      }
+    },
     "Automatisch aktualisieren" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -298,6 +448,46 @@
         }
       }
     },
+    "Beliebig viele Umstiege" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any number of changes"
+          }
+        }
+      }
+    },
+    "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets how many departures are shown per stop. This applies to all stops, including the stop near you."
+          }
+        }
+      }
+    },
+    "Betroffene Haltestellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affected stops"
+          }
+        }
+      }
+    },
+    "Bitte OpenRouter API Key und Modell in den Einstellungen konfigurieren." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please set your OpenRouter API key and model in Settings."
+          }
+        }
+      }
+    },
     "Bus" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -305,6 +495,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bus"
+          }
+        }
+      }
+    },
+    "Chatverlauf löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete chat history"
+          }
+        }
+      }
+    },
+    "Chatverlauf löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete chat history?"
+          }
+        }
+      }
+    },
+    "Dark Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark mode"
           }
         }
       }
@@ -331,6 +551,26 @@
         }
       }
     },
+    "Datum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant uses OpenRouter (openrouter.ai) with your own API key. The key is stored in this iPhone's keychain; chat messages are sent to OpenRouter. Only models with tool support are shown."
+          }
+        }
+      }
+    },
     "Direkt" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -349,6 +589,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Ein Tipp zeigt die nächste Verbindung nach Hause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to see the next connection home."
           }
         }
       }
@@ -463,6 +713,16 @@
         }
       }
     },
+    "Export-URL oder Code einfügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste export URL or code"
+          }
+        }
+      }
+    },
     "Export-URL oder reinen Base64-Code einfügen. Bestehende Haltestellen werden ersetzt." : {
       "localizations" : {
         "en" : {
@@ -509,6 +769,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relaxed"
+          }
+        }
+      }
+    },
+    "Gemütlich umsteigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaxed transfers"
           }
         }
       }
@@ -578,6 +848,16 @@
         }
       }
     },
+    "Haltestelle in den Einstellungen eingeben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a stop in Settings"
+          }
+        }
+      }
+    },
     "Haltestelle suchen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -618,6 +898,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stops"
+          }
+        }
+      }
+    },
+    "Haltestellen importieren?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import stops?"
           }
         }
       }
@@ -674,12 +964,32 @@
         }
       }
     },
+    "Höchstens 1 Umstieg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most 1 change"
+          }
+        }
+      }
+    },
     "Höchstens 2" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "At most 2"
+          }
+        }
+      }
+    },
+    "Höchstens 2 Umstiege" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most 2 changes"
           }
         }
       }
@@ -734,6 +1044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Map"
+          }
+        }
+      }
+    },
+    "Kein Modell ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No model selected"
           }
         }
       }
@@ -855,6 +1175,26 @@
         }
       }
     },
+    "Laden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load"
+          }
+        }
+      }
+    },
+    "Lege fest, wie oft die Abfahrtszeiten im Hintergrund aktualisiert werden. Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets how often departure times are refreshed in the background. Shorter intervals show fresher data but use more battery."
+          }
+        }
+      }
+    },
     "Linie" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -894,6 +1234,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Line (optional)"
+          }
+        }
+      }
+    },
+    "Linien auswählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select lines"
           }
         }
       }
@@ -970,12 +1320,32 @@
         }
       }
     },
+    "Löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
     "Max. %lld Umstiege" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Max. %lld changes"
+          }
+        }
+      }
+    },
+    "Maximale Abfahrten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum departures"
           }
         }
       }
@@ -1008,6 +1378,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scan with the Camera app (new device) or share the link and import it there."
+          }
+        }
+      }
+    },
+    "Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "Modell wählen…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose model…"
+          }
+        }
+      }
+    },
+    "Modelle konnten nicht geladen werden – API Key prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load models – check API key"
+          }
+        }
+      }
+    },
+    "Modelle werden geladen…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading models…"
           }
         }
       }
@@ -1045,6 +1455,16 @@
         }
       }
     },
+    "Nachricht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
     "Nicht mehr oben anpinnen" : {
       "localizations" : {
         "en" : {
@@ -1071,6 +1491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Normales Tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal pace"
           }
         }
       }
@@ -1129,6 +1559,26 @@
       }
     },
     "Ohne Auswahl werden alle angezeigt" : {},
+    "OpenRouter API Key" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter API key"
+          }
+        }
+      }
+    },
+    "Optionen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        }
+      }
+    },
     "QR-Code exportieren" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1255,6 +1705,16 @@
         }
       }
     },
+    "Senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
     "Serverfehler (HTTP %lld)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1282,6 +1742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Later connections"
+          }
+        }
+      }
+    },
+    "Standort konnte nicht ermittelt werden – Zugriff verweigert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location unavailable – access denied"
           }
         }
       }
@@ -1324,6 +1794,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location access denied."
+          }
+        }
+      }
+    },
+    "Start und Ziel tauschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap start and destination"
+          }
+        }
+      }
+    },
+    "Störung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disruption"
           }
         }
       }
@@ -1458,6 +1948,16 @@
         }
       }
     },
+    "Uhrzeit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        }
+      }
+    },
     "Uhrzeit statt Minuten" : {
       "localizations" : {
         "en" : {
@@ -1586,6 +2086,26 @@
         }
       }
     },
+    "Wie kann ich helfen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How can I help?"
+          }
+        }
+      }
+    },
+    "Wie komme ich nach Hause?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I get home?"
+          }
+        }
+      }
+    },
     "Willkommen bei Eki" : {
       "localizations" : {
         "en" : {
@@ -1619,6 +2139,16 @@
         }
       }
     },
+    "Zeigt die Reisedetails" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows trip details"
+          }
+        }
+      }
+    },
     "Zeit gilt für" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1637,6 +2167,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time unknown"
+          }
+        }
+      }
+    },
+    "Zeitbezug" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time reference"
           }
         }
       }
@@ -1663,6 +2203,16 @@
         }
       }
     },
+    "Zeitüberschreitung – bitte erneut versuchen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timed out – please try again."
+          }
+        }
+      }
+    },
     "Zu den Einstellungen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1682,6 +2232,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Train"
+          }
+        }
+      }
+    },
+    "Zuhause fehlt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home not set"
+          }
+        }
+      }
+    },
+    "Zuhause nicht festgelegt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home is not set"
           }
         }
       }
@@ -1724,6 +2294,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brisk"
+          }
+        }
+      }
+    },
+    "Zügig umsteigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick transfers"
           }
         }
       }
@@ -1774,6 +2354,16 @@
       }
     },
     "·" : {},
+    "ÖV-Assistent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transit assistant"
+          }
+        }
+      }
+    },
     "Öffne Eki auf dem iPhone, um Haltestellen zu synchronisieren." : {
       "localizations" : {
         "en" : {
