@@ -167,18 +167,22 @@ struct HomeView: View {
 }
 
 /// Volltext einer Störung (Titel, Beschreibung, betroffene Linien).
-private struct DisruptionSheet: View {
-    let disruption: Disruption
+struct DisruptionSheet: View {
+    let title: String
+    let text: String
+    var lines: [String] = []
+    init(title: String, text: String, lines: [String] = []) { self.title = title; self.text = text; self.lines = lines }
+    init(disruption: Disruption) { self.init(title: disruption.title, text: disruption.description, lines: disruption.affectedLines) }
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if !disruption.title.isEmpty { Text(disruption.title).font(.headline) }
-                    if !disruption.description.isEmpty { Text(disruption.description).font(.body) }
-                    if !disruption.affectedLines.isEmpty {
-                        Text("Linien: \(disruption.affectedLines.joined(separator: ", "))").font(.subheadline).foregroundStyle(.secondary)
+                    if !title.isEmpty { Text(title).font(.headline) }
+                    if !text.isEmpty { Text(text).font(.body) }
+                    if !lines.isEmpty {
+                        Text("Linien: \(lines.joined(separator: ", "))").font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(16)

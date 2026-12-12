@@ -24,7 +24,7 @@ struct TripDetailView: View {
                 }
                 .padding(.horizontal, 12).padding(.vertical, 20)
                 .pwaCard(radius: 24)
-                .padding(.horizontal, 8).padding(.bottom, 110)
+                .padding(.horizontal, 20).padding(.bottom, 110)
             }
         }
         .pwaPage()
@@ -75,7 +75,7 @@ struct TripDetailView: View {
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
+        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
     }
 
     /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
@@ -99,7 +99,7 @@ private struct LegTimeline: View {
     let prev: TripLeg?
     let next: TripLeg?
     @State private var showStops = false
-    @State private var openDisruptions: Set<Int> = []
+    @State private var shownDisruption: Int?
 
     private var color: Color { leg.style.backgroundColor }
 
@@ -165,28 +165,19 @@ private struct LegTimeline: View {
                 }
             }
             ForEach(Array(leg.disruptions.enumerated()), id: \.offset) { i, d in
-                let open = openDisruptions.contains(i)
-                Button {
-                    if open { openDisruptions.remove(i) } else { openDisruptions.insert(i) }
-                } label: {
+                Button { shownDisruption = i } label: {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(.yellow)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(d.title).font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.leading)
-                                .foregroundStyle(Color.yellow.opacity(0.9))
-                            if open, !d.text.isEmpty {
-                                Text(d.text).font(.system(size: 12)).foregroundStyle(PWA.secondary).multilineTextAlignment(.leading)
-                            }
-                        }
+                        Text(d.title).font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.leading)
+                            .foregroundStyle(Color.yellow.opacity(0.9))
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(.yellow)
-                            .rotationEffect(.degrees(open ? 180 : 0))
+                        Image(systemName: "chevron.right").font(.system(size: 10)).foregroundStyle(.yellow)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 44)
                     .background(Color.yellow.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
-                .accessibilityValue(open ? Text("Ausgeklappt") : Text("Eingeklappt"))
+                .accessibilityHint(Text("Zeigt die Details der Störung"))
             }
             if !leg.intermediateStops.isEmpty {
                 Button { withAnimation { showStops.toggle() } } label: {
@@ -196,6 +187,11 @@ private struct LegTimeline: View {
                     }
                     .font(.system(size: 13)).foregroundStyle(PWA.secondary).frame(minHeight: 44)
                 }
+            }
+        }
+        .sheet(isPresented: Binding(get: { shownDisruption != nil }, set: { if !$0 { shownDisruption = nil } })) {
+            if let i = shownDisruption, leg.disruptions.indices.contains(i) {
+                DisruptionSheet(title: leg.disruptions[i].title, text: leg.disruptions[i].text)
             }
         }
     }

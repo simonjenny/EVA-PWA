@@ -15,9 +15,9 @@ struct PlannerView: View {
                     Text("Reiseplaner").font(.system(size: 30, weight: .bold)).tracking(-0.4)
                         .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
+                        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
                     header.zIndex(1)
-                    results.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 110)
+                    results.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 110)
                 }
             }
             .scrollDismissesKeyboard(.immediately)
@@ -64,7 +64,7 @@ struct PlannerView: View {
         }
         .padding(16)
         .pwaCard(radius: 24)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 20)
     }
 
     /// Von/Nach als ein Eingabeblock mit Füllung (erkennbar als Eingabe), Aktionen rechts bündig zu den Zeilen.
