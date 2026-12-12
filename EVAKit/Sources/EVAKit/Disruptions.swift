@@ -34,10 +34,10 @@ extension Disruption {
             for fmt in ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd"] { f.dateFormat = fmt; if let d = f.date(from: s) { return d } }
             return nil
         }
-        let out = DateFormatter(); out.locale = Locale(identifier: "de_CH"); out.timeZone = EFA.timeZone
+        let out = DateFormatter(); out.locale = Locale.current; out.timeZone = EFA.timeZone
         out.dateFormat = "d. MMM, HH:mm"
-        if let to = parse(validTo) { return "Bis " + out.string(from: to) }
-        if let from = parse(validFrom) { return "Ab " + out.string(from: from) }
+        if let to = parse(validTo) { return String(localized: "Bis \(out.string(from: to))") }
+        if let from = parse(validFrom) { return String(localized: "Ab \(out.string(from: from))") }
         return nil
     }
 

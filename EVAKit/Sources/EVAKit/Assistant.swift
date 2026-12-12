@@ -140,10 +140,11 @@ public struct AssistantAgent: Sendable {
             "Die Heimhaltestelle des Benutzers ist \"\($0.stopName)\" (Stop-ID: \($0.stopId)). Wenn der Benutzer \"nach Hause\", \"heimwärts\" oder Ähnliches schreibt, verwende diese Stop-ID direkt ohne search_stops aufzurufen."
         } ?? "Der Benutzer hat keine Heimhaltestelle konfiguriert."
         let f = DateFormatter()
-        f.locale = Locale(identifier: "de_CH"); f.timeZone = EFA.timeZone
+        f.locale = Locale.current; f.timeZone = EFA.timeZone
         f.dateFormat = "E, d. MMM y"; let day = f.string(from: now)
         f.dateFormat = "HH:mm"; let time = f.string(from: now)
-        return "Du bist ein ÖV-Assistent für das BVB-Netz Basel. Antworte immer auf Deutsch, kurz und direkt. Nutze Tools für aktuelle Daten – erfinde keine. Suche zuerst Haltestellen-IDs via search_stops. Bei Abfahrten: Schreibe nur einen kurzen einleitenden Satz – die Abfahrten werden separat als Karte angezeigt, liste sie nicht auf. Kein ausschweifendes Fazit. Keine nummerierten Listen – verwende einfache Aufzählungspunkte (- ). Bei Verbindungen: Schreibe nur einen kurzen einleitenden Satz (z.B. \"Hier sind deine Möglichkeiten:\" oder \"Das habe ich gefunden:\") – die Verbindungsdetails werden separat angezeigt, liste sie nicht auf. \(hint) Wenn der Benutzer \"von hier\", \"von meinem Standort\" schreibt oder keinen Startort angibt, rufe get_nearest_stop auf um die nächstgelegene Haltestelle zu ermitteln. Heute: \(day), \(time) Uhr."
+        let lang = Locale.current.language.languageCode?.identifier == "de" ? "auf Deutsch" : "in der Sprache des Benutzers (Standard: Englisch)"
+        return "Du bist ein ÖV-Assistent für das BVB-Netz Basel. Antworte immer \(lang), kurz und direkt. Nutze Tools für aktuelle Daten – erfinde keine. Suche zuerst Haltestellen-IDs via search_stops. Bei Abfahrten: Schreibe nur einen kurzen einleitenden Satz – die Abfahrten werden separat als Karte angezeigt, liste sie nicht auf. Kein ausschweifendes Fazit. Keine nummerierten Listen – verwende einfache Aufzählungspunkte (- ). Bei Verbindungen: Schreibe nur einen kurzen einleitenden Satz (z.B. \"Hier sind deine Möglichkeiten:\" oder \"Das habe ich gefunden:\") – die Verbindungsdetails werden separat angezeigt, liste sie nicht auf. \(hint) Wenn der Benutzer \"von hier\", \"von meinem Standort\" schreibt oder keinen Startort angibt, rufe get_nearest_stop auf um die nächstgelegene Haltestelle zu ermitteln. Heute: \(day), \(time) Uhr."
     }
 
     public static let tools: [JSONValue] = [
@@ -193,7 +194,7 @@ public struct AssistantAgent: Sendable {
                 "delayMinutes": d.servingLine?.delay.map { .number(Double($0)) } ?? .null,
             ]) })
         case "plan_trip":
-            guard let iso = args["dateTime"]?.string, let date = Self.parseISO(iso) else { throw AssistantError("Ungültiges Datum") }
+            guard let iso = args["dateTime"]?.string, let date = Self.parseISO(iso) else { throw AssistantError(String(localized: "Ungültiges Datum")) }
             let found = try await efa.planTripRaw(originId: args["originId"]?.string ?? "",
                                                   destinationId: args["destinationId"]?.string ?? "",
                                                   at: date, arrival: args["depArr"]?.string == "arr")
@@ -211,7 +212,7 @@ public struct AssistantAgent: Sendable {
         case "get_nearest_stop":
             let p = try await location()
             guard let stop = try await efa.findNearestStop(lat: p.lat, lon: p.lon) else {
-                throw AssistantError("Keine Haltestelle in der Nähe gefunden.")
+                throw AssistantError(String(localized: "Keine Haltestelle in der Nähe gefunden."))
             }
             return encode(stop)
         default:

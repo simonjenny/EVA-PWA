@@ -111,7 +111,7 @@ public struct TripLeg: Decodable, Hashable, Sendable {
             return []
         }()
         for i in infoItems {
-            list.append(.init(title: firstNonEmpty(i.infoText?.subtitle, i.infoText?.subject, i.infoLinkText, i.subtitle, i.subject, "Störung"),
+            list.append(.init(title: firstNonEmpty(i.infoText?.subtitle, i.infoText?.subject, i.infoLinkText, i.subtitle, i.subject, String(localized: "Störung")),
                               text: Self.stripHtml(firstNonEmpty(i.infoText?.content, i.infoText?.additionalText, i.content, i.additionalText))))
         }
         // `hints`: Array ODER { hint: [...] }; type != Timetable = Störung

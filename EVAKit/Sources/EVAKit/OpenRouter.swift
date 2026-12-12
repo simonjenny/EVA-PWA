@@ -64,7 +64,7 @@ public struct OpenRouterClient: Sendable {
 
     private func call(_ req: URLRequest) async throws -> (Data, Int) {
         do { return try await transport(req) }
-        catch let e as URLError where e.code == .timedOut { throw AssistantError("Zeitüberschreitung – bitte erneut versuchen.") }
+        catch let e as URLError where e.code == .timedOut { throw AssistantError(String(localized: "Zeitüberschreitung – bitte erneut versuchen.")) }
         catch let e as URLError { throw AssistantError(e.localizedDescription) }
     }
 

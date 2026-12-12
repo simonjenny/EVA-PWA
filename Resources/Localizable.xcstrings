@@ -231,6 +231,17 @@
         }
       }
     },
+    "Ab %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        }
+      }
+    },
     "Abbrechen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -474,6 +485,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affected stops"
+          }
+        }
+      }
+    },
+    "Bis %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
           }
         }
       }
@@ -1080,7 +1102,7 @@
       }
     },
     "Keine Haltestelle in der Nähe gefunden." : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2022,6 +2044,17 @@
         }
       }
     },
+    "Ungültiges Datum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid date"
+          }
+        }
+      }
+    },
     "Unterwegs" : {
       "localizations" : {
         "en" : {
@@ -2204,6 +2237,7 @@
       }
     },
     "Zeitüberschreitung – bitte erneut versuchen." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
