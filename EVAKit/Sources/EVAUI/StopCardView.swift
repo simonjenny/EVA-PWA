@@ -41,11 +41,11 @@ public struct StopCardView: View {
         .pwaCard(tint: lineTints)
     }
 
-    /// Bis zu drei verschiedene Linienfarben der angezeigten Abfahrten.
+    /// Nur die erste Linienfarbe als dezenter Akzent.
     private var lineTints: [Color] {
         var seen: [Color] = []
         for d in state.departures { let c = LineStyle.style(for: d.servingLine).backgroundColor; if !seen.contains(c) { seen.append(c) } }
-        return Array(seen.prefix(3))
+        return Array(seen.prefix(1))
     }
 
     @ViewBuilder private var content: some View {

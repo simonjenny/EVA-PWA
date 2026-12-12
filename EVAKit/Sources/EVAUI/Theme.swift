@@ -54,7 +54,7 @@ struct GlassCard: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let wash = LinearGradient(colors: tint.isEmpty ? [.clear] : tint.map { $0.opacity(scheme == .dark ? 0.30 : 0.20) },
+        let wash = LinearGradient(colors: tint.isEmpty ? [.clear] : tint.map { $0.opacity(scheme == .dark ? 0.14 : 0.08) },
                                   startPoint: .topLeading, endPoint: .bottomTrailing)
         if reduceTransparency {
             content.background { shape.fill(PWA.card); shape.fill(wash) }
@@ -75,9 +75,7 @@ struct PageBackground: View {
     var body: some View {
         ZStack {
             PWA.background
-            LinearGradient(colors: [PWA.blue.opacity(scheme == .dark ? 0.25 : 0.14), .clear], startPoint: .top, endPoint: .center)
-            RadialGradient(colors: [Color.purple.opacity(scheme == .dark ? 0.18 : 0.10), .clear],
-                           center: .bottomTrailing, startRadius: 0, endRadius: 420)
+            LinearGradient(colors: [PWA.blue.opacity(scheme == .dark ? 0.12 : 0.06), .clear], startPoint: .top, endPoint: .center)
         }
     }
 }

@@ -52,6 +52,9 @@ struct HomeView: View {
                         .accessibilityLabel(Text("Aktualisieren"))
                     }
                     statusLines
+                    if nearby.stop == nil, !nearby.resolved, location.status == .ok {
+                        SkeletonRows(count: 2).padding(12).pwaCard()
+                    }
                     if let near = nearby.stop {
                         NearbyCardView(
                             board: nearby, stop: near,
@@ -127,7 +130,8 @@ struct HomeView: View {
 
     private func loop() async {
         guard scenePhase == .active else { return }
-        await board.resolveMissingCoords(in: settings)
+        // Koordinaten parallel nachladen, Abfahrten nicht dahinter warten lassen.
+        Task { await board.resolveMissingCoords(in: settings) }
         while !Task.isCancelled {
             await refresh()
             try? await Task.sleep(for: .seconds(settings.refreshInterval))

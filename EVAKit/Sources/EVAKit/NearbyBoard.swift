@@ -11,12 +11,15 @@ public final class NearbyBoard {
     public private(set) var error: String?
     public private(set) var fetchedAt: Date?
     public var expanded = false
+    /// Erst nach dem ersten Suchversuch mit Standort `true` (steuert den Start-Skeleton).
+    public private(set) var resolved = false
 
     @ObservationIgnored private let client: EFAClient
     public init(client: EFAClient = .live) { self.client = client }
 
     public func update(lat: Double?, lon: Double?, configured: [Stop], maxDepartures: Int) async {
         guard let lat, let lon else { stop = nil; return }
+        defer { resolved = true }
         do {
             // Nächste Haltestelle, die noch nicht konfiguriert ist (die PWA zeigt sonst nichts an).
             guard let nearest = try await client.findNearestStops(lat: lat, lon: lon)
