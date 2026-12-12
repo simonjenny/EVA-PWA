@@ -50,7 +50,8 @@ public struct NearbyCardView: View {
                             ForEach(Array(board.departures.enumerated()), id: \.element.id) { i, dep in
                                 if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
                                 DepartureRowView(departure: dep, fetchedAt: board.fetchedAt,
-                                                 showPlatform: DepartureRowView.hasMultiplePlatforms(board.departures))
+                                                 showPlatform: DepartureRowView.hasMultiplePlatforms(board.departures),
+                                                 walkMinutes: Reachability.walkMinutes(km: distanceKm))
                             }
                         }
                     }

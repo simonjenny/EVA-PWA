@@ -142,10 +142,15 @@ public struct EFAClient: Sendable {
 
     /// Bis zu 5 Haltestellen im Umkreis von 1 km, nächste zuerst.
     public func findNearestStops(lat: Double, lon: Double) async throws -> [StopResult] {
+        try await findStops(lat: lat, lon: lon, radius: 1000, max: 5)
+    }
+
+    /// Haltestellen im Umkreis (Meter), nächste zuerst – für die Karte mit grösserem Ausschnitt.
+    public func findStops(lat: Double, lon: Double, radius: Int, max: Int) async throws -> [StopResult] {
         let url = Self.url("XML_COORD_REQUEST", [
             ("outputFormat", "JSON"),
             ("coord", String(format: "%.6f:%.6f:WGS84", locale: Locale(identifier: "en_US_POSIX"), lon, lat)),
-            Self.coordFormat, ("type_1", "STOP"), ("radius_1", "1000"), ("max_1", "5"), ("inclFilter", "1"),
+            Self.coordFormat, ("type_1", "STOP"), ("radius_1", String(radius)), ("max_1", String(max)), ("inclFilter", "1"),
         ])
         return try await fetch(CoordEnvelope.self, url).pins.filter { $0.type == "STOP" }.map { pin in
             let fullName = firstNonEmpty(pin.attrs["STOP_NAME_WITH_PLACE"],

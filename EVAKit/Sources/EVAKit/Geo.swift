@@ -44,3 +44,35 @@ public enum Geo {
         return haversineKm(lat, lon, a, b)
     }
 }
+
+/// „Erreichst du die noch?“: Gehzeit zur Haltestelle und welche Abfahrten sie nicht mehr schaffen.
+public enum Reachability {
+    /// Weiter weg als das gehst du nicht zu Fuss – dann keine Gehzeit (und kein Ausgrauen).
+    static let maxWalkKm = 2.0
+
+    /// Luftlinie × 1.3 (Umweg) bei 5 km/h, aufgerundet, mindestens 1 Minute. nil ohne Entfernung oder zu weit.
+    public static func walkMinutes(km: Double?) -> Int? {
+        guard let km, km <= maxWalkKm else { return nil }
+        return max(1, Int((km * 1.3 / 5 * 60).rounded(.up)))
+    }
+
+    public static func isUnreachable(minutes: Int?, walkMinutes: Int?) -> Bool {
+        guard let m = minutes, let w = walkMinutes else { return false }
+        return m < w
+    }
+
+    /// Erreichbare Abfahrten plus pro Linie die letzte nicht mehr erreichbare (wird durchgestrichen gezeigt),
+    /// damit nach dem Gruppieren (max. 2 Zeiten je Linie) immer eine erreichbare Zeit sichtbar bleibt.
+    public static func arrange(_ deps: [Departure], walkMinutes: Int?, fetchedAt: Date?, now: Date = Date()) -> [Departure] {
+        guard let walkMinutes else { return deps }
+        var lastMissed: [String: Int] = [:]
+        var keep = Set<Int>()
+        for (i, d) in deps.enumerated() {
+            if isUnreachable(minutes: Countdown.minutes(d, fetchedAt: fetchedAt, now: now), walkMinutes: walkMinutes) {
+                lastMissed[d.servingLine?.displayNumber ?? "?"] = i
+            } else { keep.insert(i) }
+        }
+        keep.formUnion(lastMissed.values)
+        return deps.enumerated().filter { keep.contains($0.offset) }.map(\.element)
+    }
+}

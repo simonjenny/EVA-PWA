@@ -14,7 +14,8 @@ struct HomeView: View {
     @State private var nearby = NearbyBoard()
     @State private var expanded: Set<String> = []
     @State private var disruptions: [Disruption] = []
-    @State private var showMap = false
+    // Launch-Argument `-map YES` öffnet die Karte (für Screenshots).
+    @State private var showMap = UserDefaults.standard.bool(forKey: "map")
     @State private var shownDisruption: Disruption?
 
     /// Ändert sich eines davon, startet der Refresh-Loop neu (sofortiger Abruf).

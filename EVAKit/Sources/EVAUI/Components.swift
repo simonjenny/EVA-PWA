@@ -54,18 +54,23 @@ public struct CountdownPill: View {
     let minutes: Int?
     var secondary: Bool
     var clock: Date?
+    /// Abfahrt schaffst du zu Fuss nicht mehr: grau und durchgestrichen.
+    var unreachable: Bool
     @Environment(\.showClock) private var showClock
 
-    public init(minutes: Int?, secondary: Bool = false, clock: Date? = nil) { self.minutes = minutes; self.secondary = secondary; self.clock = clock }
+    public init(minutes: Int?, secondary: Bool = false, clock: Date? = nil, unreachable: Bool = false) {
+        self.minutes = minutes; self.secondary = secondary; self.clock = clock; self.unreachable = unreachable
+    }
 
     public var body: some View {
         let u = Countdown.urgency(minutes)
-        let muted = secondary || u == .unknown
+        let muted = secondary || u == .unknown || unreachable
         // Farbe nur mit Bedeutung: normal = Standardtext, bald = orange, jetzt = rot, Folgezeit = grau.
         let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.label)
         Text(showClock && (minutes ?? 0) > 0 && clock != nil ? clock!.formatted(date: .omitted, time: .shortened) : Countdown.label(minutes))
             .font(.system(size: secondary ? 13 : 16, weight: secondary ? .medium : .bold)).monospacedDigit()
             .foregroundStyle(tint)
+            .strikethrough(unreachable)
             .frame(minWidth: 44, alignment: .trailing)
     }
 }
@@ -84,14 +89,16 @@ public struct DepartureRowView: View {
     let fetchedAt: Date?
     /// Gleis nur zeigen, wenn es an der Haltestelle mehrere gibt (sonst Rauschen).
     let showPlatform: Bool
+    /// Gehzeit zur Haltestelle in Minuten (nil = unbekannt, nichts wird ausgegraut).
+    let walkMinutes: Int?
 
-    public init(departure: Departure, times: [Departure]? = nil, fetchedAt: Date?, showPlatform: Bool = true) {
+    public init(departure: Departure, times: [Departure]? = nil, fetchedAt: Date?, showPlatform: Bool = true, walkMinutes: Int? = nil) {
         self.departure = departure; self.times = times ?? [departure]
-        self.fetchedAt = fetchedAt; self.showPlatform = showPlatform
+        self.fetchedAt = fetchedAt; self.showPlatform = showPlatform; self.walkMinutes = walkMinutes
     }
 
-    public init(group: DepartureGroup, fetchedAt: Date?, showPlatform: Bool = true) {
-        self.init(departure: group.departure, times: group.times, fetchedAt: fetchedAt, showPlatform: showPlatform)
+    public init(group: DepartureGroup, fetchedAt: Date?, showPlatform: Bool = true, walkMinutes: Int? = nil) {
+        self.init(departure: group.departure, times: group.times, fetchedAt: fetchedAt, showPlatform: showPlatform, walkMinutes: walkMinutes)
     }
 
     /// true, wenn die Abfahrten auf mehr als ein Gleis/Steig verteilt sind.
@@ -119,7 +126,8 @@ public struct DepartureRowView: View {
                 }
                 if !departure.cancelled {
                     ForEach(Array(mins.enumerated()), id: \.offset) { i, m in
-                        CountdownPill(minutes: m, secondary: i > 0, clock: times.prefix(2).map(\.departureDate)[i])
+                        CountdownPill(minutes: m, secondary: i > 0, clock: times.prefix(2).map(\.departureDate)[i],
+                                      unreachable: Reachability.isUnreachable(minutes: m, walkMinutes: walkMinutes))
                     }
                 }
             }
@@ -137,6 +145,9 @@ public struct DepartureRowView: View {
         if !direction.isEmpty { s += String(localized: " Richtung \(direction)") }
         if departure.cancelled { return s + String(localized: ", fällt aus") }
         s += ", " + (mins.first.map(spokenCountdown) ?? "")
+        if Reachability.isUnreachable(minutes: mins.first ?? nil, walkMinutes: walkMinutes) {
+            s += String(localized: ", zu Fuss nicht mehr erreichbar")
+        }
         if let d = departure.servingLine?.delay, d > 0 { s += String(localized: ", \(d) Minuten verspätet") }
         if !departure.platformName.isEmpty { s += String(localized: ", Gleis/Steig \(departure.platformName)") }
         if mins.count > 1 { s += String(localized: ", danach \(spokenCountdown(mins[1]))") }

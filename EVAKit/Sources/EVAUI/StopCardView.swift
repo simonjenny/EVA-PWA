@@ -7,6 +7,8 @@ public struct StopCardView: View {
     let stop: Stop
     let state: DepartureBoard.State
     let distanceKm: Double?
+    /// Gehzeit zur Haltestelle; nicht mehr erreichbare Abfahrten werden durchgestrichen.
+    private var walkMinutes: Int? { Reachability.walkMinutes(km: distanceKm) }
     let expanded: Bool
     let onToggle: () -> Void
     /// Aktuelle Störung an dieser Haltestelle (nil = keine). Zeigt nur ein Icon; Details im Sheet.
@@ -29,7 +31,17 @@ public struct StopCardView: View {
                         Text(stop.stopName).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let d = Geo.formatDistance(km: distanceKm) {
-                            Text(d).font(.system(size: 11, weight: .medium)).foregroundStyle(PWA.secondary)
+                            HStack(spacing: 3) {
+                                Text(d)
+                                if let w = walkMinutes {
+                                    Text("·")
+                                    Image(systemName: "figure.walk").imageScale(.small)
+                                    Text("\(w) min")
+                                }
+                            }
+                            .font(.system(size: 11, weight: .medium)).foregroundStyle(PWA.secondary)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(walkMinutes.map { String(localized: "\(d), \($0) Minuten zu Fuss") } ?? d))
                         }
                     }
                     .frame(minHeight: 44)
@@ -69,7 +81,8 @@ public struct StopCardView: View {
                     ForEach(Array(state.allDepartures.enumerated()), id: \.element.id) { i, dep in
                         if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
                         DepartureRowView(departure: dep, fetchedAt: state.allFetchedAt,
-                                         showPlatform: DepartureRowView.hasMultiplePlatforms(state.allDepartures))
+                                         showPlatform: DepartureRowView.hasMultiplePlatforms(state.allDepartures),
+                                         walkMinutes: walkMinutes)
                     }
                 }
             }
@@ -83,10 +96,11 @@ public struct StopCardView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(DepartureGrouping.group(state.departures).enumerated()), id: \.element.id) { i, group in
+                ForEach(Array(DepartureGrouping.group(Reachability.arrange(state.departures, walkMinutes: walkMinutes, fetchedAt: state.fetchedAt)).enumerated()), id: \.element.id) { i, group in
                     if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
                     DepartureRowView(group: group, fetchedAt: state.fetchedAt,
-                                     showPlatform: DepartureRowView.hasMultiplePlatforms(state.departures))
+                                     showPlatform: DepartureRowView.hasMultiplePlatforms(state.departures),
+                                     walkMinutes: walkMinutes)
                 }
                 if let e = state.error, let at = state.fetchedAt {
                     // Letzter bekannter Stand bleibt sichtbar.

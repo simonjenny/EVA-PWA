@@ -24,7 +24,14 @@ struct TripDetailView: View {
                 }
                 .padding(.horizontal, 12).padding(.vertical, 20)
                 .pwaCard(radius: 24)
-                .padding(.horizontal, 20).padding(.bottom, 110)
+                .padding(.horizontal, 20)
+                Link(destination: URL(string: "https://apps.apple.com/app/id906674404")!) {
+                    Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
+                        .font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.blue)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .pwaCard(radius: 16)
+                }
+                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
             }
         }
         .pwaPage()
