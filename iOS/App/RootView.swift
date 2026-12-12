@@ -2,14 +2,15 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-enum AppTab: Hashable { case home, planner, settings }
+enum AppTab: Hashable { case home, assistant, planner, settings }
 
 struct RootView: View {
     @Environment(SettingsStore.self) private var settings
-    // Launch-Argument `-tab planner|settings` (für Screenshots/UI-Tests).
+    // Launch-Argument `-tab planner|assistant|settings` (für Screenshots/UI-Tests).
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
         case "planner": .planner
+        case "assistant": .assistant
         case "settings": .settings
         default: .home
         }
@@ -25,6 +26,9 @@ struct RootView: View {
             HomeView(openSettings: { tab = .settings })
                 .tabItem { Label("Abfahrten", image: "TabDepartures") }
                 .tag(AppTab.home)
+            AssistantView(openSettings: { tab = .settings })
+                .tabItem { Label("ÖV-Assistent", image: "TabAssistant") }
+                .tag(AppTab.assistant)
             PlannerView()
                 .tabItem { Label("Reiseplaner", image: "TabPlanner") }
                 .tag(AppTab.planner)
@@ -66,6 +70,7 @@ struct RootView: View {
         .environment(SettingsStore(persistence: .init(suiteName: "preview-root")))
         .environment(NetworkMonitor())
         .environment(LocationService())
+        .environment(AssistantStore(defaults: UserDefaults(suiteName: "preview-root")!))
 }
 
 struct SharedTrip: Identifiable {

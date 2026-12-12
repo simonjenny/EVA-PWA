@@ -166,26 +166,54 @@ struct HomeView: View {
     }
 }
 
-/// Volltext einer Störung (Titel, Beschreibung, betroffene Linien).
+/// Volltext einer Störung: Kopf mit Warn-Icon, betroffene Linien, Gültigkeit, lesbarer Text.
 struct DisruptionSheet: View {
     let title: String
     let text: String
     var lines: [String] = []
-    init(title: String, text: String, lines: [String] = []) { self.title = title; self.text = text; self.lines = lines }
-    init(disruption: Disruption) { self.init(title: disruption.title, text: disruption.description, lines: disruption.affectedLines) }
+    var stops: [String] = []
+    var validity: String?
+    init(title: String, text: String, lines: [String] = [], stops: [String] = [], validity: String? = nil) {
+        self.title = title; self.text = text; self.lines = lines; self.stops = stops; self.validity = validity
+    }
+    init(disruption: Disruption) {
+        self.init(title: disruption.title, text: disruption.description, lines: disruption.affectedLines,
+                  stops: disruption.affectedStops, validity: disruption.validityText)
+    }
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if !title.isEmpty { Text(title).font(.headline) }
-                    if !text.isEmpty { Text(text).font(.body) }
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.title2).foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 4) {
+                            if !title.isEmpty { Text(title).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+                            if let validity { Text(validity).font(.subheadline).foregroundStyle(.secondary) }
+                        }
+                    }
                     if !lines.isEmpty {
-                        Text("Linien: \(lines.joined(separator: ", "))").font(.subheadline).foregroundStyle(.secondary)
+                        FlowLayout(spacing: 6) {
+                            ForEach(lines, id: \.self) { LineBadge(line: $0, style: LineStyle.style(for: ServingLine(number: $0, motType: 4)), minWidth: 44) }
+                        }
+                    }
+                    if !text.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(Array(DisruptionText.paragraphs(text).enumerated()), id: \.offset) { _, para in
+                                Text(para).font(.body).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    if !stops.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Betroffene Haltestellen").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(stops.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(20)
             }
             .navigationTitle("Störung").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }

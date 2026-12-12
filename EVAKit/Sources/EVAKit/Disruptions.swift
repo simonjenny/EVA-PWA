@@ -12,7 +12,35 @@ public struct Disruption: Codable, Hashable, Sendable, Identifiable {
     public var affectedStops: [String]
 }
 
+/// Aufbereitung von Störungstexten (kann HTML enthalten).
+public enum DisruptionText {
+    /// Tags entfernen, Entities auflösen, in Absätze teilen.
+    public static func paragraphs(_ raw: String) -> [String] {
+        var t = raw.replacingOccurrences(of: "<br ?/?>|</p>|</li>", with: "\n", options: .regularExpression)
+        t = t.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        for (k, v) in ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'"] { t = t.replacingOccurrences(of: k, with: v) }
+        return t.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+}
+
 extension Disruption {
+    /// «Bis 5. Mai, 04:00» bzw. «Ab …», sonst nil.
+    public var validityText: String? {
+        func parse(_ s: String?) -> Date? {
+            guard let s, !s.isEmpty else { return nil }
+            if let d = ISO8601DateFormatter().date(from: s) { return d }
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = EFA.timeZone
+            for fmt in ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd"] { f.dateFormat = fmt; if let d = f.date(from: s) { return d } }
+            return nil
+        }
+        let out = DateFormatter(); out.locale = Locale(identifier: "de_CH"); out.timeZone = EFA.timeZone
+        out.dateFormat = "d. MMM, HH:mm"
+        if let to = parse(validTo) { return "Bis " + out.string(from: to) }
+        if let from = parse(validFrom) { return "Ab " + out.string(from: from) }
+        return nil
+    }
+
     /// Betrifft die Meldung diese Haltestelle (nach Name) oder eine der gezeigten Linien?
     public func affects(stopName: String, lines: Set<String>) -> Bool {
         let name = stopName.lowercased()

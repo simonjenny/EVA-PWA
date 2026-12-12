@@ -90,7 +90,7 @@ private func departuresResult(_ stop: Stop) async throws -> some IntentResult & 
 struct NextDeparturesIntent: AppIntent {
     static let title: LocalizedStringResource = "Nächste Abfahrten"
     static let description = IntentDescription("Die nächsten Abfahrten an einer Haltestelle.")
-    @Parameter(title: "Haltestelle") var stop: StopOption
+    @Parameter(title: "Haltestelle", requestValueDialog: "Welche Haltestelle?") var stop: StopOption
 
     static var parameterSummary: some ParameterSummary { Summary("Abfahrten an \(\.$stop)") }
 
@@ -112,11 +112,19 @@ struct NearbyDeparturesIntent: AppIntent {
     }
 }
 
+private func tripResult(from: StopOption, to destination: StopOption) async throws -> some IntentResult & ProvidesDialog {
+        guard let trip = try await EFAClient.live.planTrip(originId: from.id, destinationId: destination.id, at: Date()).first,
+              let dep = trip.departure?.dateTime?.actual, let arr = trip.arrival?.dateTime?.actual else { throw SiriError.nothingFound }
+        let t = { (d: Date) in d.formatted(date: .omitted, time: .shortened) }
+        let changes = trip.changes == 0 ? "direkt" : "mit \(trip.changes) Umstieg\(trip.changes == 1 ? "" : "en")"
+        return .result(dialog: "Von \(from.name) nach \(destination.name): ab \(t(dep)), an \(t(arr)), \(changes).")
+}
+
 struct TripIntent: AppIntent {
     static let title: LocalizedStringResource = "Verbindung suchen"
     static let description = IntentDescription("Die nächste Verbindung von A nach B. Ohne Start: Heimhaltestelle oder aktueller Standort.")
-    @Parameter(title: "Nach") var destination: StopOption
-    @Parameter(title: "Von") var origin: StopOption?
+    @Parameter(title: "Nach", requestValueDialog: "Zu welcher Haltestelle?") var destination: StopOption
+    @Parameter(title: "Von", requestValueDialog: "Von welcher Haltestelle?") var origin: StopOption?
 
     static var parameterSummary: some ParameterSummary { Summary("Verbindung nach \(\.$destination) von \(\.$origin)") }
 
@@ -125,11 +133,19 @@ struct TripIntent: AppIntent {
         if let origin { from = origin }
         else if let h = SettingsPersistence().load().homeStop { from = StopOption(id: h.stopId, name: h.stopName) }
         else { from = try await nearestStop() }
-        guard let trip = try await EFAClient.live.planTrip(originId: from.id, destinationId: destination.id, at: Date()).first,
-              let dep = trip.departure?.dateTime?.actual, let arr = trip.arrival?.dateTime?.actual else { throw SiriError.nothingFound }
-        let t = { (d: Date) in d.formatted(date: .omitted, time: .shortened) }
-        let changes = trip.changes == 0 ? "direkt" : "mit \(trip.changes) Umstieg\(trip.changes == 1 ? "" : "en")"
-        return .result(dialog: "Von \(from.name) nach \(destination.name): ab \(t(dep)), an \(t(arr)), \(changes).")
+        return try await tripResult(from: from, to: destination)
+    }
+}
+
+/// Siri fragt Start und Ziel nacheinander ab (freie Suche, auch für nicht gespeicherte Haltestellen).
+struct RouteIntent: AppIntent {
+    static let title: LocalizedStringResource = "Verbindung planen"
+    static let description = IntentDescription("Verbindung von A nach B; Siri fragt beide Haltestellen ab.")
+    @Parameter(title: "Von", requestValueDialog: "Von welcher Haltestelle?") var origin: StopOption
+    @Parameter(title: "Nach", requestValueDialog: "Zu welcher Haltestelle?") var destination: StopOption
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        try await tripResult(from: origin, to: destination)
     }
 }
 
@@ -151,16 +167,19 @@ struct DisruptionsIntent: AppIntent {
 struct OVShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: NearbyDeparturesIntent(),
-                    phrases: ["Nächste Abfahrt in \(.applicationName)", "Abfahrten in meiner Nähe mit \(.applicationName)"],
+                    phrases: ["\(.applicationName) Abfahrten in meiner Nähe", "\(.applicationName) nächste Abfahrt", "Nächste Abfahrt in \(.applicationName)", "Abfahrten in meiner Nähe mit \(.applicationName)"],
                     shortTitle: "In meiner Nähe", systemImageName: "location.fill")
         AppShortcut(intent: NextDeparturesIntent(),
-                    phrases: ["Abfahrten an \(\.$stop) in \(.applicationName)"],
+                    phrases: ["\(.applicationName) Abfahrten", "\(.applicationName) Abfahrten ab \(\.$stop)", "\(.applicationName) Abfahrten an \(\.$stop)", "\(.applicationName) Abfahrten von \(\.$stop)", "\(.applicationName) Abfahrten bei \(\.$stop)", "\(.applicationName) \(\.$stop) Abfahrten", "Abfahrten ab \(\.$stop) in \(.applicationName)", "Abfahrten an \(\.$stop) in \(.applicationName)"],
                     shortTitle: "Abfahrten", systemImageName: "tram.fill")
         AppShortcut(intent: TripIntent(),
-                    phrases: ["Verbindung nach \(\.$destination) in \(.applicationName)"],
+                    phrases: ["\(.applicationName) Verbindung nach \(\.$destination)", "\(.applicationName) Fahrt nach \(\.$destination)", "\(.applicationName) nach \(\.$destination)", "Verbindung nach \(\.$destination) in \(.applicationName)"],
                     shortTitle: "Verbindung", systemImageName: "arrow.triangle.turn.up.right.diamond.fill")
+        AppShortcut(intent: RouteIntent(),
+                    phrases: ["\(.applicationName) Verbindung", "\(.applicationName) Verbindung suchen"],
+                    shortTitle: "Verbindung planen", systemImageName: "point.topleft.down.to.point.bottomright.curvepath.fill")
         AppShortcut(intent: DisruptionsIntent(),
-                    phrases: ["Störungen in \(.applicationName)"],
+                    phrases: ["\(.applicationName) Störungen", "Störungen in \(.applicationName)", "Störungen mit \(.applicationName)"],
                     shortTitle: "Störungen", systemImageName: "exclamationmark.triangle.fill")
     }
 }
