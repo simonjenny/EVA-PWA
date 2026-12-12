@@ -22,7 +22,9 @@ struct TripDetailView: View {
                                     next: i + 1 < trip.legs.count ? trip.legs[i + 1] : nil)
                     }
                 }
-                .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 24)
+                .padding(.horizontal, 12).padding(.vertical, 20)
+                .pwaCard(radius: 24)
+                .padding(.horizontal, 8).padding(.bottom, 110)
             }
         }
         .pwaPage()
@@ -60,25 +62,20 @@ struct TripDetailView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Reisedetails").font(.system(size: 30, weight: .bold)).tracking(-0.4)
-                .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
-                Text(trip.departure?.dateTime?.label ?? "–").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.label)
-                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
-                Text(trip.arrival?.dateTime?.label ?? "–").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.label)
-                Text("·"); Text(trip.durationLabel ?? "–"); Text("·")
-                Text(trip.changes == 0 ? String(localized: "Direkt")
-                     : trip.changes == 1 ? String(localized: "1 Umstieg") : String(localized: "\(trip.changes) Umstiege"))
+                Text(trip.departure?.dateTime?.label ?? "–")
+                Image(systemName: "arrow.right").font(.system(size: 20, weight: .semibold)).foregroundStyle(PWA.secondary)
+                Text(trip.arrival?.dateTime?.label ?? "–")
             }
-            .font(.system(size: 14)).foregroundStyle(PWA.secondary).monospacedDigit()
-            .accessibilityElement(children: .combine)
+            .font(.system(size: 34, weight: .bold)).monospacedDigit().foregroundStyle(PWA.label)
+            .accessibilityAddTraits(.isHeader)
+            Text("\(trip.durationLabel ?? "–") · \(trip.changes == 0 ? String(localized: "Direkt") : trip.changes == 1 ? String(localized: "1 Umstieg") : String(localized: "\(trip.changes) Umstiege"))")
+                .font(.system(size: 15)).foregroundStyle(PWA.secondary)
         }
+        .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16).padding(.bottom, 16)
-        .padding(.top, 8)
-        .pwaCard(radius: 24)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
     }
 
     /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
@@ -187,7 +184,6 @@ private struct LegTimeline: View {
                     }
                     .padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 44)
                     .background(Color.yellow.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.yellow.opacity(0.3)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(open ? Text("Ausgeklappt") : Text("Eingeklappt"))
@@ -198,7 +194,7 @@ private struct LegTimeline: View {
                         Image(systemName: "chevron.down").font(.system(size: 11)).rotationEffect(.degrees(showStops ? 180 : 0))
                         Text(showStops ? "Ausblenden" : "\(leg.intermediateStops.count) Zwischenstationen")
                     }
-                    .font(.system(size: 13)).foregroundStyle(PWA.blue).frame(minHeight: 44)
+                    .font(.system(size: 13)).foregroundStyle(PWA.secondary).frame(minHeight: 44)
                 }
             }
         }
