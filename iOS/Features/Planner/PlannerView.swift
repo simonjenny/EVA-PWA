@@ -7,6 +7,8 @@ struct PlannerView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(LocationService.self) private var location
     @State private var model = PlannerModel()
+    /// Vom Widget gesetzt: sofort „Nach Hause" suchen.
+    @Binding var goHome: Bool
 
     var body: some View {
         NavigationStack {
@@ -29,6 +31,16 @@ struct PlannerView: View {
             .pwaPage()
             .navigationDestination(for: Trip.self) { TripDetailView(trip: $0, origin: model.origin, destination: model.destination, date: model.date) }
             .onAppear { location.start() }
+            .task(id: goHome) {
+                guard goHome else { return }
+                defer { goHome = false }
+                guard let home = settings.homeStop else { return }
+                // Beim Kaltstart kommt der Standort verzögert: bis ca. 6 s warten.
+                for _ in 0..<12 where location.coordinate == nil && location.status != .denied {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                await model.takeMeHome(home: home, coordinate: location.coordinate, denied: location.status == .denied)
+            }
         }
     }
 
@@ -418,7 +430,7 @@ struct TripRow: View {
 }
 
 #Preview {
-    PlannerView()
+    PlannerView(goHome: .constant(false))
         .environment(SettingsStore(persistence: .init(suiteName: "preview-planner")))
         .environment(LocationService())
 }

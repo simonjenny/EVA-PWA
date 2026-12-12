@@ -5,6 +5,7 @@ import WidgetKit
 struct OVWidgetBundle: WidgetBundle {
     var body: some Widget {
         DepartureWidget()
+        HomeWidget()
         TripLiveActivity()
     }
 }

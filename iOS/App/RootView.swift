@@ -15,6 +15,7 @@ struct RootView: View {
         default: .home
         }
     }()
+    @State private var goHome = false
     @State private var pendingImport: [Stop]?
     @State private var importFailed = false
     @State private var sharedTrip: SharedTrip?
@@ -29,7 +30,7 @@ struct RootView: View {
             AssistantView(openSettings: { tab = .settings })
                 .tabItem { Label("ÖV-Assistent", image: "TabAssistant") }
                 .tag(AppTab.assistant)
-            PlannerView()
+            PlannerView(goHome: $goHome)
                 .tabItem { Label("Reiseplaner", image: "TabPlanner") }
                 .tag(AppTab.planner)
             SettingsView()
@@ -45,7 +46,9 @@ struct RootView: View {
         .sheet(isPresented: $showOnboarding, onDismiss: { onboarded = true }) { OnboardingView() }
         // Web-Link (https://ov.b65.ch/?import=…) oder ch.b65.ov://?import=…
         .onOpenURL { url in
-            if let q = SharedTripQuery(url: url) {
+            if url.host == "home" { tab = .planner; goHome = true }
+            else if url.host == "settings" { tab = .settings }
+            else if let q = SharedTripQuery(url: url) {
                 Task { sharedTrip = await q.load().map(SharedTrip.init) }
             } else if let stops = try? ConfigCode.decode(url.absoluteString) { pendingImport = stops } else { importFailed = true }
         }

@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 public struct StopFilter: Codable, Hashable, Sendable, Identifiable {
     public var id: String
@@ -198,7 +201,12 @@ public final class SettingsStore {
         }
     }
 
-    public func setHomeStop(_ stop: Stop?) { data.homeStop = stop }
+    public func setHomeStop(_ stop: Stop?) {
+        data.homeStop = stop
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
 
     /// Neu vorne, Duplikate (nach id) entfernt, max. 3.
     public func addToStationHistory(_ stop: StopResult) {
