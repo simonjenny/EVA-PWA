@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var board = DepartureBoard()
     @State private var nearby = NearbyBoard()
     @State private var expanded: Set<String> = []
+    @State private var disruptions: [Disruption] = []
+    @State private var showMap = false
 
     /// Ändert sich eines davon, startet der Refresh-Loop neu (sofortiger Abruf).
     private struct RefreshKey: Hashable {
@@ -45,6 +47,10 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     PageHeader("Abfahrten") {
+                        Button { showMap = true } label: {
+                            Image(systemName: "map").font(.system(size: 20)).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(Text("Karte"))
                         Button { Task { await refresh() } } label: {
                             Image(systemName: "arrow.clockwise").font(.system(size: 20)).foregroundStyle(PWA.blue)
                                 .frame(width: 44, height: 44)
@@ -71,6 +77,7 @@ struct HomeView: View {
                                 stop: stop, state: board.state(for: stop),
                                 distanceKm: Geo.distanceKm(from: location.latitude, location.longitude, to: stop),
                                 expanded: expanded.contains(stop.id),
+                                alert: alert(for: stop),
                                 onToggle: { toggle(stop) })
                         }
                     }
@@ -78,9 +85,11 @@ struct HomeView: View {
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
             .refreshable { await refresh() }
+            .sheet(isPresented: $showMap) { StopsMapView() }
             .toolbar(.hidden, for: .navigationBar)
             .pwaPage()
             .task(id: key) { await loop() }
+            .task(id: scenePhase == .active) { await loadDisruptions() }
             .task(id: nearbyKey) {
                 await nearby.update(lat: location.latitude, lon: location.longitude,
                                     configured: settings.stops, maxDepartures: settings.maxDepartures)
@@ -114,6 +123,19 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity).padding(.top, 64)
+    }
+
+    /// Titel der ersten Störung, die diese Haltestelle oder eine ihrer gezeigten Linien betrifft.
+    private func alert(for stop: Stop) -> String? {
+        let lines = Set(board.state(for: stop).departures.compactMap { $0.servingLine?.displayNumber })
+        return disruptions.first { $0.affects(stopName: stop.stopName, lines: lines) }.map { $0.title.isEmpty ? $0.description : $0.title }
+    }
+
+    private func loadDisruptions() async {
+        while !Task.isCancelled, scenePhase == .active {
+            if let d = try? await EFAClient.live.getDisruptions() { disruptions = d }
+            try? await Task.sleep(for: .seconds(300))
+        }
     }
 
     private func toggle(_ stop: Stop) {

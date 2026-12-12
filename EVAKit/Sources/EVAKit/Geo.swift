@@ -17,8 +17,13 @@ public enum Geo {
         return String(format: "%.1f km", locale: Locale(identifier: "en_US_POSIX"), km)
     }
 
-    /// Haltestellen nach Entfernung; ohne Koordinaten ans Ende (stabil). Ohne Standort: unverändert.
+    /// Angepinnte zuerst, dann nach Entfernung; ohne Koordinaten ans Ende (stabil). Ohne Standort: Reihenfolge der Liste.
     public static func sorted(_ stops: [Stop], lat: Double?, lon: Double?) -> [Stop] {
+        let byDistance = sortedByDistance(stops, lat: lat, lon: lon)
+        return byDistance.filter(\.pinned) + byDistance.filter { !$0.pinned }
+    }
+
+    private static func sortedByDistance(_ stops: [Stop], lat: Double?, lon: Double?) -> [Stop] {
         guard let lat, let lon else { return stops }
         func d(_ s: Stop) -> Double? {
             guard let a = s.lat, let b = s.lon else { return nil }

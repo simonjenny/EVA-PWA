@@ -38,6 +38,9 @@ struct PlannerView: View {
             .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(alignment: .trailing) {
                 HStack(spacing: 6) {
+                    roundButton("location", label: "Mein Standort als Start", busy: model.locationLoading) {
+                        Task { await model.useLocationAsOrigin(coordinate: location.coordinate, denied: location.status == .denied) }
+                    }
                     roundButton("arrow.up.arrow.down", label: "Start und Ziel tauschen") { model.swap() }
                     if let home = settings.homeStop {
                         roundButton("house", label: "Nach Hause: \(home.stopName)", busy: model.homeLoading) {
@@ -58,9 +61,14 @@ struct PlannerView: View {
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(PWA.separator))
                 DatePicker("Datum", selection: $model.date, displayedComponents: .date).labelsHidden()
                 DatePicker("Uhrzeit", selection: $model.date, displayedComponents: .hourAndMinute).labelsHidden()
+                Button("Jetzt") { model.date = Date() }
+                    .font(.system(size: 14.4, weight: .medium)).foregroundStyle(PWA.blue).frame(minHeight: 44)
             }
             .environment(\.timeZone, EFA.timeZone)
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            optionsRow
+            routesRow
 
             Button { Task { await model.search() } } label: {
                 Group {
@@ -83,6 +91,59 @@ struct PlannerView: View {
         .padding(.top, 4)
         .pwaCard(radius: 24)
         .padding(.horizontal, 8)
+    }
+
+    /// Max. Umstiege und Umsteigetempo.
+    private var optionsRow: some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker("Umstiege", selection: $model.maxChanges) {
+                    Text("Beliebig viele").tag(Int?.none)
+                    Text("Direkt").tag(Int?.some(0))
+                    Text("Höchstens 1").tag(Int?.some(1))
+                    Text("Höchstens 2").tag(Int?.some(2))
+                }
+            } label: { chip("arrow.triangle.swap", model.maxChanges.map { $0 == 0 ? String(localized: "Direkt") : String(localized: "Max. \($0) Umstiege") } ?? String(localized: "Umstiege"), on: model.maxChanges != nil) }
+            Menu {
+                Picker("Umsteigetempo", selection: $model.changeSpeed) {
+                    Text("Normal").tag(String?.none)
+                    Text("Gemütlich").tag(String?.some("slow"))
+                    Text("Zügig").tag(String?.some("fast"))
+                }
+            } label: { chip("figure.walk", model.changeSpeed == "slow" ? String(localized: "Gemütlich") : model.changeSpeed == "fast" ? String(localized: "Zügig") : String(localized: "Tempo"), on: model.changeSpeed != nil) }
+            Spacer(minLength: 0)
+            if let o = model.origin, let d = model.destination {
+                let saved = settings.savedRoutes.contains { $0.from.id == o.id && $0.to.id == d.id }
+                Button { settings.saveRoute(from: o, to: d) } label: {
+                    chip(saved ? "star.fill" : "star", saved ? String(localized: "Gespeichert") : String(localized: "Route speichern"), on: saved)
+                }
+                .disabled(saved)
+            }
+        }
+    }
+
+    private func chip(_ symbol: String, _ title: String, on: Bool) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 12))
+            Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+        }
+        .foregroundStyle(on ? PWA.blue : PWA.secondary)
+        .padding(.horizontal, 10).frame(minHeight: 36)
+        .background(PWA.background, in: Capsule())
+    }
+
+    /// Gespeicherte Routen als Ein-Tipp-Chips; Lange drücken zum Löschen.
+    @ViewBuilder private var routesRow: some View {
+        if !settings.savedRoutes.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(settings.savedRoutes) { r in
+                        Button { Task { await model.use(r) } } label: { chip("star.fill", r.title, on: true) }
+                            .contextMenu { Button("Route löschen", role: .destructive) { settings.removeRoute(id: r.id) } }
+                    }
+                }
+            }
+        }
     }
 
     private func roundButton(_ symbol: String, label: String, busy: Bool = false, action: @escaping () -> Void) -> some View {
@@ -121,6 +182,12 @@ struct PlannerView: View {
                 ForEach(model.trips) { trip in
                     NavigationLink(value: trip) { TripRow(trip: trip) }.buttonStyle(.plain)
                 }
+                Button { Task { await model.loadLater() } } label: {
+                    Text(model.loadingMore ? "Lädt…" : "Spätere Verbindungen")
+                        .font(.system(size: 15, weight: .medium)).foregroundStyle(PWA.blue)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .disabled(model.loadingMore)
             }
         } else if !model.searched && !model.loading {
             VStack(spacing: 4) {
@@ -226,10 +293,10 @@ struct TripRow: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                time(trip.departure?.dateTime?.label, "Abfahrt")
+                time(trip.departure?.dateTime?.label, "Abfahrt", delay: trip.departure?.dateTime?.delayMinutes ?? 0)
                 Image(systemName: "arrow.right").font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(PWA.secondary).padding(.bottom, 10)
-                time(trip.arrival?.dateTime?.label, "Ankunft")
+                time(trip.arrival?.dateTime?.label, "Ankunft", delay: trip.arrival?.dateTime?.delayMinutes ?? 0)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 8) {
@@ -274,9 +341,12 @@ struct TripRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func time(_ t: String?, _ caption: LocalizedStringKey) -> some View {
+    private func time(_ t: String?, _ caption: LocalizedStringKey, delay: Int = 0) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(t ?? "–").font(.system(size: 26, weight: .bold)).monospacedDigit().foregroundStyle(PWA.label)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(t ?? "–").font(.system(size: 26, weight: .bold)).monospacedDigit().foregroundStyle(PWA.label)
+                if delay > 0 { Text("+\(delay)").font(.system(size: 13, weight: .semibold)).foregroundStyle(.orange) }
+            }
             Text(caption).font(.system(size: 11)).tracking(0.5).textCase(.uppercase).foregroundStyle(PWA.secondary)
         }
     }

@@ -15,6 +15,11 @@ final class PlannerModel {
     var error: String?
     var homeError: String?
     var searched = false
+    var loadingMore = false
+    /// Planer-Optionen: nil = egal.
+    var maxChanges: Int?
+    var changeSpeed: String?           // "slow" | "fast" | nil (normal)
+    var locationLoading = false
 
     var client: EFAClient = .live
 
@@ -28,7 +33,8 @@ final class PlannerModel {
         defer { loading = false }
         do {
             let result = try await client.planTrip(originId: origin.id, destinationId: destination.id,
-                                                   at: date, arrival: arrival)
+                                                   at: date, arrival: arrival,
+                                                   maxChanges: maxChanges, changeSpeed: changeSpeed)
             // PWA filtert bereits abgefahrene Verbindungen (nur bei Abfahrtssuche relevant).
             let now = Date().addingTimeInterval(-60)
             trips = result.filter { ($0.departure?.dateTime?.planned ?? .distantFuture) >= now || arrival }
@@ -37,6 +43,38 @@ final class PlannerModel {
         } catch {
             self.error = String(localized: "Verbindung konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.")
         }
+    }
+
+    /// «Mein Standort» als Start: nächste Haltestelle.
+    func useLocationAsOrigin(coordinate: (lat: Double, lon: Double)?, denied: Bool) async {
+        homeError = nil
+        guard let coordinate else {
+            homeError = denied ? String(localized: "Standortzugriff verweigert.")
+                           : String(localized: "Standort noch nicht verfügbar. Bitte kurz warten und erneut versuchen.")
+            return
+        }
+        locationLoading = true
+        defer { locationLoading = false }
+        if let nearby = try? await client.findNearestStop(lat: coordinate.lat, lon: coordinate.lon) { origin = nearby }
+        else { homeError = String(localized: "Keine Haltestelle in der Nähe gefunden.") }
+    }
+
+    /// Gespeicherte Route übernehmen und sofort suchen (jetzt, Abfahrt).
+    func use(_ route: SavedRoute) async {
+        origin = route.from; destination = route.to; date = Date(); arrival = false
+        await search()
+    }
+
+    /// Hängt spätere Verbindungen an: neue Suche ab einer Minute nach der letzten Abfahrt.
+    func loadLater() async {
+        guard let origin, let destination, let last = trips.last?.departure?.dateTime?.planned else { return }
+        loadingMore = true
+        defer { loadingMore = false }
+        guard let more = try? await client.planTrip(originId: origin.id, destinationId: destination.id,
+                                                    at: last.addingTimeInterval(60), arrival: false,
+                                                    maxChanges: maxChanges, changeSpeed: changeSpeed) else { return }
+        let known = Set(trips.map(\.id))
+        trips += more.filter { !known.contains($0.id) }
     }
 
     /// „Nach Hause": nächste Haltestelle → Home-Stop, jetzt, Abfahrt.

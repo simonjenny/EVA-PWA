@@ -9,6 +9,9 @@ struct TripDetailView: View {
     var destination: StopResult?
     var date: Date = Date()
 
+    @State private var reminderOn = false
+    @State private var notice: String?
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -25,7 +28,29 @@ struct TripDetailView: View {
         .pwaPage()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
+        .task { reminderOn = await TripReminders.isScheduled(trip) }
+        .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button {
+                        Task {
+                            if reminderOn { TripReminders.cancel(trip); reminderOn = false }
+                            else if await TripReminders.schedule(trip) { reminderOn = true }
+                            else { notice = String(localized: "Erinnerung nicht möglich: Mitteilungen sind nicht erlaubt oder die Abfahrt ist zu nah.") }
+                        }
+                    } label: {
+                        Label(reminderOn ? "Erinnerung aus" : "5 Minuten vorher erinnern", systemImage: reminderOn ? "bell.slash" : "bell")
+                    }
+                    Button {
+                        if !TripReminders.startLiveActivity(trip) {
+                            notice = String(localized: "Live Activity nicht möglich: In den Einstellungen erlauben oder Abfahrtszeit fehlt.")
+                        }
+                    } label: { Label("Live Activity starten", systemImage: "platter.filled.top.iphone") }
+                } label: { Label("Unterwegs", systemImage: "bell") }
+            }
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: trip.shareText(shareURL: shareURL), subject: Text("Reiseverbindung")) {
                     Label("Teilen", systemImage: "square.and.arrow.up")
@@ -102,7 +127,7 @@ private struct LegTimeline: View {
 
     private var transit: some View {
         VStack(spacing: 0) {
-            row(time: leg.departure?.dateTime?.label ?? "–", dim: prev.map { !$0.isWalk } ?? false, top: .dot, bottom: .line) {
+            row(time: shown(leg.departure), late: late(leg.departure), dim: prev.map { !$0.isWalk } ?? false, top: .dot, bottom: .line) {
                 if prev == nil || prev!.isWalk {
                     stopName(leg.departure)
                 } else {
@@ -117,7 +142,7 @@ private struct LegTimeline: View {
                     }
                 }
             }
-            row(time: leg.arrival?.dateTime?.label ?? "–", top: .line, bottom: next == nil ? .none : .separator) {
+            row(time: shown(leg.arrival), late: late(leg.arrival), top: .line, bottom: next == nil ? .none : .separator) {
                 VStack(alignment: .leading, spacing: 4) {
                     stopName(leg.arrival)
                     if let n = next, !n.isWalk {
@@ -190,11 +215,15 @@ private struct LegTimeline: View {
 
     enum Mark { case dot, line, ring, separator, none }
 
-    private func row<C: View>(time: String?, dim: Bool = false, small: Bool = false, top: Mark, bottom: Mark,
+    /// Echtzeit, falls vorhanden, sonst Sollzeit.
+    private func shown(_ p: TripPoint?) -> String { p?.dateTime.map { $0.rtTime ?? $0.label } ?? "–" }
+    private func late(_ p: TripPoint?) -> Bool { (p?.dateTime?.delayMinutes ?? 0) > 0 }
+
+    private func row<C: View>(time: String?, late: Bool = false, dim: Bool = false, small: Bool = false, top: Mark, bottom: Mark,
                               @ViewBuilder content: () -> C) -> some View {
         HStack(alignment: .top, spacing: 0) {
             Text(time ?? "").font(.system(size: small ? 12 : 15, weight: small ? .regular : .bold)).monospacedDigit()
-                .foregroundStyle(dim || small ? PWA.secondary : PWA.label)
+                .foregroundStyle(late ? .orange : dim || small ? PWA.secondary : PWA.label)
                 .frame(width: 48, alignment: .trailing).padding(.trailing, 12).padding(.top, small ? 2 : 0)
             Rail(color: color, top: top, bottom: bottom).frame(width: 24)
             content().padding(.leading, 12).frame(maxWidth: .infinity, alignment: .leading)

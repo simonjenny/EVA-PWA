@@ -40,18 +40,29 @@ public extension Countdown.Urgency {
     }
 }
 
+private struct ShowClockKey: EnvironmentKey { static let defaultValue = false }
+public extension EnvironmentValues {
+    /// true → Pillen zeigen die Abfahrtszeit (HH:mm) statt Minuten.
+    var showClock: Bool {
+        get { self[ShowClockKey.self] }
+        set { self[ShowClockKey.self] = newValue }
+    }
+}
+
 /// Countdown-Pille: "3 min", "Jetzt", "—". Farbe nach Dringlichkeit (≤1 rot, ≤4 orange).
 public struct CountdownPill: View {
     let minutes: Int?
     var secondary: Bool
+    var clock: Date?
+    @Environment(\.showClock) private var showClock
 
-    public init(minutes: Int?, secondary: Bool = false) { self.minutes = minutes; self.secondary = secondary }
+    public init(minutes: Int?, secondary: Bool = false, clock: Date? = nil) { self.minutes = minutes; self.secondary = secondary; self.clock = clock }
 
     public var body: some View {
         let u = Countdown.urgency(minutes)
         let muted = secondary || u == .unknown
         let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.blue)
-        Text(Countdown.label(minutes))
+        Text(showClock && (minutes ?? 0) > 0 && clock != nil ? clock!.formatted(date: .omitted, time: .shortened) : Countdown.label(minutes))
             .font(.system(size: 13, weight: .bold)).monospacedDigit()
             .foregroundStyle(tint)
             .padding(.horizontal, 10).padding(.vertical, 4)
@@ -88,10 +99,22 @@ public struct DepartureRowView: View {
             let direction = departure.servingLine?.direction ?? ""
             HStack(spacing: 12) {
                 LineBadge(departure.servingLine)
-                Text(direction).font(.system(size: 13)).foregroundStyle(PWA.secondary).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                ForEach(Array(mins.enumerated()), id: \.offset) { i, m in
-                    CountdownPill(minutes: m, secondary: i > 0)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(direction).font(.system(size: 13)).foregroundStyle(PWA.secondary).lineLimit(1)
+                    if !departure.platformName.isEmpty {
+                        Text("Gleis/Steig \(departure.platformName)").font(.system(size: 11)).foregroundStyle(PWA.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if departure.cancelled {
+                    Text("Fällt aus").font(.system(size: 13, weight: .bold)).foregroundStyle(.red)
+                } else if let d = departure.servingLine?.delay, d > 0 {
+                    Text("+\(d)").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.orange)
+                }
+                if !departure.cancelled {
+                    ForEach(Array(mins.enumerated()), id: \.offset) { i, m in
+                        CountdownPill(minutes: m, secondary: i > 0, clock: times.prefix(2).map(\.departureDate)[i])
+                    }
                 }
             }
             .padding(.horizontal, 8).padding(.vertical, 10)
@@ -108,7 +131,10 @@ public struct DepartureRowView: View {
         let line = departure.servingLine?.displayNumber ?? "?"
         var s = String(localized: "Linie \(line)")
         if !direction.isEmpty { s += String(localized: " Richtung \(direction)") }
+        if departure.cancelled { return s + String(localized: ", fällt aus") }
         s += ", " + (mins.first.map(spokenCountdown) ?? "")
+        if let d = departure.servingLine?.delay, d > 0 { s += String(localized: ", \(d) Minuten verspätet") }
+        if !departure.platformName.isEmpty { s += String(localized: ", Gleis/Steig \(departure.platformName)") }
         if mins.count > 1 { s += String(localized: ", danach \(spokenCountdown(mins[1]))") }
         return s
     }

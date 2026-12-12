@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var pendingImport: [Stop]?
     @State private var importFailed = false
     @State private var sharedTrip: SharedTrip?
+    @AppStorage("onboarded-v1") private var onboarded = false
+    @State private var showOnboarding = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -31,6 +33,12 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .tint(PWA.blue)
+        .frame(maxWidth: 700) // iPad: lesbare Breite
+        .task {
+            // Nicht bei UI-Tests (-seedStop) und nicht, wenn schon Haltestellen existieren.
+            if !onboarded { if settings.stops.isEmpty { showOnboarding = true } else { onboarded = true } }
+        }
+        .sheet(isPresented: $showOnboarding, onDismiss: { onboarded = true }) { OnboardingView() }
         // Web-Link (https://ov.b65.ch/?import=…) oder ch.b65.ov://?import=…
         .onOpenURL { url in
             if let q = SharedTripQuery(url: url) {

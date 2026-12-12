@@ -54,6 +54,11 @@ struct SettingsView: View {
                             $0 >= 60 ? "\($0 / 60) min" : "\($0) s"
                         }
                     }
+                    SettingsCard {
+                        Toggle("Uhrzeit statt Minuten", isOn: $settings.showClock)
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                            .padding(.horizontal, 16).frame(minHeight: 56)
+                    }
                     SettingsCard("Maximale Abfahrten", footer: "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe.") {
                         ChoiceRow(options: SettingsData.maxDepartureChoices, selection: $settings.maxDepartures) { "\($0)" }
                     }
@@ -146,6 +151,10 @@ struct StopConfigCard: View {
                             .font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                     }
                     Spacer(minLength: 8)
+                    Button { settings.togglePinned(id: stop.id) } label: {
+                        Image(systemName: stop.pinned ? "pin.fill" : "pin").foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(Text(stop.pinned ? "Nicht mehr oben anpinnen" : "Oben anpinnen"))
                     Button("Entfernen") { settings.removeStop(id: stop.id) }
                         .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }

@@ -228,3 +228,45 @@ final class SharedTripQueryTests: XCTestCase {
         XCTAssertNil(SharedTripQuery(url: URL(string: "https://ov.b65.ch/trip/detail?from=1")!))
     }
 }
+
+final class PinAndRouteTests: XCTestCase {
+    func testPinnedStopsComeFirst() {
+        let a = Stop(stopId: "1", stopName: "A", lat: 47.0, lon: 8.0)
+        let b = Stop(stopId: "2", stopName: "B", lat: 47.5, lon: 8.5, pinned: true)
+        XCTAssertEqual(Geo.sorted([a, b], lat: 47.0, lon: 8.0).map(\.stopName), ["B", "A"])
+        XCTAssertEqual(Geo.sorted([a, b], lat: nil, lon: nil).map(\.stopName), ["B", "A"])
+    }
+
+    func testOldSettingsJSONStillDecodes() throws {
+        let data = try JSONDecoder().decode(SettingsData.self, from: Data(#"{"stops":[{"stopId":"1","stopName":"A"}]}"#.utf8))
+        XCTAssertFalse(data.stops[0].pinned)
+        XCTAssertTrue(data.savedRoutes.isEmpty)
+    }
+
+    @MainActor func testSaveRouteDeduplicates() {
+        let store = SettingsStore(persistence: .init(suiteName: "test-routes-\(UUID().uuidString)"))
+        let x = StopResult(id: "1", name: "X"), y = StopResult(id: "2", name: "Y")
+        store.saveRoute(from: x, to: y); store.saveRoute(from: x, to: y)
+        XCTAssertEqual(store.savedRoutes.count, 1)
+        store.removeRoute(id: store.savedRoutes[0].id)
+        XCTAssertTrue(store.savedRoutes.isEmpty)
+    }
+}
+
+final class DisruptionMatchTests: XCTestCase {
+    func testMatchesByStopOrLine() {
+        let d = Disruption(id: "1", title: "t", description: "", cause: "", validFrom: nil, validTo: nil,
+                           affectedLines: ["10"], affectedStops: ["Aeschenplatz"])
+        XCTAssertTrue(d.affects(stopName: "Basel, Aeschenplatz", lines: []))
+        XCTAssertTrue(d.affects(stopName: "Muttenz", lines: ["10"]))
+        XCTAssertFalse(d.affects(stopName: "Muttenz", lines: ["8"]))
+    }
+}
+
+final class CancelledTests: XCTestCase {
+    func testCancelledStatusDecodes() throws {
+        let d = try JSONDecoder().decode(Departure.self, from: Data(#"{"realtimeTripStatus":"TRIP_CANCELLED"}"#.utf8))
+        XCTAssertTrue(d.cancelled)
+        XCTAssertFalse(try JSONDecoder().decode(Departure.self, from: Data(#"{"realtimeTripStatus":"MONITORED"}"#.utf8)).cancelled)
+    }
+}

@@ -37,3 +37,10 @@
 ## Weitere Updates
 - Watch zeigt «Zuletzt synchronisiert» bzw. «Noch keine Daten vom iPhone»; Smart-Stack-Relevanz (watchOS 11): Widget rückt bei 150 m um eine gespeicherte Haltestelle nach oben.
 - UI-Rauchtest `OVUITests` (drei Tabs, Screenshots als Anhang) neben den Package-Tests.
+
+## Kundensicht-Paket (Dez 2026)
+- Abfahrtstafel: «+N» bei Verspätung, Gleis/Steig, Störungsbanner pro Haltestelle (Meldung betrifft Haltestellenname oder gezeigte Linie; BVB-Feed, alle 5 min), Karte der Haltestellen, Anpinnen (`Stop.pinned`, zuoberst).
+- Planer: Verspätung in Liste und Detail, «Spätere Verbindungen», gespeicherte Routen (max. 8, lange drücken löscht), «Mein Standort» als Start, «Jetzt», Optionen Umstiege/Tempo (`maxChanges`, `changeSpeed` von EFA).
+- Verbindung: lokale Erinnerung 5 min vor Abfahrt und Live Activity (statisch, Countdown via `Text(timerInterval:)`, kein Push-Update). Beides nur im Simulator gebaut, nicht auf dem Gerät geprüft.
+- «Fällt aus»: `Departure.cancelled` aus `realtimeTripStatus` (TRIP_CANCELLED), rot in der Zeile, ohne Countdown.
+- Nicht umgesetzt: «Frühere Verbindungen», Onboarding, Anzeige-Umschalter Minuten/Uhrzeit, Endgültiges Icon, iPad-Layout.

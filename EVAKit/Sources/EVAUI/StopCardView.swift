@@ -9,10 +9,13 @@ public struct StopCardView: View {
     let distanceKm: Double?
     let expanded: Bool
     let onToggle: () -> Void
+    /// Titel einer aktuellen Störung an dieser Haltestelle (nil = keine).
+    let alert: String?
 
-    public init(stop: Stop, state: DepartureBoard.State, distanceKm: Double?, expanded: Bool, onToggle: @escaping () -> Void) {
+    public init(stop: Stop, state: DepartureBoard.State, distanceKm: Double?, expanded: Bool,
+                alert: String? = nil, onToggle: @escaping () -> Void) {
         self.stop = stop; self.state = state; self.distanceKm = distanceKm
-        self.expanded = expanded; self.onToggle = onToggle
+        self.expanded = expanded; self.alert = alert; self.onToggle = onToggle
     }
 
     public var body: some View {
@@ -36,6 +39,17 @@ public struct StopCardView: View {
             .accessibilityValue(Text(expanded ? "Ausgeklappt" : "Eingeklappt"))
             .accessibilityHint(Text("Zeigt alle Abfahrten"))
 
+            if let alert {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                    Text(alert).font(.system(size: 13)).foregroundStyle(PWA.label).lineLimit(2)
+                    Spacer(minLength: 0)
+                }
+                .padding(10).background(Color.yellow.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.horizontal, 12).padding(.bottom, 8)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text("Störung: \(alert)"))
+            }
             content.padding(.horizontal, 12).padding(.bottom, 12)
         }
         .pwaCard(tint: lineTints)

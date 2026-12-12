@@ -90,8 +90,10 @@ public struct Departure: Decodable, Hashable, Sendable, Identifiable {
     public var dateTime: EFADateTime?
     public var realDateTime: EFADateTime?
     public var servingLine: ServingLine?
+    /// EFA `realtimeTripStatus` enthält `TRIP_CANCELLED`.
+    public var cancelled: Bool
 
-    enum CodingKeys: String, CodingKey { case stopID, platformName, platform, countdown, dateTime, realDateTime, servingLine }
+    enum CodingKeys: String, CodingKey { case stopID, platformName, platform, countdown, dateTime, realDateTime, servingLine, realtimeTripStatus }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -101,10 +103,13 @@ public struct Departure: Decodable, Hashable, Sendable, Identifiable {
         dateTime = try? c.decodeIfPresent(EFADateTime.self, forKey: .dateTime)
         realDateTime = try? c.decodeIfPresent(EFADateTime.self, forKey: .realDateTime)
         servingLine = try? c.decodeIfPresent(ServingLine.self, forKey: .servingLine)
+        cancelled = (c.lenientString(.realtimeTripStatus) ?? "").contains("CANCELLED")
     }
 
     public init(stopID: String = "", platformName: String = "", countdown: Int? = nil,
-                dateTime: EFADateTime? = nil, realDateTime: EFADateTime? = nil, servingLine: ServingLine? = nil) {
+                dateTime: EFADateTime? = nil, realDateTime: EFADateTime? = nil, servingLine: ServingLine? = nil,
+                cancelled: Bool = false) {
+        self.cancelled = cancelled
         self.stopID = stopID; self.platformName = platformName; self.countdown = countdown
         self.dateTime = dateTime; self.realDateTime = realDateTime; self.servingLine = servingLine
     }

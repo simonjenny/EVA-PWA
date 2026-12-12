@@ -3,5 +3,8 @@ import WidgetKit
 
 @main
 struct OVWidgetBundle: WidgetBundle {
-    var body: some Widget { DepartureWidget() }
+    var body: some Widget {
+        DepartureWidget()
+        TripLiveActivity()
+    }
 }

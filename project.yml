@@ -17,7 +17,7 @@ targets:
   OV:
     type: application
     platform: iOS
-    sources: [iOS, Resources]
+    sources: [iOS, Resources, LiveActivity]
     dependencies:
       - package: EVAKit
         product: EVAKit
@@ -33,6 +33,7 @@ targets:
       path: iOS/Resources/Info.plist
       properties:
         CFBundleDisplayName: ÖV
+        NSSupportsLiveActivities: true
         INAlternativeAppNames:
           - INAlternativeAppName: Öffi
             INAlternativeAppNamePronunciationHint: Öffi
@@ -62,7 +63,7 @@ targets:
   OVWidgets:
     type: app-extension
     platform: iOS
-    sources: [Widgets/Shared, Widgets/iOS, Resources]
+    sources: [Widgets/Shared, Widgets/iOS, Resources, LiveActivity]
     dependencies:
       - package: EVAKit
         product: EVAKit

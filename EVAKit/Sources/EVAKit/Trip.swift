@@ -263,21 +263,28 @@ struct TripEnvelope: Decodable {
 
 extension EFAClient {
     /// XSLT_TRIP_REQUEST2. `arrival == true` → itdTripDateTimeDepArr=arr.
-    func tripURL(originId: String, destinationId: String, at date: Date, arrival: Bool) -> URL {
+    func tripURL(originId: String, destinationId: String, at date: Date, arrival: Bool,
+                 maxChanges: Int? = nil, changeSpeed: String? = nil) -> URL {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = EFA.timeZone
         let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let d = String(format: "%04d%02d%02d", c.year!, c.month!, c.day!)
         let t = String(format: "%02d%02d", c.hour!, c.minute!)
-        return Self.url("XSLT_TRIP_REQUEST2", [
+        var params: [(String, String)] = [
             ("outputFormat", "JSON"), ("language", "de"), ("sessionID", "0"),
             ("type_origin", "stop"), ("name_origin", originId),
             ("type_destination", "stop"), ("name_destination", destinationId),
             ("itdDate", d), ("itdTime", t), ("itdTripDateTimeDepArr", arrival ? "arr" : "dep"),
-        ])
+        ]
+        if let maxChanges { params.append(("maxChanges", String(maxChanges))) }
+        if let changeSpeed { params.append(("changeSpeed", changeSpeed)) }
+        return Self.url("XSLT_TRIP_REQUEST2", params)
     }
 
-    public func planTrip(originId: String, destinationId: String, at date: Date, arrival: Bool = false) async throws -> [Trip] {
-        let url = tripURL(originId: originId, destinationId: destinationId, at: date, arrival: arrival)
+    /// `maxChanges`: höchstens so viele Umstiege; `changeSpeed`: "slow" | "normal" | "fast" (Umsteigetempo).
+    public func planTrip(originId: String, destinationId: String, at date: Date, arrival: Bool = false,
+                         maxChanges: Int? = nil, changeSpeed: String? = nil) async throws -> [Trip] {
+        let url = tripURL(originId: originId, destinationId: destinationId, at: date, arrival: arrival,
+                          maxChanges: maxChanges, changeSpeed: changeSpeed)
         return Trip.propagateInfos(try await fetch(TripEnvelope.self, url).trips)
     }
 

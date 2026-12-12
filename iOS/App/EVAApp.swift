@@ -1,4 +1,5 @@
 import EVAKit
+import EVAUI
 import SwiftUI
 import WidgetKit
 
@@ -32,6 +33,7 @@ struct EVAApp: App {
                 .environment(settings)
                 .environment(network)
                 .environment(location)
+                .environment(\.showClock, settings.showClock)
                 .preferredColorScheme(settings.appearance.colorScheme)
         }
     }

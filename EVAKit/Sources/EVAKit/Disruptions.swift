@@ -12,6 +12,18 @@ public struct Disruption: Codable, Hashable, Sendable, Identifiable {
     public var affectedStops: [String]
 }
 
+extension Disruption {
+    /// Betrifft die Meldung diese Haltestelle (nach Name) oder eine der gezeigten Linien?
+    public func affects(stopName: String, lines: Set<String>) -> Bool {
+        let name = stopName.lowercased()
+        let byStop = affectedStops.contains { s in
+            let t = s.lowercased()
+            return !t.isEmpty && (name.contains(t) || t.contains(name))
+        }
+        return byStop || affectedLines.contains { lines.contains($0) }
+    }
+}
+
 struct DisruptionEnvelope: Decodable {
     var items: [Disruption]
 

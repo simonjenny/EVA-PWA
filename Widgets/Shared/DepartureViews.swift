@@ -9,6 +9,12 @@ private func widgetTint(_ m: Int?) -> Color {
     return u == .normal ? .primary : u.color
 }
 
+/// Bei 0 Minuten zeigen die Widgets «🚌💨» statt «Jetzt».
+private func busLabel(_ m: Int?) -> String {
+    if let m, m <= 0 { return "🚌💨" }
+    return Countdown.label(m)
+}
+
 /// Eine Zeile (mittleres Widget): Badge, Richtung, grosse Restzeit; Zeilenhintergrund in der Linienfarbe.
 private struct Row: View {
     let dep: NextDeparture
@@ -22,7 +28,7 @@ private struct Row: View {
             LineBadge(line: dep.line, style: dep.style, minWidth: 52)
             Text(dep.direction).font(.system(size: 16, weight: .semibold)).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(Countdown.label(m)).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
+            Text(busLabel(m)).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
                 .foregroundStyle(widgetTint(m)).fixedSize()
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -50,13 +56,13 @@ private struct Hero: View {
             Text(dep.direction).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(m <= 0 ? String(localized: "Jetzt") : "\(m)")
+                Text(m <= 0 ? "🚌💨" : "\(m)")
                     .font(.system(size: 48, weight: .heavy, design: .rounded)).foregroundStyle(tint)
                     .minimumScaleFactor(0.6).lineLimit(1)
                 if m > 0 { Text("Min.").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(tint) }
             }
             if let next {
-                Text("danach \(Countdown.label(next.minutes(at: now)))").font(.system(size: 15, weight: .semibold)).foregroundStyle(.primary.opacity(0.75))
+                Text("danach \(busLabel(next.minutes(at: now)))").font(.system(size: 15, weight: .semibold)).foregroundStyle(.primary.opacity(0.75))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

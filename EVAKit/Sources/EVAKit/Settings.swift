@@ -21,14 +21,16 @@ public struct Stop: Codable, Hashable, Sendable, Identifiable {
     public var lat: Double?
     public var lon: Double?
     public var filters: [StopFilter]
+    /// Angepinnt: steht auf der Abfahrtstafel immer zuoberst.
+    public var pinned: Bool
 
     public init(id: String = UUID().uuidString, stopId: String, stopName: String,
-                lat: Double? = nil, lon: Double? = nil, filters: [StopFilter] = []) {
+                lat: Double? = nil, lon: Double? = nil, filters: [StopFilter] = [], pinned: Bool = false) {
         self.id = id; self.stopId = stopId; self.stopName = stopName
-        self.lat = lat; self.lon = lon; self.filters = filters
+        self.lat = lat; self.lon = lon; self.filters = filters; self.pinned = pinned
     }
 
-    enum CodingKeys: String, CodingKey { case id, stopId, stopName, lat, lon, filters }
+    enum CodingKeys: String, CodingKey { case id, stopId, stopName, lat, lon, filters, pinned }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -38,7 +40,21 @@ public struct Stop: Codable, Hashable, Sendable, Identifiable {
         lat = try c.decodeIfPresent(Double.self, forKey: .lat)
         lon = try c.decodeIfPresent(Double.self, forKey: .lon)
         filters = try c.decodeIfPresent([StopFilter].self, forKey: .filters) ?? []
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
     }
+}
+
+/// Gespeicherte Pendel-Route für den Reiseplaner (Ein-Tipp-Suche).
+public struct SavedRoute: Codable, Hashable, Sendable, Identifiable {
+    public var id: String
+    public var from: StopResult
+    public var to: StopResult
+
+    public init(id: String = UUID().uuidString, from: StopResult, to: StopResult) {
+        self.id = id; self.from = from; self.to = to
+    }
+
+    public var title: String { "\(from.name) → \(to.name)" }
 }
 
 public enum Appearance: String, Codable, CaseIterable, Sendable {
@@ -55,23 +71,28 @@ public struct SettingsData: Codable, Equatable, Sendable {
     public var stops: [Stop] = []
     public var homeStop: Stop?
     public var stationHistory: [StopResult] = []
+    public var savedRoutes: [SavedRoute] = []
     public var refreshInterval: Int = 30
     public var maxDepartures: Int = 5
     public var appearance: Appearance = .system
+    /// Abfahrten als Uhrzeit statt «in N min».
+    public var showClock: Bool = false
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, refreshInterval, maxDepartures, appearance }
+    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, savedRoutes, refreshInterval, maxDepartures, appearance, showClock }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         stops = try c.decodeIfPresent([Stop].self, forKey: .stops) ?? []
         homeStop = try c.decodeIfPresent(Stop.self, forKey: .homeStop)
         stationHistory = try c.decodeIfPresent([StopResult].self, forKey: .stationHistory) ?? []
+        savedRoutes = try c.decodeIfPresent([SavedRoute].self, forKey: .savedRoutes) ?? []
         refreshInterval = try c.decodeIfPresent(Int.self, forKey: .refreshInterval) ?? 30
         let m = try c.decodeIfPresent(Int.self, forKey: .maxDepartures) ?? 5
         maxDepartures = Self.maxDeparturesRange.contains(m) ? m : 5
         appearance = try c.decodeIfPresent(Appearance.self, forKey: .appearance) ?? .system
+        showClock = try c.decodeIfPresent(Bool.self, forKey: .showClock) ?? false
     }
 }
 
@@ -123,6 +144,7 @@ public final class SettingsStore {
     public var stops: [Stop] { data.stops }
     public var homeStop: Stop? { data.homeStop }
     public var stationHistory: [StopResult] { data.stationHistory }
+    public var savedRoutes: [SavedRoute] { data.savedRoutes }
     public var refreshInterval: Int {
         get { data.refreshInterval }
         set { data.refreshInterval = newValue }
@@ -130,6 +152,10 @@ public final class SettingsStore {
     public var maxDepartures: Int {
         get { data.maxDepartures }
         set { data.maxDepartures = min(max(newValue, SettingsData.maxDeparturesRange.lowerBound), SettingsData.maxDeparturesRange.upperBound) }
+    }
+    public var showClock: Bool {
+        get { data.showClock }
+        set { data.showClock = newValue }
     }
     public var appearance: Appearance {
         get { data.appearance }
@@ -177,6 +203,19 @@ public final class SettingsStore {
     /// Neu vorne, Duplikate (nach id) entfernt, max. 3.
     public func addToStationHistory(_ stop: StopResult) {
         data.stationHistory = Array(([stop] + data.stationHistory.filter { $0.id != stop.id }).prefix(3))
+    }
+
+    /// Route speichern (Duplikate nach Start/Ziel entfallen), max. 8.
+    public func saveRoute(from: StopResult, to: StopResult) {
+        guard !data.savedRoutes.contains(where: { $0.from.id == from.id && $0.to.id == to.id }) else { return }
+        data.savedRoutes = Array((data.savedRoutes + [SavedRoute(from: from, to: to)]).suffix(8))
+    }
+
+    public func removeRoute(id: String) { data.savedRoutes.removeAll { $0.id == id } }
+
+    public func togglePinned(id: String) {
+        guard let i = data.stops.firstIndex(where: { $0.id == id }) else { return }
+        data.stops[i].pinned.toggle()
     }
 
     public func setStopCoords(stopId: String, lat: Double, lon: Double) {
