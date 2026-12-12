@@ -23,13 +23,13 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             HomeView(openSettings: { tab = .settings })
-                .tabItem { Label("Abfahrten", systemImage: "tram.fill") }
+                .tabItem { Label("Abfahrten", image: "TabDepartures") }
                 .tag(AppTab.home)
             PlannerView()
-                .tabItem { Label("Reiseplaner", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
+                .tabItem { Label("Reiseplaner", image: "TabPlanner") }
                 .tag(AppTab.planner)
             SettingsView()
-                .tabItem { Label("Einstellungen", systemImage: "gearshape.fill") }
+                .tabItem { Label("Einstellungen", image: "TabSettings") }
                 .tag(AppTab.settings)
         }
         .tint(PWA.blue)

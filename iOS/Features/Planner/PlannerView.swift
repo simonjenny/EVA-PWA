@@ -213,7 +213,7 @@ struct PlannerView: View {
         } else if !model.trips.isEmpty {
             VStack(spacing: 12) {
                 ForEach(model.trips) { trip in
-                    NavigationLink(value: trip) { TripRow(trip: trip) }.buttonStyle(.plain)
+                    NavigationLink(value: trip) { TripRow(trip: trip) }.buttonStyle(PressableCardStyle())
                 }
                 Button { Task { await model.loadLater() } } label: {
                     Text(model.loadingMore ? "Lädt…" : "Spätere Verbindungen")
@@ -345,64 +345,69 @@ struct StationField: View {
     }
 }
 
+/// Antippbare Karte: dimmt und schrumpft leicht beim Drücken (Rückmeldung wie bei Apple-Listen).
+struct PressableCardStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
 struct TripRow: View {
     let trip: Trip
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                time(trip.departure?.dateTime?.label, "Abfahrt", delay: trip.departure?.dateTime?.delayMinutes ?? 0)
-                Image(systemName: "arrow.right").font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(PWA.secondary)
-                time(trip.arrival?.dateTime?.label, "Ankunft", delay: trip.arrival?.dateTime?.delayMinutes ?? 0)
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 2) {
-                    HStack(spacing: 8) {
-                        if trip.hasDisruptions {
-                            Image(systemName: "exclamationmark.triangle").font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.yellow).accessibilityLabel(Text("Störungsmeldung"))
-                        }
-                        Text(trip.durationLabel ?? "–").font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.label)
-                    }
-                    Text(changesLabel).font(.system(size: 12)).foregroundStyle(PWA.secondary)
-                }
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(PWA.secondary)
-            }
-            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 10)
-
-            FlowLayout(spacing: 8) {
-                ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
-                    HStack(spacing: 6) {
-                        if leg.isWalk {
-                            Image(systemName: "figure.walk").font(.system(size: 16))
-                            Text("Fussweg").font(.system(size: 13))
-                        } else {
-                            Text(leg.line.isEmpty ? "?" : leg.line).font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(leg.style.textColor)
-                                .padding(.horizontal, 8).padding(.vertical, 2)
-                                .background(leg.style.backgroundColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            Text(leg.modeLabel).font(.system(size: 13, weight: .medium)).foregroundStyle(PWA.label)
-                        }
-                        if i < trip.legs.count - 1 {
-                            Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold)).foregroundStyle(PWA.secondary)
-                        }
-                    }
-                    .foregroundStyle(leg.isWalk ? PWA.secondary : PWA.label)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16).padding(.top, 0).padding(.bottom, 16)
+        HStack(spacing: 12) {
+            content
+            Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.secondary)
         }
+        .padding(.horizontal, 20).padding(.vertical, 16)
         .pwaCard()
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(Text("Zeigt die Reisedetails"))
     }
 
-    private func time(_ t: String?, _ caption: LocalizedStringKey, delay: Int = 0) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(t ?? "–").font(.system(size: 26, weight: .bold)).monospacedDigit().foregroundStyle(PWA.label)
-                if delay > 0 { Text("+\(delay)").font(.system(size: 13, weight: .semibold)).foregroundStyle(.orange) }
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                time(trip.departure?.dateTime?.label, delay: trip.departure?.dateTime?.delayMinutes ?? 0)
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(PWA.secondary)
+                time(trip.arrival?.dateTime?.label, delay: trip.arrival?.dateTime?.delayMinutes ?? 0)
+                Spacer(minLength: 8)
+                Text(trip.durationLabel ?? "–").font(.system(size: 17, weight: .semibold)).foregroundStyle(PWA.label)
             }
+            HStack(spacing: 6) {
+                ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
+                    if leg.isWalk {
+                        Image(systemName: "figure.walk").font(.system(size: 15)).foregroundStyle(PWA.secondary)
+                    } else {
+                        Text(leg.line.isEmpty ? "?" : leg.line).font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(leg.style.textColor)
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background(leg.style.backgroundColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
+                    if i < trip.legs.count - 1 {
+                        Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(PWA.secondary.opacity(0.7))
+                    }
+                }
+                Spacer(minLength: 8)
+                if trip.hasDisruptions {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 13)).foregroundStyle(.yellow)
+                        .accessibilityLabel(Text("Störungsmeldung"))
+                }
+                Text(changesLabel).font(.system(size: 14)).foregroundStyle(PWA.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func time(_ t: String?, delay: Int = 0) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(t ?? "–").font(.system(size: 24, weight: .semibold)).monospacedDigit().foregroundStyle(PWA.label)
+            if delay > 0 { Text("+\(delay)").font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange) }
         }
     }
 
