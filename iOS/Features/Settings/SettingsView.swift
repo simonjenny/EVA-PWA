@@ -267,7 +267,7 @@ private struct MonitorPreview: View {
     let text: Color
 
     private let rows: [(line: String, mot: Int, dir: String, time: String, tone: Int)] = [
-        ("10", 4, "Dornach Bahnhof", "Jetzt", 2),
+        ("10", 4, "Dornach Bahnhof", "🚌💨", 2),
         ("11", 4, "Aesch", "3", 1),
         ("S3", 0, "Olten", "8", 0),
         ("49", 4, "Bachgraben", "14", 0),
@@ -289,8 +289,8 @@ private struct MonitorPreview: View {
                     Text(r.dir).font(.system(size: 15, weight: .medium)).lineLimit(1)
                     Spacer(minLength: 8)
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(LocalizedStringKey(r.time)).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
-                        if r.time != "Jetzt" { Text("min").font(.system(size: 11, weight: .medium)).foregroundStyle(text.opacity(0.6)) }
+                        Text(r.time).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                        if r.time != "🚌💨" { Text("min").font(.system(size: 11, weight: .medium)).foregroundStyle(text.opacity(0.6)) }
                     }
                     .foregroundStyle(r.tone == 2 ? .red : r.tone == 1 ? .orange : text)
                 }

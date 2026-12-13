@@ -126,7 +126,7 @@ struct MonitorView: View {
     /// Zahl gross, Einheit klein; über 60 min bzw. mit «Uhrzeit statt Minuten» die Abfahrtszeit.
     private func timeParts(_ m: Int?, _ dep: Departure, _ now: Date) -> (value: String, unit: String?) {
         guard let m else { return ("—", nil) }
-        if m <= 0 { return (String(localized: "Jetzt"), nil) }
+        if m <= 0 { return ("🚌💨", nil) } // wie im Widget
         if m > 60 || settings.showClock, let d = dep.departureDate {
             return (d.formatted(date: .omitted, time: .shortened), nil)
         }

@@ -49,6 +49,9 @@ struct RootView: View {
             GeometryReader { geo in
                 if showMonitor(geo.size) { MonitorView().transition(.opacity) }
             }
+            // Tastatur darf die Grösse nicht ändern: sonst kippt width > height (iPad Hochformat) und der
+            // Monitor springt auf und zu (Flackern, CPU-Last, Tastatur nutzlos).
+            .ignoresSafeArea(.keyboard)
         }
         .animation(.easeInOut(duration: 0.2), value: verticalSize)
         .animation(.easeInOut(duration: 0.2), value: horizontalSize)
