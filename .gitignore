@@ -35,3 +35,8 @@ DerivedData/
 *.xcodeproj
 *.xcworkspace
 build/
+
+# Billett-Check: lokale Arbeitsdateien (Prompt, Zonen-Extraktion, TNW-PDFs)
+docs/BILLETT_CHECK_PROMPT.md
+docs/tariff/
+tools/tariff/
