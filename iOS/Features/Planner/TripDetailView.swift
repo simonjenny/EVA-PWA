@@ -8,14 +8,14 @@ struct TripDetailView: View {
     var origin: StopResult?
     var destination: StopResult?
     var date: Date = Date()
+    /// iPad: neben der Liste statt gepusht, ohne eigenen Hintergrund und ohne Kopfzeile (steht links in der Liste).
+    var embedded = false
 
-    @State private var reminderOn = false
-    @State private var notice: String?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                header
+                if embedded { Color.clear.frame(height: 16) } else { header }
                 VStack(spacing: 0) {
                     ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
                         LegTimeline(leg: leg, prev: i > 0 ? trip.legs[i - 1] : nil,
@@ -34,41 +34,19 @@ struct TripDetailView: View {
                 .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
             }
         }
-        .pwaPage()
+        .modifier(PageIfStandalone(standalone: !embedded))
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
-        .task { reminderOn = await TripReminders.isScheduled(trip) }
-        .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
-        }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button {
-                        Task {
-                            if reminderOn { TripReminders.cancel(trip); reminderOn = false }
-                            else if await TripReminders.schedule(trip) { reminderOn = true }
-                            else { notice = String(localized: "Erinnerung nicht möglich: Mitteilungen sind nicht erlaubt oder die Abfahrt ist zu nah.") }
-                        }
-                    } label: {
-                        Label(reminderOn ? "Erinnerung aus" : "5 Minuten vorher erinnern", systemImage: reminderOn ? "bell.slash" : "bell")
-                    }
-                    Button {
-                        if !TripReminders.startLiveActivity(trip) {
-                            notice = String(localized: "Live Activity nicht möglich: In den Einstellungen erlauben oder Abfahrtszeit fehlt.")
-                        }
-                    } label: { Label("Live Activity starten", systemImage: "platter.filled.top.iphone") }
-                } label: { Label("Unterwegs", systemImage: "bell") }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                ShareLink(item: trip.shareText(shareURL: shareURL), subject: Text("Reiseverbindung")) {
-                    Label("Teilen", systemImage: "square.and.arrow.up")
-                }
+            if !embedded {
+                ToolbarItem(placement: .primaryAction) { TripActions(trip: trip, origin: origin, destination: destination, date: date) }
             }
         }
     }
 
-    private var header: some View {
+    private var header: some View { headerText.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16) }
+
+    private var headerText: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 Text(trip.departure?.dateTime?.label ?? "–")
@@ -82,22 +60,8 @@ struct TripDetailView: View {
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
     }
 
-    /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
-    private var shareURL: URL? {
-        guard let o = origin, let d = destination else { return nil }
-        var cal = Calendar(identifier: .gregorian); cal.timeZone = EFA.timeZone
-        let c = cal.dateComponents([.year, .month, .day], from: date)
-        var comps = URLComponents(string: "https://ov.b65.ch/trip/detail")
-        comps?.queryItems = [
-            .init(name: "from", value: o.id), .init(name: "to", value: d.id),
-            .init(name: "date", value: String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)),
-            .init(name: "dep", value: trip.departure?.dateTime?.time ?? ""),
-        ]
-        return comps?.url
-    }
 }
 
 /// Timeline wie PWA: [Zeit 48] [Punkt+Linie 24] [Inhalt].
@@ -278,4 +242,71 @@ enum PreviewData {
         """
         return try! JSONDecoder().decode(Trip.self, from: Data(json.utf8))
     }()
+}
+
+private struct PageIfStandalone: ViewModifier {
+    let standalone: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if standalone { content.pwaPage() } else { content.tint(PWA.blue) }
+    }
+}
+
+/// «Unterwegs» (Erinnerung, Live Activity) und «Teilen»: in der Navigationsleiste bzw. im Titel (iPad).
+struct TripActions: View {
+    let trip: Trip
+    var origin: StopResult?
+    var destination: StopResult?
+    var date: Date = Date()
+    @State private var reminderOn = false
+    @State private var notice: String?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            reminderMenu
+            shareButton
+        }
+        .task(id: trip.id) { reminderOn = await TripReminders.isScheduled(trip) }
+        .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private var reminderMenu: some View {
+        Menu {
+            Button {
+                Task {
+                    if reminderOn { TripReminders.cancel(trip); reminderOn = false }
+                    else if await TripReminders.schedule(trip) { reminderOn = true }
+                    else { notice = String(localized: "Erinnerung nicht möglich: Mitteilungen sind nicht erlaubt oder die Abfahrt ist zu nah.") }
+                }
+            } label: {
+                Label(reminderOn ? "Erinnerung aus" : "5 Minuten vorher erinnern", systemImage: reminderOn ? "bell.slash" : "bell")
+            }
+            Button {
+                if !TripReminders.startLiveActivity(trip) {
+                    notice = String(localized: "Live Activity nicht möglich: In den Einstellungen erlauben oder Abfahrtszeit fehlt.")
+                }
+            } label: { Label("Live Activity starten", systemImage: "platter.filled.top.iphone") }
+        } label: { Label("Unterwegs", systemImage: "bell") }
+    }
+
+    private var shareButton: some View {
+        ShareLink(item: trip.shareText(shareURL: shareURL), subject: Text("Reiseverbindung")) {
+            Label("Teilen", systemImage: "square.and.arrow.up")
+        }
+    }
+
+    /// Gleiche Query wie die PWA (`/trip/detail?from&to&date&dep`).
+    private var shareURL: URL? {
+        guard let o = origin, let d = destination else { return nil }
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = EFA.timeZone
+        let c = cal.dateComponents([.year, .month, .day], from: date)
+        var comps = URLComponents(string: "https://ov.b65.ch/trip/detail")
+        comps?.queryItems = [
+            .init(name: "from", value: o.id), .init(name: "to", value: d.id),
+            .init(name: "date", value: String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)),
+            .init(name: "dep", value: trip.departure?.dateTime?.time ?? ""),
+        ]
+        return comps?.url
+    }
 }

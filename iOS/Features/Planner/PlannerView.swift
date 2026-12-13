@@ -9,38 +9,136 @@ struct PlannerView: View {
     @State private var model = PlannerModel()
     /// Vom Widget gesetzt: sofort „Nach Hause" suchen.
     @Binding var goHome: Bool
+    @State private var selected: Trip?      // geöffnete Verbindung (Route auf der Karte)
+    @State private var board = DepartureBoard()
+    @State private var wide = false
+    /// Karte der gewählten Verbindung auf die ganze rechte Spalte vergrössert (Details ausgeblendet).
+    @State private var mapExpanded = false
+    /// Lage des Formulars in der Spalte: die Karte rechts übernimmt Höhe und Oberkante.
+    @State private var formFrame = CGRect(x: 0, y: 56, width: 0, height: 280)   // iPad: Verbindungen links, Route und Details rechts
 
     var body: some View {
+        GeometryReader { geo in
+            let isWide = UIDevice.current.userInterfaceIdiom == .pad && geo.size.width > 700
+            Group {
+                if isWide {
+                    let left = geo.size.width > geo.size.height ? 380 : min(480, geo.size.width * 0.5)
+                    HStack(spacing: 0) {
+                        singleColumn(wide: true).frame(width: left)
+                        mapPane(landscape: geo.size.width > geo.size.height)
+                    }
+                } else { singleColumn(wide: false) }
+            }
+            .onChange(of: isWide, initial: true) { _, w in wide = w }
+            .pwaPage()
+        }
+        .onChange(of: model.loading) { selected = nil }
+        .onChange(of: selected?.id) { mapExpanded = false }
+        .onAppear { location.start() }
+        .task(id: goHome) {
+            guard goHome else { return }
+            defer { goHome = false }
+            guard let home = settings.homeStop else { return }
+            // Beim Kaltstart kommt der Standort verzögert: bis ca. 6 s warten.
+            for _ in 0..<12 where location.coordinate == nil && location.status != .denied {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            await model.takeMeHome(home: home, coordinate: location.coordinate, denied: location.status == .denied)
+        }
+    }
+
+    private var title: some View {
+        Text("Reiseplaner").font(.system(size: 30, weight: .bold)).tracking(-0.4)
+            .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private func tripDetail(_ trip: Trip) -> some View {
+        TripDetailView(trip: trip, origin: model.origin, destination: model.destination, date: model.date, embedded: wide)
+    }
+
+    /// Rechts: Umgebung bzw. Start→Ziel-Vorschau; bei gewählter Verbindung schrumpft die Karte zum Quadrat
+    /// (Breite wie das Formular), darunter die Details.
+    private func mapPane(landscape: Bool) -> some View {
+        Group {
+            if let trip = selected {
+                VStack(spacing: 0) {
+                    TripRouteMap(trip: trip)
+                        .frame(width: landscape || mapExpanded ? nil : max(formFrame.width - 40, 0),
+                               height: mapExpanded ? nil : formFrame.height)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .pwaCard(radius: 24) // gleiche Karte (Glas, Schatten) wie das Formular
+                        .overlay(alignment: .topTrailing) { expandButton }
+                        .padding(.horizontal, 20)
+                    if !mapExpanded { tripDetail(trip) }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.top, formFrame.minY)
+                .overlay(alignment: .topTrailing) {
+                    // Aktionen in der Titelzeile, auf Höhe von «Reiseplaner»
+                    TripActions(trip: trip, origin: model.origin, destination: model.destination, date: model.date)
+                        .labelStyle(.iconOnly).font(.system(size: 18, weight: .semibold))
+                        .frame(height: formFrame.minY - 12, alignment: .center)
+                        .padding(.trailing, 20).padding(.top, 8)
+                }
+                .padding(.bottom, mapExpanded ? 16 : 0)
+                .ignoresSafeArea(edges: mapExpanded ? .bottom : [])
+            } else {
+                mapCard(Group {
+                    if let o = model.origin, let d = model.destination { RoutePreviewMap(origin: o, destination: d) }
+                    else {
+                        StopsMapView(board: board, embedded: true) { stop, asOrigin in
+                            if asOrigin { model.origin = stop } else { model.destination = stop }
+                        }
+                    }
+                })
+                .padding(.trailing, 16).padding(.top, 8).padding(.bottom, 16)
+                .ignoresSafeArea(edges: .bottom)
+            }
+        }
+    }
+
+    private var expandButton: some View {
+        Button { withAnimation(.spring(duration: 0.4)) { mapExpanded.toggle() } } label: {
+            Image(systemName: mapExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                .font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.blue)
+                .frame(width: 44, height: 44).background(.regularMaterial, in: Circle())
+        }
+        .buttonStyle(.plain).padding(10)
+        .accessibilityLabel(Text(mapExpanded ? "Karte verkleinern" : "Karte vergrössern"))
+    }
+
+    private func mapCard<M: View>(_ map: M) -> some View {
+        map
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.primary.opacity(0.08), lineWidth: 0.5))
+    }
+
+    private func singleColumn(wide: Bool) -> some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    Text("Reiseplaner").font(.system(size: 30, weight: .bold)).tracking(-0.4)
-                        .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
+                    title
                     header.zIndex(1)
+                        .background(GeometryReader { g in
+                            Color.clear.onChange(of: g.frame(in: .named("col")), initial: true) { _, f in formFrame = f }
+                        })
                     results.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 110)
                 }
+                .readableColumn(wide ? 10_000 : 640)
+                .coordinateSpace(name: "col")
             }
             .scrollDismissesKeyboard(.immediately)
             // Tipp irgendwo ausserhalb eines Felds schliesst die Tastatur
-            .simultaneousGesture(TapGesture().onEnded {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            })
+            .simultaneousGesture(TapGesture().onEnded { dismissKeyboard() })
             .toolbar(.hidden, for: .navigationBar)
             .pwaPage()
-            .navigationDestination(for: Trip.self) { TripDetailView(trip: $0, origin: model.origin, destination: model.destination, date: model.date) }
-            .onAppear { location.start() }
-            .task(id: goHome) {
-                guard goHome else { return }
-                defer { goHome = false }
-                guard let home = settings.homeStop else { return }
-                // Beim Kaltstart kommt der Standort verzögert: bis ca. 6 s warten.
-                for _ in 0..<12 where location.coordinate == nil && location.status != .denied {
-                    try? await Task.sleep(for: .milliseconds(500))
-                }
-                await model.takeMeHome(home: home, coordinate: location.coordinate, denied: location.status == .denied)
-            }
+            .navigationDestination(for: Trip.self) { trip in tripDetail(trip) }
         }
     }
 
@@ -225,7 +323,17 @@ struct PlannerView: View {
         } else if !model.trips.isEmpty {
             VStack(spacing: 12) {
                 ForEach(model.trips) { trip in
-                    NavigationLink(value: trip) { TripRow(trip: trip) }.buttonStyle(PressableCardStyle())
+                    if wide {
+                        // iPad: Auswahl statt Push, Route und Details erscheinen rechts.
+                        Button { withAnimation(.spring(duration: 0.4)) { selected = selected?.id == trip.id ? nil : trip } } label: {
+                            TripRow(trip: trip)
+                                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .stroke(PWA.blue, lineWidth: selected?.id == trip.id ? 2 : 0))
+                        }
+                        .buttonStyle(PressableCardStyle())
+                    } else {
+                        NavigationLink(value: trip) { TripRow(trip: trip) }.buttonStyle(PressableCardStyle())
+                    }
                 }
                 Button { Task { await model.loadLater() } } label: {
                     Text(model.loadingMore ? "Lädt…" : "Spätere Verbindungen")

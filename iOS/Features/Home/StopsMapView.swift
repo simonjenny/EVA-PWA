@@ -7,6 +7,13 @@ import SwiftUI
 struct StopsMapView: View {
     /// Dieselben Daten wie auf der Startseite, kein zusätzlicher Abruf.
     let board: DepartureBoard
+    /// Dauerhaft neben der Liste (iPad): ohne Titel und «Fertig».
+    var embedded = false
+    /// Haltestelle, auf die die Karte zoomt (wenn gesetzt).
+    var focus: Stop?
+    /// Reiseplaner (iPad): statt «Hinzufügen» zwei Knöpfe «Von hier» / «Nach hier». `true` = Start.
+    var onPick: ((StopResult, Bool) -> Void)?
+    @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
 
     @Environment(SettingsStore.self) private var settings
     @Environment(LocationService.self) private var location
@@ -18,11 +25,6 @@ struct StopsMapView: View {
     @State private var selectedDepartures: [Departure] = []
     @State private var selectedFetchedAt: Date?
     @State private var selectedLoading = false
-    /// Abfahrts-Karten erst, wenn der sichtbare Ausschnitt höchstens ~2 km hoch ist.
-    @State private var zoomedIn = false
-    /// Haltestellen, bei denen der Nutzer die Zoom-Voreinstellung per Tipp umgekehrt hat.
-    @State private var flipped: Set<String> = []
-    private let zoomThresholdDegrees = 0.018
     /// Darüber (≈ 5 km) wäre die Karte mit Pins überfüllt.
     private let maxSearchSpanDegrees = 0.05
 
@@ -47,10 +49,6 @@ struct StopsMapView: View {
         selectedFetchedAt = now
     }
 
-    private func toggle(_ stop: Stop) {
-        if flipped.remove(stop.id) == nil { flipped.insert(stop.id) }
-    }
-
     private var located: [(stop: Stop, coordinate: CLLocationCoordinate2D)] {
         settings.stops.compactMap { s in
             guard let la = s.lat, let lo = s.lon else { return nil }
@@ -60,7 +58,7 @@ struct StopsMapView: View {
 
     var body: some View {
         NavigationStack {
-            Map(initialPosition: .userLocation(fallback: .automatic)) {
+            Map(position: $position) {
                 UserAnnotation()
                 ForEach(others) { stop in
                     if let la = stop.lat, let lo = stop.lon {
@@ -80,31 +78,37 @@ struct StopsMapView: View {
                     }
                 }
                 ForEach(located, id: \.stop.id) { item in
-                    Annotation(item.stop.stopName, coordinate: item.coordinate, anchor: zoomedIn != flipped.contains(item.stop.id) ? .bottom : .center) {
-                        if zoomedIn != flipped.contains(item.stop.id) {
-                            StopMapLabel(stop: item.stop, coordinate: item.coordinate, state: board.state(for: item.stop),
-                                         onToggle: { toggle(item.stop) })
-                        } else {
-                            Button { toggle(item.stop) } label: {
-                                Image(systemName: "tram.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
-                                    .frame(width: 32, height: 32).background(PWA.blue, in: Circle())
-                                    .contentShape(Circle().inset(by: -6))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("\(item.stop.stopName), Abfahrten einblenden"))
+                    let isSelected = selected?.id == item.stop.stopId
+                    Annotation(item.stop.stopName, coordinate: item.coordinate, anchor: .center) {
+                        Button {
+                            select(isSelected ? nil : StopResult(id: item.stop.stopId, name: item.stop.stopName,
+                                                                 lat: item.coordinate.latitude, lon: item.coordinate.longitude))
+                        } label: {
+                            Image(systemName: "tram.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                                .frame(width: 32, height: 32).background(PWA.blue, in: Circle())
+                                .overlay(Circle().stroke(.white, lineWidth: isSelected ? 3 : 0))
+                                .contentShape(Circle().inset(by: -6))
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(String(localized: "\(item.stop.stopName), Abfahrten zeigen")))
                     }
                 }
             }
             .onMapCameraChange(frequency: .continuous) { ctx in
-                let near = ctx.region.span.latitudeDelta <= zoomThresholdDegrees
-                if near != zoomedIn { zoomedIn = near; flipped = [] } // Zoom-Wechsel setzt die Umschaltung zurück
                 if ctx.region.span.latitudeDelta <= maxSearchSpanDegrees {
                     // Radius = halbe sichtbare Höhe, 300 m bis 2 km; Mittelpunkt auf ~100 m gerundet (weniger Abrufe).
                     let r = Int(min(2000, max(300, ctx.region.span.latitudeDelta * 111_000 / 2)))
                     query = AreaQuery(lat: (ctx.region.center.latitude * 1000).rounded() / 1000,
                                       lon: (ctx.region.center.longitude * 1000).rounded() / 1000, radius: r)
                 } else { query = nil; others = [] }
+            }
+            .onChange(of: focus?.id) {
+                if let la = focus?.lat, let lo = focus?.lon {
+                    withAnimation(.easeInOut(duration: 0.6)) {
+                        position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: la, longitude: lo),
+                                                              span: MKCoordinateSpan(latitudeDelta: 0.008, longitudeDelta: 0.008)))
+                    }
+                }
             }
             .task(id: query) { if let q = query { await loadOthers(q) } }
             .task(id: selected?.id) { if let s = selected { await loadSelected(s) } }
@@ -114,79 +118,22 @@ struct StopsMapView: View {
                                       loading: selectedLoading,
                                       distanceKm: location.latitude.flatMap { la in location.longitude.flatMap { lo in
                                           stop.lat.flatMap { a in stop.lon.map { Geo.haversineKm(la, lo, a, $0) } } } },
+                                      isOwn: settings.stops.contains { $0.stopId == stop.id },
                                       onAdd: {
                                           settings.addStop(stopId: stop.id, stopName: stop.name, lat: stop.lat, lon: stop.lon)
                                           others.removeAll { $0.id == stop.id }; select(nil)
                                       },
+                                      onPick: onPick.map { cb in { asOrigin in cb(stop, asOrigin); select(nil) } },
                                       onClose: { select(nil) })
-                    .padding(.horizontal, 12).padding(.bottom, 8)
+                    .padding(.horizontal, 12).padding(.bottom, embedded ? 96 : 8) // iPad: über der schwebenden Tab-Bar
                 }
             }
             .mapControls { MapUserLocationButton(); MapCompass() }
             .navigationTitle("Karte")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            .toolbar { if !embedded { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } } }
+            .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
         }
-    }
-}
-
-/// Kleine Karte über dem Pin: Haltestellenname und bis zu drei nächste Linien mit Minuten.
-private struct StopMapLabel: View {
-    let stop: Stop
-    let coordinate: CLLocationCoordinate2D
-    let state: DepartureBoard.State
-    let onToggle: () -> Void
-
-    /// Öffnet Karten mit der Fusswegroute vom aktuellen Standort zur Haltestelle.
-    private func openWalkingRoute() {
-        let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
-        item.name = stop.stopName
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
-    }
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 15)) { ctx in
-            let groups = Array(DepartureGrouping.group(state.departures).prefix(3))
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 4) {
-                    Button(action: onToggle) {
-                        Label(stop.stopName, systemImage: "tram.fill")
-                            .font(.system(size: 13, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
-                            .frame(minHeight: 32).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(Text("Blendet die Abfahrten aus"))
-                    Spacer(minLength: 0)
-                    Button(action: openWalkingRoute) {
-                        Image(systemName: "figure.walk").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(PWA.blue, in: Circle())
-                            .contentShape(Circle().inset(by: -6)) // Tippfläche ~44 pt
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Route zu \(stop.stopName)"))
-                    .accessibilityHint(Text("Öffnet Karten mit dem Fussweg"))
-                }
-                ForEach(groups) { g in
-                    let m = Countdown.minutes(g.departure, fetchedAt: state.fetchedAt, now: ctx.date)
-                    HStack(spacing: 8) {
-                        LineBadge(g.departure.servingLine, minWidth: 34)
-                        Text(g.departure.servingLine?.direction ?? "")
-                            .font(.system(size: 12)).foregroundStyle(PWA.secondary).lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text(Countdown.label(m, departure: g.departure.departureDate)).font(.system(size: 13, weight: .bold)).monospacedDigit()
-                            .foregroundStyle(m.map { $0 <= 1 ? Color.red : $0 <= 4 ? .orange : PWA.label } ?? PWA.secondary)
-                    }
-                }
-                if groups.isEmpty {
-                    Text(state.loading ? "Lädt …" : "Keine Abfahrten").font(.system(size: 12)).foregroundStyle(PWA.secondary)
-                }
-            }
-            .padding(10)
-            .frame(width: 210, alignment: .leading)
-            .pwaCard(radius: 14)
-        }
-        .accessibilityElement(children: .contain)
     }
 }
 
@@ -197,8 +144,18 @@ private struct SelectedStopPanel: View {
     let fetchedAt: Date?
     let loading: Bool
     let distanceKm: Double?
+    let isOwn: Bool
     let onAdd: () -> Void
+    let onPick: ((Bool) -> Void)?
     let onClose: () -> Void
+
+    /// Öffnet Karten mit der Fusswegroute zur Haltestelle.
+    private func openWalkingRoute() {
+        guard let la = stop.lat, let lo = stop.lon else { return }
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: la, longitude: lo)))
+        item.name = stop.name
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
+    }
 
     var body: some View {
         let walk = Reachability.walkMinutes(km: distanceKm)
@@ -216,8 +173,16 @@ private struct SelectedStopPanel: View {
                     }
                 }
                 Spacer(minLength: 4)
-                Button(action: onAdd) { Label("Hinzufügen", systemImage: "plus") }
-                    .buttonStyle(.bordered).controlSize(.small)
+                if let onPick {
+                    Button { onPick(true) } label: { Text("Von hier") }.buttonStyle(.bordered).controlSize(.small)
+                    Button { onPick(false) } label: { Text("Nach hier") }.buttonStyle(.borderedProminent).controlSize(.small)
+                } else if isOwn {
+                    Button(action: openWalkingRoute) { Label("Route", systemImage: "figure.walk") }
+                        .buttonStyle(.bordered).controlSize(.small)
+                } else {
+                    Button(action: onAdd) { Label("Hinzufügen", systemImage: "plus") }
+                        .buttonStyle(.bordered).controlSize(.small)
+                }
                 Button(action: onClose) {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(PWA.secondary)
                         .frame(width: 44, height: 44).contentShape(Rectangle())

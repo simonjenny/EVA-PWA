@@ -11,84 +11,118 @@ struct SettingsView: View {
 
     private enum Page: Hashable { case departures, monitor, assistant }
 
+    @State private var selection: Page = .departures
+    @State private var wide = false
+
     var body: some View {
-        @Bindable var settings = settings
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    PageHeader("Einstellungen")
-
-                    SettingsCard {
-                        HStack(spacing: 12) {
-                            IconTile("moon.fill", .indigo)
-                            Toggle("Dark Mode", isOn: Binding(
-                                get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
-                                set: { settings.appearance = $0 ? .dark : .light }))
-                                .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
-                        }
-                        .padding(.horizontal, 16).frame(minHeight: 52)
+        GeometryReader { geo in
+            let isWide = UIDevice.current.userInterfaceIdiom == .pad && geo.size.width > 700
+            Group {
+                if isWide {
+                    // Wie die Einstellungen-App auf dem iPad: links die Liste, rechts die gewählte Seite.
+                    HStack(spacing: 0) {
+                        hub.frame(width: 380)
+                        Rectangle().fill(PWA.separator.opacity(0.4)).frame(width: 0.5).ignoresSafeArea()
+                        NavigationStack { pageView(selection) }.id(selection)
                     }
-
-                    HomeStopCard()
-
-                    SettingsCard {
-                        hubRow(.departures, "clock.fill", PWA.blue, "Abfahrten",
-                               detail: settings.stops.isEmpty ? nil : "\(settings.stops.count)")
-                        hubDivider
-                        hubRow(.monitor, "rectangle.landscape.rotate", .orange, "Abfahrtsmonitor",
-                               detail: settings.monitorEnabled ? String(localized: "Ein") : String(localized: "Aus"))
-                    }
-
-                    SettingsCard {
-                        hubRow(.assistant, "sparkles", .purple, "ÖV-Assistent", detail: nil)
-                    }
-
-                    SettingsCard {
-                        actionRow("qrcode", .gray, "QR-Code exportieren") { showExport = true }
-                        hubDivider
-                        actionRow("square.and.arrow.down", .gray, "Einstellungen importieren") { showImport = true }
+                    .pwaPage()
+                } else {
+                    NavigationStack {
+                        hub
+                            .navigationDestination(for: Page.self) { pageView($0) }
                     }
                 }
-                .padding(.horizontal, 16).padding(.bottom, 32)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .toolbar(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-                }
-            }
-            .pwaPage()
-            .navigationDestination(for: Page.self) { page in
-                switch page {
-                case .departures: DeparturesSettingsPage()
-                case .monitor: MonitorSettingsPage()
-                case .assistant: AssistantSettingsPage()
-                }
-            }
-            .sheet(isPresented: $showExport) { ExportSheet() }
-            .sheet(isPresented: $showImport) { ImportSheet() }
+            .onChange(of: isWide, initial: true) { wide = isWide }
         }
+        .sheet(isPresented: $showExport) { ExportSheet() }
+        .sheet(isPresented: $showImport) { ImportSheet() }
+    }
+
+    @ViewBuilder private func pageView(_ page: Page) -> some View {
+        switch page {
+        case .departures: DeparturesSettingsPage()
+        case .monitor: MonitorSettingsPage()
+        case .assistant: AssistantSettingsPage()
+        }
+    }
+
+    private var hub: some View {
+        @Bindable var settings = settings
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                PageHeader("Einstellungen")
+
+                SettingsCard {
+                    HStack(spacing: 12) {
+                        IconTile("moon.fill", .indigo)
+                        Toggle("Dark Mode", isOn: Binding(
+                            get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
+                            set: { settings.appearance = $0 ? .dark : .light }))
+                            .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 52)
+                }
+
+                HomeStopCard()
+
+                SettingsCard {
+                    hubRow(.departures, "clock.fill", .teal, "Abfahrten",
+                           detail: settings.stops.isEmpty ? nil : "\(settings.stops.count)")
+                    hubDivider
+                    hubRow(.monitor, "rectangle.landscape.rotate", .orange, "Abfahrtsmonitor",
+                           detail: settings.monitorEnabled ? String(localized: "Ein") : String(localized: "Aus"))
+                }
+
+                SettingsCard {
+                    hubRow(.assistant, "sparkles", .purple, "ÖV-Assistent", detail: nil)
+                }
+
+                SettingsCard {
+                    actionRow("qrcode", .gray, "QR-Code exportieren") { showExport = true }
+                    hubDivider
+                    actionRow("square.and.arrow.down", .gray, "Einstellungen importieren") { showImport = true }
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 32)
+            .readableColumn()
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+            }
+        }
+        .pwaPage()
     }
 
     private var hubDivider: some View { Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 58) }
 
     private func hubRow(_ page: Page, _ symbol: String, _ tint: Color, _ title: LocalizedStringKey, detail: String?) -> some View {
-        NavigationLink(value: page) {
-            HStack(spacing: 12) {
-                IconTile(symbol, tint)
-                Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
-                Spacer(minLength: 8)
-                if let detail {
-                    Text(detail).font(.system(size: 15)).foregroundStyle(PWA.secondary).lineLimit(1)
-                }
+        let on = wide && selection == page
+        let label = HStack(spacing: 12) {
+            IconTile(symbol, tint)
+            Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(on ? .white : PWA.label)
+            Spacer(minLength: 8)
+            if let detail {
+                Text(detail).font(.system(size: 15)).foregroundStyle(on ? .white.opacity(0.8) : PWA.secondary).lineLimit(1)
+            }
+            if !wide {
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(PWA.secondary.opacity(0.6))
             }
-            .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, wide ? 12 : 16).frame(minHeight: 52).contentShape(Rectangle())
+        .background {
+            if on { RoundedRectangle(cornerRadius: 10, style: .continuous).fill(PWA.blue).padding(.horizontal, 6).padding(.vertical, 2) }
+        }
+        .padding(.horizontal, wide ? 4 : 0)
+        return Group {
+            if wide { Button { selection = page } label: { label }.buttonStyle(.plain) }
+            else { NavigationLink(value: page) { label }.buttonStyle(.plain) }
+        }
     }
 
     private func actionRow(_ symbol: String, _ tint: Color, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -125,6 +159,7 @@ private struct SettingsPage<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) { content }
                 .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+                .readableColumn()
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
@@ -182,17 +217,20 @@ private struct MonitorSettingsPage: View {
                     .padding(.horizontal, 16).frame(minHeight: 56)
             }
             if settings.monitorEnabled {
-                SettingsCard {
-                    HStack {
-                        Text("Haltestelle").font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
-                        Spacer(minLength: 8)
-                        Picker("Haltestelle", selection: $settings.monitorStopID) {
-                            Text("Nächstgelegene").tag(String?.none)
-                            ForEach(settings.stops) { Text($0.stopName).tag(String?.some($0.id)) }
+                if settings.monitorStop != nil {
+                    StopConfigCard(stopID: "", monitor: true)
+                } else {
+                    SettingsCard("Haltestelle", footer: "Der Monitor zeigt die nächstgelegene Haltestelle an deinem Standort, ohne Filter. Wähle eine andere Haltestelle, um Linien und Richtungen festzulegen.") {
+                        HStack(spacing: 8) {
+                            Image(systemName: "location.fill").font(.system(size: 14)).foregroundStyle(PWA.blue)
+                            Text("Nächstgelegene Haltestelle").font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                            Spacer(minLength: 0)
                         }
-                        .labelsHidden().tint(PWA.blue)
+                        .padding(.horizontal, 16).frame(minHeight: 48)
+                        StopSearchView(placeholder: "Andere Haltestelle suchen…", onSelect: { r in
+                            settings.monitorStop = Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon)
+                        }, maxResults: 5)
                     }
-                    .padding(.horizontal, 16).frame(minHeight: 56)
                 }
                 SectionLabel("Vorschau").padding(.top, 8)
                 MonitorPreview(background: Color(hex: settings.monitorBackground), text: Color(hex: settings.monitorText))
@@ -324,6 +362,8 @@ private struct ChoiceRow: View {
 /// Konfigurierte Haltestelle: Name, Filter-Chips, ausklappbare Linienauswahl (PWA „Linien auswählen“).
 struct StopConfigCard: View {
     let stopID: String
+    /// Monitor-Haltestelle statt einer Abfahrten-Haltestelle (eigene Filter, ohne Pin).
+    var monitor = false
     var client: EFAClient = .live
 
     @Environment(SettingsStore.self) private var settings
@@ -332,7 +372,21 @@ struct StopConfigCard: View {
     @State private var loading = false
     @State private var error: String?
 
-    private var stop: Stop? { settings.stops.first { $0.id == stopID } }
+    private var stop: Stop? { monitor ? settings.monitorStop : settings.stops.first { $0.id == stopID } }
+
+    private func toggle(_ line: String, _ direction: String) {
+        guard monitor else { settings.toggleFilter(stopID: stopID, line: line, direction: direction); return }
+        if let i = settings.monitorStop?.filters.firstIndex(where: { $0.line == line && $0.direction == direction }) {
+            settings.monitorStop?.filters.remove(at: i)
+        } else {
+            settings.monitorStop?.filters.append(StopFilter(line: line, direction: direction))
+        }
+    }
+
+    private func clearFilters(_ stop: Stop) {
+        if monitor { settings.monitorStop?.filters = [] }
+        else { for f in stop.filters { settings.removeFilter(stopID: stop.id, filterID: f.id) } }
+    }
 
     var body: some View {
         if let stop {
@@ -344,12 +398,17 @@ struct StopConfigCard: View {
                             .font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                     }
                     Spacer(minLength: 8)
-                    Button { settings.togglePinned(id: stop.id) } label: {
-                        Image(systemName: stop.pinned ? "pin.fill" : "pin").foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                    if monitor {
+                        Button("Nächstgelegene") { settings.monitorStop = nil }
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.blue).frame(minHeight: 44)
+                    } else {
+                        Button { settings.togglePinned(id: stop.id) } label: {
+                            Image(systemName: stop.pinned ? "pin.fill" : "pin").foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(Text(stop.pinned ? "Nicht mehr oben anpinnen" : "Oben anpinnen"))
+                        Button("Entfernen") { settings.removeStop(id: stop.id) }
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                     }
-                    .accessibilityLabel(Text(stop.pinned ? "Nicht mehr oben anpinnen" : "Oben anpinnen"))
-                    Button("Entfernen") { settings.removeStop(id: stop.id) }
-                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
 
@@ -410,9 +469,7 @@ struct StopConfigCard: View {
                 Text("Ohne Auswahl werden alle angezeigt").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                 Spacer()
                 if !stop.filters.isEmpty {
-                    Button("Alle abwählen") {
-                        for f in stop.filters { settings.removeFilter(stopID: stop.id, filterID: f.id) }
-                    }
+                    Button("Alle abwählen") { clearFilters(stop) }
                     .font(.system(size: 13.6, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }
             }
@@ -420,7 +477,7 @@ struct StopConfigCard: View {
             ForEach(lines) { entry in
                 let selected = stop.filters.contains { $0.line == entry.line && $0.direction == entry.direction }
                 Divider().overlay(PWA.separator.opacity(0.25))
-                Button { settings.toggleFilter(stopID: stop.id, line: entry.line, direction: entry.direction) } label: {
+                Button { toggle(entry.line, entry.direction) } label: {
                     HStack(spacing: 12) {
                         LineBadge(line: entry.line.isEmpty ? "?" : entry.line,
                                   style: LineStyle.style(number: entry.line, motType: entry.motType), minWidth: 40)

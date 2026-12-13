@@ -70,6 +70,8 @@ public struct TripDisruption: Hashable, Sendable {
     public var text: String
 }
 
+public struct TripCoord: Hashable, Sendable { public var lat: Double; public var lon: Double }
+
 public struct TripLeg: Decodable, Hashable, Sendable {
     public enum Kind: Sendable { case walk, train, suburban, bus, tram, transit }
 
@@ -82,8 +84,10 @@ public struct TripLeg: Decodable, Hashable, Sendable {
     public var points: [TripPoint]
     public var intermediateStops: [TripPoint]
     public var disruptions: [TripDisruption]
+    /// Tatsächlicher Streckenverlauf (leer, wenn die API keinen liefert).
+    public var path: [TripCoord] = []
 
-    enum CodingKeys: String, CodingKey { case mode, points, timeMinute, stopSeq, infos, hints }
+    enum CodingKeys: String, CodingKey { case mode, points, timeMinute, stopSeq, infos, hints, path }
     struct Mode: Decodable {
         var type: Int?, number: String?, name: String?, destination: String?, trainType: String?
         enum K: String, CodingKey { case type, number, name, destination, trainType }
@@ -100,6 +104,12 @@ public struct TripLeg: Decodable, Hashable, Sendable {
         typeCode = m?.type
         number = m?.number ?? ""; name = m?.name ?? ""; destination = m?.destination ?? ""; trainType = m?.trainType ?? ""
         timeMinute = c.lenientInt(.timeMinute)
+        // "lon,lat lon,lat …" (coordListOutputFormat=STRING)
+        path = (c.lenientString(.path) ?? "").split(separator: " ").compactMap { pair in
+            let p = pair.split(separator: ",")
+            guard p.count == 2, let lo = Double(p[0]), let la = Double(p[1]) else { return nil }
+            return TripCoord(lat: la, lon: lo)
+        }
         points = c.lenientArray(TripPoint.self, .points)
         let seq = c.lenientArray(TripPoint.self, .stopSeq)
         intermediateStops = seq.count > 2 ? Array(seq.dropFirst().dropLast()) : []
@@ -274,6 +284,7 @@ extension EFAClient {
             ("type_origin", "stop"), ("name_origin", originId),
             ("type_destination", "stop"), ("name_destination", destinationId),
             ("itdDate", d), ("itdTime", t), ("itdTripDateTimeDepArr", arrival ? "arr" : "dep"),
+            ("coordOutputFormat", "WGS84[DD.DDDDD]"), ("coordListOutputFormat", "STRING"),
         ]
         if let maxChanges { params.append(("maxChanges", String(maxChanges))) }
         if let changeSpeed { params.append(("changeSpeed", changeSpeed)) }

@@ -22,34 +22,37 @@ struct RootView: View {
     @AppStorage("onboarded-v1") private var onboarded = false
     @State private var showOnboarding = false
     @Environment(\.verticalSizeClass) private var verticalSize
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
-    private var showMonitor: Bool {
-        settings.monitorEnabled && verticalSize == .compact && UIDevice.current.userInterfaceIdiom == .phone
+    /// iPhone: Querformat = vertikal compact. iPad: Querformat = breiter als hoch (Size Class bleibt regular).
+    private func showMonitor(_ size: CGSize) -> Bool {
+        guard settings.monitorEnabled else { return false }
+        if UIDevice.current.userInterfaceIdiom == .pad { return useSidebar && size.width > size.height }
+        return verticalSize == .compact
+    }
+
+    /// iPad in voller oder grosser Breite. Split View 1/3 und Slide Over bleiben compact (Tab-Bar).
+    /// iPhone Max im Querformat ist ebenfalls `.regular`, darum zusätzlich das Gerät prüfen.
+    private var useSidebar: Bool {
+        horizontalSize == .regular && UIDevice.current.userInterfaceIdiom == .pad
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            HomeView(openSettings: { tab = .settings })
-                .tabItem { Label("Abfahrten", image: "TabDepartures") }
-                .tag(AppTab.home)
-            AssistantView(openSettings: { tab = .settings })
-                .tabItem { Label("ÖV-Assistent", image: "TabAssistant") }
-                .tag(AppTab.assistant)
-            PlannerView(goHome: $goHome)
-                .tabItem { Label("Reiseplaner", image: "TabPlanner") }
-                .tag(AppTab.planner)
-            SettingsView()
-                .tabItem { Label("Einstellungen", image: "TabSettings") }
-                .tag(AppTab.settings)
+        Group {
+            tabLayout
         }
         .tint(PWA.blue)
-        .frame(maxWidth: showMonitor ? .infinity : 700) // iPad: lesbare Breite, Monitor: volle Breite
+        .environment(\.sidebarLayout, useSidebar)
         // iPhone im Querformat (vertikal compact): Vollbild-Monitor über allem.
         // ponytail: gilt für alle Tabs; Planer/Assistent im Querformat sind damit verdeckt.
         .overlay {
-            if showMonitor { MonitorView().transition(.opacity) }
+            GeometryReader { geo in
+                if showMonitor(geo.size) { MonitorView().transition(.opacity) }
+            }
+            .ignoresSafeArea()
         }
         .animation(.easeInOut(duration: 0.2), value: verticalSize)
+        .animation(.easeInOut(duration: 0.2), value: horizontalSize)
         .task {
             // Nicht bei UI-Tests (-seedStop) und nicht, wenn schon Haltestellen existieren.
             if !onboarded { if settings.stops.isEmpty { showOnboarding = true } else { onboarded = true } }
@@ -79,6 +82,41 @@ struct RootView: View {
     }
 }
 
+extension RootView {
+    private var tabLayout: some View {
+        TabView(selection: $tab) {
+            HomeView(openSettings: { tab = .settings })
+                .environment(\.horizontalSizeClass, horizontalSize)
+                .tabItem { Label("Abfahrten", image: "TabDepartures") }
+                .tag(AppTab.home)
+            AssistantView(openSettings: { tab = .settings })
+                .environment(\.horizontalSizeClass, horizontalSize)
+                .tabItem { Label("ÖV-Assistent", image: "TabAssistant") }
+                .tag(AppTab.assistant)
+            PlannerView(goHome: $goHome)
+                .environment(\.horizontalSizeClass, horizontalSize)
+                .tabItem { Label("Reiseplaner", image: "TabPlanner") }
+                .tag(AppTab.planner)
+            SettingsView()
+                .environment(\.horizontalSizeClass, horizontalSize)
+                .tabItem { Label("Einstellungen", image: "TabSettings") }
+                .tag(AppTab.settings)
+        }
+        .modifier(IPadTabBar())
+        // iPadOS 18+ setzt die Tab-Leiste bei regular-Breite nach oben. compact erzwingt unten wie am iPhone.
+        .environment(\.horizontalSizeClass, useSidebar ? .compact : horizontalSize)
+        .background {
+            Group {
+                Button("Abfahrten") { tab = .home }.keyboardShortcut("1")
+                Button("ÖV-Assistent") { tab = .assistant }.keyboardShortcut("2")
+                Button("Reiseplaner") { tab = .planner }.keyboardShortcut("3")
+                Button("Einstellungen") { tab = .settings }.keyboardShortcut("4")
+            }
+            .opacity(0).accessibilityHidden(true)
+        }
+    }
+}
+
 #Preview {
     RootView()
         .environment(SettingsStore(persistence: .init(suiteName: "preview-root")))
@@ -90,4 +128,11 @@ struct RootView: View {
 struct SharedTrip: Identifiable {
     let trip: Trip
     var id: Trip { trip }
+}
+
+/// iPad: Tab-Leiste ohne Sidebar-Knopf (iOS 18+).
+private struct IPadTabBar: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) { content.tabViewStyle(.tabBarOnly) } else { content }
+    }
 }

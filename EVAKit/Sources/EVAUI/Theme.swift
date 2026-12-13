@@ -24,6 +24,29 @@ public enum PWA {
     public static let skeleton = dyn(0xE5E7EB, 0x3C3C3F)        // gray-200
 }
 
+private struct SidebarLayoutKey: EnvironmentKey { static let defaultValue = false }
+
+public extension View {
+    /// Zentrierte, lesbare Spalte (nur im iPad-Layout begrenzt).
+    func readableColumn(_ width: CGFloat = 640) -> some View { modifier(ReadableColumn(width: width)) }
+}
+
+private struct ReadableColumn: ViewModifier {
+    let width: CGFloat
+    @Environment(\.sidebarLayout) private var sidebar
+    func body(content: Content) -> some View {
+        content.frame(maxWidth: sidebar ? width : .infinity).frame(maxWidth: .infinity)
+    }
+}
+
+public extension EnvironmentValues {
+    /// iPad mit Sidebar (breite Size Class): keine schwebende Tab-Bar, grössere Ränder.
+    var sidebarLayout: Bool {
+        get { self[SidebarLayoutKey.self] }
+        set { self[SidebarLayoutKey.self] = newValue }
+    }
+}
+
 #if canImport(UIKit) && !os(watchOS)
 extension UIColor {
     convenience init(hex v: UInt32) {

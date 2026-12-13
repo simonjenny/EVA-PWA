@@ -96,13 +96,18 @@ struct DisruptionEnvelope: Decodable {
                 description: firstNonEmpty(props?.additionalContent, c.lenientString(.content)),
                 cause: props?.genericParams?["AlertCause"]?.string ?? "",
                 validFrom: span?.from, validTo: span?.to,
-                affectedLines: lines.compactMap { firstNonEmpty($0.number, $0.name).nilIfEmpty },
-                affectedStops: stops.compactMap { $0.name?.nilIfEmpty })
+                affectedLines: lines.compactMap { firstNonEmpty($0.number, $0.name).nilIfEmpty }.unique(),
+                affectedStops: stops.compactMap { $0.name?.nilIfEmpty }.unique())
         }
     }
 }
 
 private extension String { var nilIfEmpty: String? { isEmpty ? nil : self } }
+
+/// Doppelte entfernen, Reihenfolge behalten (EFA liefert Linien je Richtung mehrfach).
+private extension Array where Element: Hashable {
+    func unique() -> [Element] { var seen = Set<Element>(); return filter { seen.insert($0).inserted } }
+}
 
 extension EFAClient {
     public static let disruptionsURL = URL(string: "https://ems.ivi.bvb.ch/addinfo/nvbw/bvb_homepage_device")!

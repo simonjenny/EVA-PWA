@@ -28,6 +28,7 @@ struct AssistantView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 PageHeader("ÖV-Assistent").padding(.horizontal, 20).padding(.bottom, 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .readableColumn(720)
             }
             .toolbar(.hidden, for: .navigationBar)
             .pwaPage()
@@ -61,6 +62,7 @@ struct AssistantView: View {
                     }
                 }
                 .padding(.horizontal, 20).padding(.vertical, 12)
+                .readableColumn(720)
             }
             .scrollDismissesKeyboard(.immediately)
             .simultaneousGesture(TapGesture().onEnded { focused = false })
@@ -74,6 +76,7 @@ struct AssistantView: View {
                 if focused && input.isEmpty && !loading { suggestionRow }
                 inputBar
             }
+            .readableColumn(720)
         }
     }
 

@@ -17,6 +17,10 @@ struct HomeView: View {
     // Launch-Argument `-map YES` öffnet die Karte (für Screenshots).
     @State private var showMap = UserDefaults.standard.bool(forKey: "map")
     @State private var shownDisruption: Disruption?
+    /// Karte dauerhaft neben der Liste (iPad); dann entfällt der Karten-Button.
+    @State private var split = false
+    /// Zuletzt angetippte Haltestelle: die Karte zoomt darauf.
+    @State private var focus: Stop?
 
     /// Ändert sich eines davon, startet der Refresh-Loop neu (sofortiger Abruf).
     private struct RefreshKey: Hashable {
@@ -46,6 +50,7 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
+            paned {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     PageHeader("Abfahrten") {
@@ -55,26 +60,26 @@ struct HomeView: View {
                                 .font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
                                 .accessibilityLabel(Text("Zuletzt aktualisiert: \(t.formatted(date: .omitted, time: .shortened))"))
                         }
-                        Button { showMap = true } label: {
-                            Image(systemName: "map").font(.system(size: 20)).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                        if !split {
+                            Button { showMap = true } label: {
+                                Image(systemName: "map").font(.system(size: 20)).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                            }
+                            .accessibilityLabel(Text("Karte"))
                         }
-                        .accessibilityLabel(Text("Karte"))
                     }
                     statusLines
                     if nearby.stop == nil, !nearby.resolved, location.status == .ok {
                         SkeletonRows(count: 2).padding(12).pwaCard()
                     }
-                    if let near = nearby.stop {
-                        NearbyCardView(
-                            board: nearby, stop: near,
-                            distanceKm: location.coordinate.flatMap { c in
-                                near.lat.flatMap { la in near.lon.map { Geo.haversineKm(c.lat, c.lon, la, $0) } }
-                            },
-                            onToggle: { Task { await nearby.toggle(maxDepartures: settings.maxDepartures) } })
-                    }
-                    if settings.stops.isEmpty {
-                        emptyState
-                    } else {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        if let near = nearby.stop {
+                            NearbyCardView(
+                                board: nearby, stop: near,
+                                distanceKm: location.coordinate.flatMap { c in
+                                    near.lat.flatMap { la in near.lon.map { Geo.haversineKm(c.lat, c.lon, la, $0) } }
+                                },
+                                onToggle: { Task { await nearby.toggle(maxDepartures: settings.maxDepartures) } })
+                        }
                         ForEach(Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude)) { stop in
                             let disruption = alert(for: stop)
                             StopCardView(
@@ -86,11 +91,15 @@ struct HomeView: View {
                                 onToggle: { toggle(stop) })
                         }
                     }
+                    if settings.stops.isEmpty { emptyState }
                 }
-                .padding(.horizontal, 16).padding(.bottom, 110) // Platz für die schwebende Tab-Bar
+                // Platz für die schwebende Tab-Bar; auf dem iPad eine mittige Spalte.
+                .padding(.horizontal, 16).padding(.bottom, 110)
+                .readableColumn(640)
             }
             // Eigene Task: SwiftUI bricht .refreshable bei Neuaufbau der View ab, das ergäbe einen falschen Verbindungsfehler.
             .refreshable { await Task { await refresh() }.value }
+            }
             .sheet(isPresented: $showMap) { StopsMapView(board: board) }
             .sheet(item: $shownDisruption) { DisruptionSheet(disruption: $0) }
             .toolbar(.hidden, for: .navigationBar)
@@ -104,6 +113,29 @@ struct HomeView: View {
             .onChange(of: scenePhase, initial: true) { _, phase in
                 if phase == .active { location.start() } else { location.stop() }
             }
+        }
+    }
+
+    /// iPad quer: links die Haltestellen, rechts die Karte dauerhaft (zwei verschiedene Inhalte, kein doppeltes Raster).
+    private func paned<C: View>(@ViewBuilder _ list: () -> C) -> some View {
+        let content = list()
+        return GeometryReader { geo in
+            let wide = UIDevice.current.userInterfaceIdiom == .pad && geo.size.width > 700
+            Group {
+                if wide {
+                    HStack(spacing: 0) {
+                        content.frame(width: geo.size.width > geo.size.height ? 380 : min(480, geo.size.width * 0.5))
+                        StopsMapView(board: board, embedded: true, focus: focus)
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.primary.opacity(0.08), lineWidth: 0.5))
+                            .padding(.trailing, 16).padding(.top, 8).padding(.bottom, 16)
+                            .ignoresSafeArea(edges: .bottom)
+                    }
+                } else {
+                    content
+                }
+            }
+            .onChange(of: wide, initial: true) { _, w in split = w }
         }
     }
 
@@ -146,6 +178,7 @@ struct HomeView: View {
     }
 
     private func toggle(_ stop: Stop) {
+        focus = stop
         if expanded.remove(stop.id) == nil {
             expanded.insert(stop.id)
             Task { await board.fetchAll(stop, maxDepartures: settings.maxDepartures) }

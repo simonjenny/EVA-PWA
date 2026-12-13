@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import Observation
 
 /// „In deiner Nähe“ (Port der nearbyStop-Logik aus HomeView.vue): nächste Haltestelle zum Standort,
@@ -21,9 +22,17 @@ public final class NearbyBoard {
         guard let lat, let lon else { stop = nil; return }
         defer { resolved = true }
         do {
-            // Nächste Haltestelle, die noch nicht konfiguriert ist (die PWA zeigt sonst nichts an).
-            guard let nearest = try await client.findNearestStops(lat: lat, lon: lon)
-                .first(where: { p in !configured.contains { $0.stopId == p.id } }) else { stop = nil; return }
+            // Effektiv nächste Haltestelle; ist eine definierte näher (oder dieselbe), wird sie ausgeblendet.
+            let here = CLLocation(latitude: lat, longitude: lon)
+            func dist(_ la: Double?, _ lo: Double?) -> Double {
+                guard let la, let lo else { return .infinity }
+                return here.distance(from: CLLocation(latitude: la, longitude: lo))
+            }
+            let found = try await client.findNearestStops(lat: lat, lon: lon)
+            guard let nearest = found.min(by: { dist($0.lat, $0.lon) < dist($1.lat, $1.lon) }),
+                  !configured.contains(where: { $0.stopId == nearest.id }),
+                  !configured.contains(where: { dist($0.lat, $0.lon) < dist(nearest.lat, nearest.lon) })
+            else { stop = nil; return }
             stop = nearest
             if expanded { await fetchDepartures(maxDepartures: maxDepartures) }
         } catch {
