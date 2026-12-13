@@ -21,6 +21,11 @@ struct RootView: View {
     @State private var sharedTrip: SharedTrip?
     @AppStorage("onboarded-v1") private var onboarded = false
     @State private var showOnboarding = false
+    @Environment(\.verticalSizeClass) private var verticalSize
+
+    private var showMonitor: Bool {
+        settings.monitorEnabled && verticalSize == .compact && UIDevice.current.userInterfaceIdiom == .phone
+    }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -38,7 +43,13 @@ struct RootView: View {
                 .tag(AppTab.settings)
         }
         .tint(PWA.blue)
-        .frame(maxWidth: 700) // iPad: lesbare Breite
+        .frame(maxWidth: showMonitor ? .infinity : 700) // iPad: lesbare Breite, Monitor: volle Breite
+        // iPhone im Querformat (vertikal compact): Vollbild-Monitor über allem.
+        // ponytail: gilt für alle Tabs; Planer/Assistent im Querformat sind damit verdeckt.
+        .overlay {
+            if showMonitor { MonitorView().transition(.opacity) }
+        }
+        .animation(.easeInOut(duration: 0.2), value: verticalSize)
         .task {
             // Nicht bei UI-Tests (-seedStop) und nicht, wenn schon Haltestellen existieren.
             if !onboarded { if settings.stops.isEmpty { showOnboarding = true } else { onboarded = true } }

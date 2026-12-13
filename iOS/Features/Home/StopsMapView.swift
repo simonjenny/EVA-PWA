@@ -174,7 +174,7 @@ private struct StopMapLabel: View {
                         Text(g.departure.servingLine?.direction ?? "")
                             .font(.system(size: 12)).foregroundStyle(PWA.secondary).lineLimit(1)
                         Spacer(minLength: 4)
-                        Text(Countdown.label(m)).font(.system(size: 13, weight: .bold)).monospacedDigit()
+                        Text(Countdown.label(m, departure: g.departure.departureDate)).font(.system(size: 13, weight: .bold)).monospacedDigit()
                             .foregroundStyle(m.map { $0 <= 1 ? Color.red : $0 <= 4 ? .orange : PWA.label } ?? PWA.secondary)
                     }
                 }

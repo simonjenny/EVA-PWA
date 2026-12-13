@@ -67,7 +67,7 @@ public struct CountdownPill: View {
         let muted = secondary || u == .unknown || unreachable
         // Farbe nur mit Bedeutung: normal = Standardtext, bald = orange, jetzt = rot, Folgezeit = grau.
         let tint: Color = muted ? PWA.secondary : (u == .imminent ? .red : u == .soon ? .orange : PWA.label)
-        Text(showClock && (minutes ?? 0) > 0 && clock != nil ? clock!.formatted(date: .omitted, time: .shortened) : Countdown.label(minutes))
+        Text(showClock && (minutes ?? 0) > 0 && clock != nil ? clock!.formatted(date: .omitted, time: .shortened) : Countdown.label(minutes, departure: clock))
             .font(.system(size: secondary ? 13 : 16, weight: secondary ? .medium : .bold)).monospacedDigit()
             .foregroundStyle(tint)
             .strikethrough(unreachable)

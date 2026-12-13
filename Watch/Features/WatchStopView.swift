@@ -24,7 +24,7 @@ struct WatchStopView: View {
                         LineBadge(g.departure.servingLine, minWidth: 34).font(.caption)
                         Text(g.departure.servingLine?.direction ?? "").font(.footnote).lineLimit(2)
                         Spacer(minLength: 2)
-                        Text(Countdown.label(m)).font(.footnote.bold()).monospacedDigit()
+                        Text(Countdown.label(m, departure: g.departure.departureDate, now: ctx.date)).font(.footnote.bold()).monospacedDigit()
                             .foregroundStyle(Countdown.urgency(m).color)
                     }
                     .accessibilityElement(children: .ignore)

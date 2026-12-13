@@ -164,7 +164,10 @@ final class CountdownTests: XCTestCase {
         XCTAssertTrue(Countdown.urgency(2) == .soon)
         XCTAssertTrue(Countdown.urgency(4) == .soon)
         XCTAssertTrue(Countdown.urgency(5) == .normal)
-        XCTAssertTrue([nil, 0, -1, 1, 7].map(Countdown.label) == ["—", "Jetzt", "Jetzt", "1 min", "7 min"])
+        XCTAssertTrue([nil, 0, -1, 1, 7].map { Countdown.label($0) } == ["—", "Jetzt", "Jetzt", "1 min", "7 min"])
+        XCTAssertTrue(Countdown.label(60) == "60 min")
+        let dep = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(Countdown.label(61, departure: dep) == dep.formatted(date: .omitted, time: .shortened))
     }
 
     func test_sortedPutsUnknownLast() {

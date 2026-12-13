@@ -80,10 +80,17 @@ public struct SettingsData: Codable, Equatable, Sendable {
     public var appearance: Appearance = .system
     /// Abfahrten als Uhrzeit statt «in N min».
     public var showClock: Bool = false
+    /// Vollbild-Abfahrtsmonitor im Querformat.
+    public var monitorEnabled: Bool = true
+    /// Interne `Stop.id` des Monitors; `nil` = nächstgelegene Haltestelle.
+    public var monitorStopID: String?
+    /// Farben des Monitors als Hex (RGB).
+    public var monitorBackground: String = "000000"
+    public var monitorText: String = "FFFFFF"
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, savedRoutes, refreshInterval, maxDepartures, appearance, showClock }
+    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, savedRoutes, refreshInterval, maxDepartures, appearance, showClock, monitorEnabled, monitorStopID, monitorBackground, monitorText }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -96,6 +103,10 @@ public struct SettingsData: Codable, Equatable, Sendable {
         maxDepartures = Self.maxDeparturesRange.contains(m) ? m : 5
         appearance = try c.decodeIfPresent(Appearance.self, forKey: .appearance) ?? .system
         showClock = try c.decodeIfPresent(Bool.self, forKey: .showClock) ?? false
+        monitorEnabled = try c.decodeIfPresent(Bool.self, forKey: .monitorEnabled) ?? true
+        monitorStopID = try c.decodeIfPresent(String.self, forKey: .monitorStopID)
+        monitorBackground = try c.decodeIfPresent(String.self, forKey: .monitorBackground) ?? "000000"
+        monitorText = try c.decodeIfPresent(String.self, forKey: .monitorText) ?? "FFFFFF"
     }
 }
 
@@ -159,6 +170,22 @@ public final class SettingsStore {
     public var showClock: Bool {
         get { data.showClock }
         set { data.showClock = newValue }
+    }
+    public var monitorEnabled: Bool {
+        get { data.monitorEnabled }
+        set { data.monitorEnabled = newValue }
+    }
+    public var monitorStopID: String? {
+        get { data.monitorStopID }
+        set { data.monitorStopID = newValue }
+    }
+    public var monitorBackground: String {
+        get { data.monitorBackground }
+        set { data.monitorBackground = newValue }
+    }
+    public var monitorText: String {
+        get { data.monitorText }
+        set { data.monitorText = newValue }
     }
     public var appearance: Appearance {
         get { data.appearance }

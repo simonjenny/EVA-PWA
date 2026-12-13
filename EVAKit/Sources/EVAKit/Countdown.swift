@@ -27,10 +27,15 @@ public enum Countdown {
         return .normal
     }
 
-    /// "—", "Jetzt", "1 min", "N min"
-    public static func label(_ minutes: Int?) -> String {
+    /// "—", "Jetzt", "1 min", "N min"; ab > 60 min die Uhrzeit ("14:32").
+    /// `departure`: echte Abfahrtszeit; ohne sie wird sie aus `now + minutes` abgeleitet (±1 min genau).
+    public static func label(_ minutes: Int?, departure: Date? = nil, now: Date = Date()) -> String {
         guard let m = minutes else { return "—" }
         if m <= 0 { return String(localized: "Jetzt") }
+        if m > 60 {
+            let t = departure ?? now.addingTimeInterval(TimeInterval(m * 60))
+            return t.formatted(date: .omitted, time: .shortened)
+        }
         return String(localized: "\(m) min")
     }
 

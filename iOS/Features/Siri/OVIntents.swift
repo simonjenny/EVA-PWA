@@ -72,7 +72,7 @@ private struct DeparturesSnippet: View {
                     LineBadge(line: d.line, style: d.style, minWidth: 44)
                     Text(d.direction).lineLimit(1)
                     Spacer()
-                    Text(Countdown.label(m)).bold().foregroundStyle(Countdown.urgency(m).color)
+                    Text(Countdown.label(m, departure: d.date)).bold().foregroundStyle(Countdown.urgency(m).color)
                 }
             }
         }.padding()

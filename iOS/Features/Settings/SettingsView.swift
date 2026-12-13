@@ -2,117 +2,297 @@ import EVAKit
 import EVAUI
 import SwiftUI
 
-/// Einstellungen (Port von SettingsView.vue): Abschnitte als weisse Karten.
+/// Einstellungen: Übersicht mit Gruppen wie in der iOS-Einstellungen-App, Details auf Unterseiten.
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(\.colorScheme) private var scheme
     @State private var showExport = false
     @State private var showImport = false
 
+    private enum Page: Hashable { case departures, monitor, planner, assistant }
+
     var body: some View {
         @Bindable var settings = settings
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    PageHeader("Einstellungen").padding(.bottom, 12)
+                VStack(alignment: .leading, spacing: 24) {
+                    PageHeader("Einstellungen")
 
-                    SectionLabel("Allgemein")
                     SettingsCard {
-                        Toggle("Dark Mode", isOn: Binding(
-                            get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
-                            set: { settings.appearance = $0 ? .dark : .light }))
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
-                            .padding(.horizontal, 16).frame(minHeight: 56)
-                    }
-                    .padding(.bottom, 12)
-
-                    SectionLabel("ÖV-Assistent")
-                    AssistantSettingsCard().padding(.bottom, 12)
-
-                    SectionLabel("Reiseplaner")
-                    SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
-                        if let home = settings.homeStop {
-                            HStack(spacing: 12) {
-                                Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
-                                    Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
-                                }
-                                Spacer(minLength: 0)
-                                Button("Entfernen") { settings.setHomeStop(nil) }
-                                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
-                            }
-                            .padding(.horizontal, 16).padding(.vertical, 8)
-                        } else {
-                            StopSearchView(placeholder: "Heimhaltestelle suchen…", onSelect: { r in
-                                settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
-                            }, maxResults: 5)
+                        HStack(spacing: 12) {
+                            IconTile("moon.fill", .indigo)
+                            Toggle("Dark Mode", isOn: Binding(
+                                get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
+                                set: { settings.appearance = $0 ? .dark : .light }))
+                                .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
                         }
+                        .padding(.horizontal, 16).frame(minHeight: 52)
                     }
-                    .padding(.bottom, 12)
 
-                    SectionLabel("Abfahrten")
-                    SettingsCard("Automatisch aktualisieren", footer: "Lege fest, wie oft die Abfahrtszeiten im Hintergrund aktualisiert werden. Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku.") {
-                        ChoiceRow(options: SettingsData.refreshChoices, selection: $settings.refreshInterval) {
-                            $0 >= 60 ? "\($0 / 60) min" : "\($0) s"
-                        }
-                    }
                     SettingsCard {
-                        Toggle("Uhrzeit statt Minuten", isOn: $settings.showClock)
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
-                            .padding(.horizontal, 16).frame(minHeight: 56)
-                    }
-                    SettingsCard("Maximale Abfahrten", footer: "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe.") {
-                        ChoiceRow(options: SettingsData.maxDepartureChoices, selection: $settings.maxDepartures) { "\($0)" }
-                    }
-                    SettingsCard("Haltestelle hinzufügen") {
-                        StopSearchView(placeholder: "Haltestelle suchen…") { r in
-                            settings.addStop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon)
-                        }
-                    }
-                    ForEach(settings.stops) { StopConfigCard(stopID: $0.id) }
-                    if settings.stops.isEmpty {
-                        Text("Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen.")
-                            .font(.system(size: 14)).foregroundStyle(PWA.secondary)
-                            .frame(maxWidth: .infinity).padding(.top, 4)
+                        hubRow(.departures, "clock.fill", PWA.blue, "Abfahrten",
+                               detail: settings.stops.isEmpty ? nil : "\(settings.stops.count)")
+                        hubDivider
+                        hubRow(.monitor, "rectangle.landscape.rotate", .orange, "Abfahrtsmonitor",
+                               detail: settings.monitorEnabled ? String(localized: "Ein") : String(localized: "Aus"))
+                        hubDivider
+                        hubRow(.planner, "arrow.triangle.turn.up.right.diamond.fill", .green, "Reiseplaner",
+                               detail: settings.homeStop?.stopName)
                     }
 
-                    SectionLabel("Daten").padding(.top, 12)
                     SettingsCard {
-                        actionRow("qrcode", "QR-Code exportieren", "Auf einem anderen Gerät scannen oder URL kopieren") { showExport = true }
-                        Divider().overlay(PWA.separator.opacity(0.4))
-                        actionRow("square.and.arrow.down", "Einstellungen importieren", "Export-URL oder Code einfügen") { showImport = true }
+                        hubRow(.assistant, "sparkles", .purple, "ÖV-Assistent", detail: nil)
+                    }
+
+                    SettingsCard {
+                        actionRow("qrcode", .gray, "QR-Code exportieren") { showExport = true }
+                        hubDivider
+                        actionRow("square.and.arrow.down", .gray, "Einstellungen importieren") { showImport = true }
                     }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 32)
             }
-            .scrollDismissesKeyboard(.interactively)
             .toolbar(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+            .pwaPage()
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .departures: DeparturesSettingsPage()
+                case .monitor: MonitorSettingsPage()
+                case .planner: PlannerSettingsPage()
+                case .assistant: AssistantSettingsPage()
                 }
             }
-            .pwaPage()
             .sheet(isPresented: $showExport) { ExportSheet() }
             .sheet(isPresented: $showImport) { ImportSheet() }
         }
     }
 
-    private func actionRow(_ symbol: String, _ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private var hubDivider: some View { Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 58) }
+
+    private func hubRow(_ page: Page, _ symbol: String, _ tint: Color, _ title: LocalizedStringKey, detail: String?) -> some View {
+        NavigationLink(value: page) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(PWA.blue).frame(width: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
-                    Text(subtitle).font(.system(size: 13.6)).foregroundStyle(PWA.secondary).multilineTextAlignment(.leading)
+                IconTile(symbol, tint)
+                Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                Spacer(minLength: 8)
+                if let detail {
+                    Text(detail).font(.system(size: 15)).foregroundStyle(PWA.secondary).lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(PWA.secondary.opacity(0.6))
             }
-            .padding(.horizontal, 16).padding(.vertical, 14).frame(minHeight: 44).contentShape(Rectangle())
+            .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    private func actionRow(_ symbol: String, _ tint: Color, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                IconTile(symbol, tint)
+                Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Farbige Symbolkachel wie in den iOS-Einstellungen.
+private struct IconTile: View {
+    let symbol: String
+    let tint: Color
+    init(_ symbol: String, _ tint: Color) { self.symbol = symbol; self.tint = tint }
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+            .frame(width: 30, height: 30)
+            .background(tint.gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Unterseite: native Titelleiste mit Zurück-Taste, gleiche Karten wie zuvor.
+private struct SettingsPage<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) { content }
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+            }
+        }
+        .pwaPage()
+    }
+}
+
+private struct DeparturesSettingsPage: View {
+    @Environment(SettingsStore.self) private var settings
+    var body: some View {
+        @Bindable var settings = settings
+        SettingsPage(title: "Abfahrten") {
+            SettingsCard("Automatisch aktualisieren", footer: "Lege fest, wie oft die Abfahrtszeiten im Hintergrund aktualisiert werden. Kürzere Intervalle zeigen aktuellere Daten, verbrauchen aber mehr Akku.") {
+                ChoiceRow(options: SettingsData.refreshChoices, selection: $settings.refreshInterval) {
+                    $0 >= 60 ? "\($0 / 60) min" : "\($0) s"
+                }
+            }
+            SettingsCard {
+                Toggle("Uhrzeit statt Minuten", isOn: $settings.showClock)
+                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                    .padding(.horizontal, 16).frame(minHeight: 56)
+            }
+            SettingsCard("Maximale Abfahrten", footer: "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe.") {
+                ChoiceRow(options: SettingsData.maxDepartureChoices, selection: $settings.maxDepartures) { "\($0)" }
+            }
+            SettingsCard("Haltestelle hinzufügen") {
+                StopSearchView(placeholder: "Haltestelle suchen…") { r in
+                    settings.addStop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon)
+                }
+            }
+            ForEach(settings.stops) { StopConfigCard(stopID: $0.id) }
+            if settings.stops.isEmpty {
+                Text("Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen.")
+                    .font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    .frame(maxWidth: .infinity).padding(.top, 4)
+            }
+        }
+    }
+}
+
+private struct MonitorSettingsPage: View {
+    @Environment(SettingsStore.self) private var settings
+    var body: some View {
+        @Bindable var settings = settings
+        SettingsPage(title: "Abfahrtsmonitor") {
+            SettingsCard(footer: "Dreh das iPhone ins Querformat, um die Abfahrten gross und bildschirmfüllend zu sehen. Linien und Richtungen stammen aus den Filtern der gewählten Haltestelle.") {
+                Toggle("Im Querformat anzeigen", isOn: $settings.monitorEnabled)
+                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                    .padding(.horizontal, 16).frame(minHeight: 56)
+            }
+            if settings.monitorEnabled {
+                SettingsCard {
+                    HStack {
+                        Text("Haltestelle").font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                        Spacer(minLength: 8)
+                        Picker("Haltestelle", selection: $settings.monitorStopID) {
+                            Text("Nächstgelegene").tag(String?.none)
+                            ForEach(settings.stops) { Text($0.stopName).tag(String?.some($0.id)) }
+                        }
+                        .labelsHidden().tint(PWA.blue)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 56)
+                }
+                SectionLabel("Vorschau").padding(.top, 8)
+                MonitorPreview(background: Color(hex: settings.monitorBackground), text: Color(hex: settings.monitorText))
+                SettingsCard {
+                    ColorPicker("Hintergrund", selection: color(\.monitorBackground), supportsOpacity: false)
+                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                        .padding(.horizontal, 16).frame(minHeight: 56)
+                    Divider().overlay(PWA.separator.opacity(0.4))
+                    ColorPicker("Schrift", selection: color(\.monitorText), supportsOpacity: false)
+                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                        .padding(.horizontal, 16).frame(minHeight: 56)
+                    if settings.monitorBackground != "000000" || settings.monitorText != "FFFFFF" {
+                        Divider().overlay(PWA.separator.opacity(0.4))
+                        Button("Farben zurücksetzen") {
+                            settings.monitorBackground = "000000"; settings.monitorText = "FFFFFF"
+                        }
+                        .font(.system(size: 15.2, weight: .medium)).tint(PWA.blue)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16).frame(minHeight: 56)
+                    }
+                }
+            }
+        }
+    }
+
+    private func color(_ key: ReferenceWritableKeyPath<SettingsStore, String>) -> Binding<Color> {
+        Binding(get: { Color(hex: settings[keyPath: key]) }, set: { settings[keyPath: key] = $0.hexString })
+    }
+}
+
+/// Verkleinerte Momentaufnahme des Querformat-Monitors mit Beispieldaten.
+private struct MonitorPreview: View {
+    let background: Color
+    let text: Color
+
+    private let rows: [(line: String, mot: Int, dir: String, time: String, tone: Int)] = [
+        ("10", 4, "Dornach Bahnhof", "Jetzt", 2),
+        ("11", 4, "Aesch", "3", 1),
+        ("S3", 0, "Olten", "8", 0),
+        ("49", 4, "Bachgraben", "14", 0),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Basel SBB").font(.system(size: 14, weight: .semibold))
+                Spacer()
+                Text("12:01").font(.system(size: 14, weight: .medium)).monospacedDigit().foregroundStyle(text.opacity(0.6))
+            }
+            .padding(.horizontal, 16).frame(height: 34)
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                Rectangle().fill(text.opacity(0.14)).frame(height: 0.5)
+                HStack(spacing: 10) {
+                    LineBadge(line: r.line, style: LineStyle.style(number: r.line, motType: r.mot), minWidth: 34)
+                        .dynamicTypeSize(...DynamicTypeSize.large)
+                    Text(r.dir).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    Spacer(minLength: 8)
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(LocalizedStringKey(r.time)).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                        if r.time != "Jetzt" { Text("min").font(.system(size: 11, weight: .medium)).foregroundStyle(text.opacity(0.6)) }
+                    }
+                    .foregroundStyle(r.tone == 2 ? .red : r.tone == 1 ? .orange : text)
+                }
+                .padding(.horizontal, 16).frame(maxHeight: .infinity)
+            }
+        }
+        .foregroundStyle(text)
+        .frame(height: 190)
+        .background(background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(PWA.separator.opacity(0.5), lineWidth: 0.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Vorschau des Abfahrtsmonitors"))
+    }
+}
+
+private struct PlannerSettingsPage: View {
+    @Environment(SettingsStore.self) private var settings
+    var body: some View {
+        SettingsPage(title: "Reiseplaner") {
+            SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
+                if let home = settings.homeStop {
+                    HStack(spacing: 12) {
+                        Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
+                            Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Button("Entfernen") { settings.setHomeStop(nil) }
+                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                } else {
+                    StopSearchView(placeholder: "Heimhaltestelle suchen…", onSelect: { r in
+                        settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
+                    }, maxResults: 5)
+                }
+            }
+        }
+    }
+}
+
+private struct AssistantSettingsPage: View {
+    var body: some View {
+        SettingsPage(title: "ÖV-Assistent") { AssistantSettingsCard() }
     }
 }
 
