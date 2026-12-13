@@ -9,7 +9,7 @@ struct SettingsView: View {
     @State private var showExport = false
     @State private var showImport = false
 
-    private enum Page: Hashable { case departures, monitor, planner, assistant }
+    private enum Page: Hashable { case departures, monitor, assistant }
 
     var body: some View {
         @Bindable var settings = settings
@@ -29,15 +29,14 @@ struct SettingsView: View {
                         .padding(.horizontal, 16).frame(minHeight: 52)
                     }
 
+                    HomeStopCard()
+
                     SettingsCard {
                         hubRow(.departures, "clock.fill", PWA.blue, "Abfahrten",
                                detail: settings.stops.isEmpty ? nil : "\(settings.stops.count)")
                         hubDivider
                         hubRow(.monitor, "rectangle.landscape.rotate", .orange, "Abfahrtsmonitor",
                                detail: settings.monitorEnabled ? String(localized: "Ein") : String(localized: "Aus"))
-                        hubDivider
-                        hubRow(.planner, "arrow.triangle.turn.up.right.diamond.fill", .green, "Reiseplaner",
-                               detail: settings.homeStop?.stopName)
                     }
 
                     SettingsCard {
@@ -52,13 +51,19 @@ struct SettingsView: View {
                 }
                 .padding(.horizontal, 16).padding(.bottom, 32)
             }
+            .scrollDismissesKeyboard(.interactively)
             .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                }
+            }
             .pwaPage()
             .navigationDestination(for: Page.self) { page in
                 switch page {
                 case .departures: DeparturesSettingsPage()
                 case .monitor: MonitorSettingsPage()
-                case .planner: PlannerSettingsPage()
                 case .assistant: AssistantSettingsPage()
                 }
             }
@@ -263,28 +268,26 @@ private struct MonitorPreview: View {
     }
 }
 
-private struct PlannerSettingsPage: View {
+private struct HomeStopCard: View {
     @Environment(SettingsStore.self) private var settings
     var body: some View {
-        SettingsPage(title: "Reiseplaner") {
-            SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
-                if let home = settings.homeStop {
-                    HStack(spacing: 12) {
-                        Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
-                            Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
-                        }
-                        Spacer(minLength: 0)
-                        Button("Entfernen") { settings.setHomeStop(nil) }
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
+        SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
+            if let home = settings.homeStop {
+                HStack(spacing: 12) {
+                    Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 8)
-                } else {
-                    StopSearchView(placeholder: "Heimhaltestelle suchen…", onSelect: { r in
-                        settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
-                    }, maxResults: 5)
+                    Spacer(minLength: 0)
+                    Button("Entfernen") { settings.setHomeStop(nil) }
+                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
                 }
+                .padding(.horizontal, 16).padding(.vertical, 8)
+            } else {
+                StopSearchView(placeholder: "Heimhaltestelle suchen…", onSelect: { r in
+                    settings.setHomeStop(Stop(stopId: r.id, stopName: r.name, lat: r.lat, lon: r.lon))
+                }, maxResults: 5)
             }
         }
     }
