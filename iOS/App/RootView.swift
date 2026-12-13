@@ -49,7 +49,6 @@ struct RootView: View {
             GeometryReader { geo in
                 if showMonitor(geo.size) { MonitorView().transition(.opacity) }
             }
-            .ignoresSafeArea()
         }
         .animation(.easeInOut(duration: 0.2), value: verticalSize)
         .animation(.easeInOut(duration: 0.2), value: horizontalSize)

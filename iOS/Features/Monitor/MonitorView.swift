@@ -44,8 +44,10 @@ struct MonitorView: View {
                     content(now: ctx.date, rowH: rowH, rows: rows)
                 }
             }
-            .padding(.horizontal, Self.pad ? 56 : 8)
         }
+        // Safe Area (Notch/Dynamic Island, Home-Indikator) bleibt erhalten; zusätzlich Luft für die runden Ecken.
+        .padding(.horizontal, Self.pad ? 56 : 12)
+        .padding(.vertical, Self.pad ? 0 : 10)
         .background(Color(hex: settings.monitorBackground).ignoresSafeArea())
         .foregroundStyle(textColor)
         .preferredColorScheme(.dark)
