@@ -78,10 +78,10 @@ struct SettingsView: View {
                     hubRow(.assistant, "sparkles", .purple, "ÖV-Assistent", detail: nil)
                 }
 
-                SettingsCard {
-                    actionRow("qrcode", .gray, "QR-Code exportieren") { showExport = true }
+                SettingsCard(footer: "Haltestellen und Einstellungen werden über iCloud automatisch zwischen deinen Geräten mit derselben Apple-ID abgeglichen. Teilen und Importieren brauchst du für andere Personen oder die Web-App.") {
+                    actionRow("qrcode", .gray, "Haltestellen teilen") { showExport = true }
                     hubDivider
-                    actionRow("square.and.arrow.down", .gray, "Einstellungen importieren") { showImport = true }
+                    actionRow("square.and.arrow.down", .gray, "Haltestellen importieren") { showImport = true }
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 32)
@@ -506,9 +506,11 @@ struct StopConfigCard: View {
     }
 }
 
-/// Karte „ÖV-Assistent“: OpenRouter-Key, Modell, Chatverlauf.
+/// Einstellungen „ÖV-Assistent“: Status, was er kann, was er weiss, optionaler OpenRouter-Zugang, Verlauf.
 struct AssistantSettingsCard: View {
     @Environment(AssistantStore.self) private var store
+    @Environment(SettingsStore.self) private var settings
+    @Environment(LocationService.self) private var location
     var client: OpenRouterClient = .live
 
     @State private var key = ""
@@ -517,24 +519,142 @@ struct AssistantSettingsCard: View {
     @State private var loading = false
     @State private var error: String?
     @State private var confirmClear = false
+    @State private var confirmRemove = false
     @FocusState private var keyFocused: Bool
 
     private var options: [ModelInfo] {
         store.model.isEmpty || models.contains { $0.id == store.model } ? models : [ModelInfo(id: store.model, name: store.model)] + models
     }
+    private var hasKey: Bool { !store.apiKey.isEmpty }
+    private var onDevice: Bool { AssistantAgent.onDeviceAvailable }
 
     var body: some View {
-        SettingsCard("OpenRouter API Key", footer: "Der Assistent nutzt OpenRouter (openrouter.ai) mit deinem eigenen API Key. Der Key liegt im Schlüsselbund dieses iPhones; Chat-Nachrichten werden an OpenRouter gesendet. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
+        statusCard
+        abilitiesCard
+        contextCard
+        openRouterCard
+        historyCard
+    }
+
+    // MARK: Status
+
+    private var statusCard: some View {
+        let (symbol, tint, title, detail): (String, Color, String, String) = {
+            if store.isConfigured {
+                return ("cloud.fill", .blue, String(localized: "OpenRouter"),
+                        String(localized: "Deine Fragen gehen an OpenRouter und das Modell «\(store.model)». Das ist leistungsfähiger als das Gerätemodell."))
+            }
+            if onDevice {
+                return ("sparkles", .purple, String(localized: "Apple Intelligence"),
+                        String(localized: "Läuft direkt auf diesem iPhone. Kein Konto, kein Key, deine Fragen verlassen das Gerät nicht. Das Modell ist klein – bei schwierigen Fragen hilft OpenRouter weiter unten."))
+            }
+            return ("exclamationmark.triangle.fill", .orange, String(localized: "Nicht eingerichtet"),
+                    String(localized: "Auf diesem Gerät ist Apple Intelligence nicht verfügbar. Richte unten einen OpenRouter-Zugang ein, um den Assistenten zu nutzen."))
+        }()
+        return SettingsCard("Wer antwortet?") {
+            HStack(alignment: .top, spacing: 12) {
+                IconTile(symbol, tint)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.label)
+                    Text(detail).font(.system(size: 14)).foregroundStyle(PWA.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(16)
+        }
+    }
+
+    // MARK: Fähigkeiten
+
+    private var abilitiesCard: some View {
+        SettingsCard("Das kann er", footer: "Häufige Fragen wie Abfahrten, Störungen und der Heimweg beantwortet der Assistent direkt, ohne Sprachmodell – schnell und zuverlässig. Alles andere übernimmt das Modell.") {
+            ForEach(Array(examples.enumerated()), id: \.offset) { i, ex in
+                if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 56) }
+                HStack(spacing: 12) {
+                    IconTile(ex.0, ex.1)
+                    Text(ex.2).font(.system(size: 15)).foregroundStyle(PWA.label)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 16).frame(minHeight: 48)
+            }
+        }
+    }
+
+    private var examples: [(String, Color, String)] {[
+        ("location.fill", .blue, String(localized: "«Abfahrten bei mir in der Nähe»")),
+        ("house.fill", .green, String(localized: "«Wie komme ich nach Hause?»")),
+        ("arrow.triangle.turn.up.right.diamond.fill", .orange, String(localized: "«Von Basel SBB zum Badischen Bahnhof um 18 Uhr»")),
+        ("exclamationmark.triangle.fill", .red, String(localized: "«Gibt es Störungen?»")),
+    ]}
+
+    // MARK: Kontext
+
+    private var contextCard: some View {
+        SettingsCard("Was er über dich weiss", footer: store.shareContext
+            ? "So versteht der Assistent «hier», «nach Hause» und deine Haltestellen. Mit OpenRouter werden diese Angaben als Text an den Anbieter gesendet – deine genauen Koordinaten nie, nur der Name der nächsten Haltestelle."
+            : "Der Assistent kennt weder deinen Standort noch deine Haltestellen. «Hier» und «nach Hause» funktionieren dann nicht automatisch.") {
+            Toggle("Standort und Haltestellen nutzen", isOn: Binding(get: { store.shareContext }, set: { store.setShareContext($0) }))
+                .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                .padding(.horizontal, 16).frame(minHeight: 52)
+            if store.shareContext {
+                Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 16)
+                knowRow("location.fill", String(localized: "Standort"),
+                        location.status == .ok ? String(localized: "Aktiv") : location.status == .denied ? String(localized: "Nicht erlaubt") : String(localized: "Wird ermittelt…"),
+                        warn: location.status == .denied)
+                Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 16)
+                knowRow("house.fill", String(localized: "Zuhause"), settings.homeStop?.stopName ?? String(localized: "Nicht gesetzt"), warn: settings.homeStop == nil)
+                Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 16)
+                knowRow("star.fill", String(localized: "Gespeicherte Haltestellen"), settings.stops.isEmpty ? String(localized: "Keine") : "\(settings.stops.count)", warn: false)
+            }
+        }
+    }
+
+    private func knowRow(_ symbol: String, _ title: String, _ value: String, warn: Bool) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(PWA.secondary).frame(width: 20)
+            Text(title).font(.system(size: 15)).foregroundStyle(PWA.label)
+            Spacer(minLength: 8)
+            Text(value).font(.system(size: 15)).foregroundStyle(warn ? .orange : PWA.secondary).lineLimit(1)
+        }
+        .padding(.horizontal, 16).frame(minHeight: 44)
+    }
+
+    // MARK: OpenRouter
+
+    private var openRouterCard: some View {
+        SettingsCard("Eigenes Modell (optional)", footer: "OpenRouter (openrouter.ai) ist ein Dienst, der viele Sprachmodelle bündelt. Du brauchst dort ein Konto mit Guthaben und erstellst einen API Key. Die Nutzung kostet Geld nach Verbrauch. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
+            if hasKey {
+                HStack(spacing: 10) {
+                    Image(systemName: "key.fill").foregroundStyle(.green)
+                    Text("Key gespeichert").font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                    Text("…" + String(store.apiKey.suffix(4))).font(.system(size: 14).monospaced()).foregroundStyle(PWA.secondary)
+                    Spacer()
+                    Button("Entfernen", role: .destructive) { confirmRemove = true }
+                        .font(.system(size: 15, weight: .medium)).frame(minHeight: 44)
+                }
+                .padding(.horizontal, 16)
+                Divider().overlay(PWA.separator.opacity(0.4))
+                modelSection
+            } else {
+                keyEntry
+            }
+        }
+        .alert("API Key entfernen?", isPresented: $confirmRemove) {
+            Button("Abbrechen", role: .cancel) {}
+            Button("Entfernen", role: .destructive) { removeKey() }
+        } message: {
+            Text("Key und gewähltes Modell werden von diesem Gerät gelöscht. Der Assistent nutzt danach wieder Apple Intelligence, falls verfügbar.")
+        }
+        .onAppear { if hasKey && models.isEmpty { Task { await loadModels() } } }
+    }
+
+    private var keyEntry: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Group {
                     if reveal { TextField("sk-or-…", text: $key) } else { SecureField("sk-or-…", text: $key) }
                 }
-                .font(.system(size: 16)).focused($keyFocused).submitLabel(.done).onSubmit { keyFocused = false }.textInputAutocapitalization(.never).autocorrectionDisabled()
-                .onChange(of: key) {
-                    store.setApiKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
-                    models = []; error = nil
-                }
-                if keyFocused { Button("Fertig") { keyFocused = false }.fontWeight(.semibold).foregroundStyle(PWA.blue) }
+                .font(.system(size: 16)).focused($keyFocused).submitLabel(.done).onSubmit(saveKey)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button { reveal.toggle() } label: {
                     Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
                 }
@@ -543,38 +663,55 @@ struct AssistantSettingsCard: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .padding(12)
 
-            Divider().overlay(PWA.separator.opacity(0.4))
-            Text("Modell").font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
-                .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 12)
-            Group {
-                if loading {
-                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Modelle werden geladen…") }
-                        .foregroundStyle(PWA.secondary)
-                } else if !options.isEmpty {
-                    Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
-                        if store.model.isEmpty { Text("Modell wählen…").tag("") }
-                        ForEach(options) { Text($0.name).tag($0.id) }
-                    }
-                    .labelsHidden().pickerStyle(.menu).tint(PWA.label)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12).frame(minHeight: 44)
-                    .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                } else {
-                    HStack {
-                        Text(store.model.isEmpty ? "Kein Modell ausgewählt" : store.model).foregroundStyle(PWA.secondary).lineLimit(1)
-                        Spacer()
-                        Button("Laden") { Task { await loadModels() } }
-                            .foregroundStyle(PWA.blue).fontWeight(.medium).frame(minHeight: 44)
-                            .disabled(store.apiKey.isEmpty)
-                    }
+            Button(action: saveKey) {
+                Text("Key speichern").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent).disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+            Link(destination: URL(string: "https://openrouter.ai/keys")!) {
+                Label("Key bei OpenRouter erstellen", systemImage: "arrow.up.right.square").font(.system(size: 14))
+            }
+        }
+        .padding(16)
+    }
+
+    @ViewBuilder private var modelSection: some View {
+        Text("Modell").font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
+            .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
+        Group {
+            if loading {
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Modelle werden geladen…") }
+                    .foregroundStyle(PWA.secondary).frame(minHeight: 44)
+            } else if !options.isEmpty {
+                Picker("Modell", selection: Binding(get: { store.model }, set: { store.setModel($0) })) {
+                    if store.model.isEmpty { Text("Modell wählen…").tag("") }
+                    ForEach(options) { Text($0.name).tag($0.id) }
+                }
+                .labelsHidden().pickerStyle(.menu).tint(PWA.label)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            } else {
+                HStack {
+                    Text("Kein Modell ausgewählt").foregroundStyle(PWA.secondary)
+                    Spacer()
+                    Button("Laden") { Task { await loadModels() } }.foregroundStyle(PWA.blue).fontWeight(.medium).frame(minHeight: 44)
                 }
             }
-            .font(.system(size: 14.4)).padding(.horizontal, 12).padding(.bottom, 12)
-            if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
+        }
+        .font(.system(size: 14.4)).padding(.horizontal, 12).padding(.bottom, 12)
+        if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
+        if store.model.isEmpty && !loading && error == nil {
+            Text("Wähle ein Modell, damit der Assistent OpenRouter nutzt.").font(.system(size: 13.6)).foregroundStyle(.orange)
+                .padding(.horizontal, 16).padding(.bottom, 12)
+        }
+    }
 
-            Divider().overlay(PWA.separator.opacity(0.4))
+    // MARK: Verlauf
+
+    private var historyCard: some View {
+        SettingsCard(footer: "Der Chatverlauf (letzte 10 Nachrichten) bleibt nur auf diesem iPhone.") {
             Button { confirmClear = true } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "trash").font(.system(size: 16)).foregroundStyle(.red)
@@ -592,10 +729,21 @@ struct AssistantSettingsCard: View {
             Button("Abbrechen", role: .cancel) {}
             Button("Löschen", role: .destructive) { store.clearHistory() }
         }
-        .onAppear {
-            key = store.apiKey
-            if !key.isEmpty && models.isEmpty { Task { await loadModels() } }
-        }
+    }
+
+    // MARK: Aktionen
+
+    private func saveKey() {
+        let k = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !k.isEmpty else { return }
+        keyFocused = false; key = ""; error = nil
+        store.setApiKey(k)
+        Task { await loadModels() }
+    }
+
+    private func removeKey() {
+        store.setApiKey("")    // setzt auch das Modell zurück
+        models = []; error = nil; key = ""
     }
 
     private func loadModels() async {

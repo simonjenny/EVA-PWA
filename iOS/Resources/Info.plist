@@ -28,7 +28,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>
@@ -44,6 +44,8 @@
 			<string>Ekki</string>
 		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Eki nutzt die Kamera nur zum Scannen eines QR-Codes, um Haltestellen zu importieren.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

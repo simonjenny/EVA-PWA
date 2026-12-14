@@ -78,7 +78,7 @@ struct RootView: View {
             }
             Button("Abbrechen", role: .cancel) { pendingImport = nil }
         } message: {
-            Text("\(pendingImport?.count ?? 0) Haltestellen. Deine bisherigen Haltestellen werden ersetzt.")
+            Text("\(pendingImport?.count ?? 0) Haltestellen. Deine bisherigen Haltestellen werden ersetzt, auch auf deinen anderen Geräten (iCloud).")
         }
         .alert("Ungültiger Code oder Link", isPresented: $importFailed) { Button("OK", role: .cancel) {} }
     }

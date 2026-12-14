@@ -140,7 +140,7 @@ struct TripIntent: AppIntent {
 /// Siri fragt Start und Ziel nacheinander ab (freie Suche, auch für nicht gespeicherte Haltestellen).
 struct RouteIntent: AppIntent {
     static let title: LocalizedStringResource = "Verbindung planen"
-    static let description = IntentDescription("Verbindung von A nach B; Siri fragt beide Haltestellen ab.")
+    static let description = IntentDescription("Verbindung von A nach B; Start und Ziel werden nacheinander abgefragt.")
     @Parameter(title: "Von", requestValueDialog: "Von welcher Haltestelle?") var origin: StopOption
     @Parameter(title: "Nach", requestValueDialog: "Zu welcher Haltestelle?") var destination: StopOption
 

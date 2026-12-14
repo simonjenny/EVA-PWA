@@ -10,7 +10,7 @@ struct ExportSheet: View {
         let url = ConfigCode.exportURL(settings.stops)
         NavigationStack {
             VStack(spacing: 16) {
-                Text("Mit der Kamera-App scannen (neues Gerät) oder Link teilen und dort importieren.")
+                Text("Zum Teilen mit anderen Personen oder für die Web-App: mit der Kamera-App scannen oder den Link teilen. Eigene Geräte mit derselben Apple-ID gleichen sich automatisch über iCloud ab.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 if settings.stops.isEmpty {
                     ContentUnavailableView("Keine Haltestellen", systemImage: "qrcode")
@@ -26,7 +26,7 @@ struct ExportSheet: View {
                 Spacer()
             }
             .padding()
-            .navigationTitle("Einstellungen exportieren")
+            .navigationTitle("Haltestellen teilen")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -65,7 +65,7 @@ struct ImportSheet: View {
                     }
                     #endif
                 } footer: {
-                    Text("Export-URL oder reinen Base64-Code einfügen. Bestehende Haltestellen werden ersetzt.")
+                    Text("Export-URL oder reinen Base64-Code einfügen. Bestehende Haltestellen werden ersetzt – über iCloud auch auf deinen anderen Geräten.")
                 }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
                 Section {
@@ -74,7 +74,7 @@ struct ImportSheet: View {
                         .frame(minHeight: 44)
                 }
             }
-            .navigationTitle("Einstellungen importieren")
+            .navigationTitle("Haltestellen importieren")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

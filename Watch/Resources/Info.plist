@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Eki nutzt deinen Standort, um die nächste Haltestelle zu finden. Der Standort verlässt dein Gerät nicht.</string>
 	<key>WKApplication</key>

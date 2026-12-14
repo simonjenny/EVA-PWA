@@ -2588,6 +2588,606 @@
           }
         }
       }
+    },
+    "Haltestellen und Einstellungen werden über iCloud automatisch zwischen deinen Geräten mit derselben Apple-ID abgeglichen. Teilen und Importieren brauchst du für andere Personen oder die Web-App.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops and settings sync automatically across your devices with the same Apple ID via iCloud. Sharing and importing are for other people or the web app."
+          }
+        }
+      }
+    },
+    "Haltestellen teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share stops"
+          }
+        }
+      }
+    },
+    "Haltestellen importieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import stops"
+          }
+        }
+      }
+    },
+    "Zum Teilen mit anderen Personen oder für die Web-App: mit der Kamera-App scannen oder den Link teilen. Eigene Geräte mit derselben Apple-ID gleichen sich automatisch über iCloud ab.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For sharing with other people or the web app: scan with the Camera app or share the link. Your own devices with the same Apple ID sync automatically via iCloud."
+          }
+        }
+      }
+    },
+    "Export-URL oder reinen Base64-Code einfügen. Bestehende Haltestellen werden ersetzt – über iCloud auch auf deinen anderen Geräten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the export URL or plain Base64 code. Existing stops will be replaced – also on your other devices via iCloud."
+          }
+        }
+      }
+    },
+    "%lld Haltestellen. Deine bisherigen Haltestellen werden ersetzt, auch auf deinen anderen Geräten (iCloud).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stops. Your existing stops will be replaced, also on your other devices (iCloud)."
+          }
+        }
+      }
+    },
+    "Assistent nicht eingerichtet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant not set up"
+          }
+        }
+      }
+    },
+    "Dieses Gerät kann den Assistenten nicht selbst ausführen (Apple Intelligence fehlt oder ist aus). Du kannst stattdessen einen eigenen OpenRouter-Zugang einrichten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can't run the assistant itself (Apple Intelligence is missing or off). You can set up your own OpenRouter access instead."
+          }
+        }
+      }
+    },
+    "Assistent einrichten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up assistant"
+          }
+        }
+      }
+    },
+    "Abfahrten, Verbindungen und Störungen – auch mit «hier» und «nach Hause».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departures, connections and disruptions – including \"here\" and \"home\"."
+          }
+        }
+      }
+    },
+    "Abfahrten bei mir in der Nähe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departures near me"
+          }
+        }
+      }
+    },
+    "Abfahrten %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departures %@"
+          }
+        }
+      }
+    },
+    "Wie komme ich von Basel SBB zum Badischen Bahnhof?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I get from Basel SBB to Badischer Bahnhof?"
+          }
+        }
+      }
+    },
+    "Standort und Haltestellen werden nicht an den Assistenten weitergegeben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location and stops are not shared with the assistant."
+          }
+        }
+      }
+    },
+    "Standort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location"
+          }
+        }
+      }
+    },
+    "Zuhause: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home: %@"
+          }
+        }
+      }
+    },
+    "%lld gespeicherte Haltestellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld saved stops"
+          }
+        }
+      }
+    },
+    "Tipp: Mit Standort und Heimhaltestelle versteht er «hier» und «nach Hause».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: with location and a home stop it understands \"here\" and \"home\"."
+          }
+        }
+      }
+    },
+    "Er kennt: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It knows: "
+          }
+        }
+      }
+    },
+    "Wer antwortet?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who answers?"
+          }
+        }
+      }
+    },
+    "OpenRouter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter"
+          }
+        }
+      }
+    },
+    "Apple Intelligence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Nicht eingerichtet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set up"
+          }
+        }
+      }
+    },
+    "Deine Fragen gehen an OpenRouter und das Modell «%@». Das ist leistungsfähiger als das Gerätemodell.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your questions go to OpenRouter and the model \"%@\". This is more capable than the on-device model."
+          }
+        }
+      }
+    },
+    "Läuft direkt auf diesem iPhone. Kein Konto, kein Key, deine Fragen verlassen das Gerät nicht. Das Modell ist klein – bei schwierigen Fragen hilft OpenRouter weiter unten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs directly on this iPhone. No account, no key, your questions stay on the device. The model is small – for hard questions, OpenRouter below helps."
+          }
+        }
+      }
+    },
+    "Auf diesem Gerät ist Apple Intelligence nicht verfügbar. Richte unten einen OpenRouter-Zugang ein, um den Assistenten zu nutzen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't available on this device. Set up OpenRouter access below to use the assistant."
+          }
+        }
+      }
+    },
+    "Das kann er": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it can do"
+          }
+        }
+      }
+    },
+    "Häufige Fragen wie Abfahrten, Störungen und der Heimweg beantwortet der Assistent direkt, ohne Sprachmodell – schnell und zuverlässig. Alles andere übernimmt das Modell.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common questions like departures, disruptions and the way home are answered directly, without a language model – fast and reliable. The model handles everything else."
+          }
+        }
+      }
+    },
+    "«Abfahrten bei mir in der Nähe»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Departures near me\""
+          }
+        }
+      }
+    },
+    "«Wie komme ich nach Hause?»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"How do I get home?\""
+          }
+        }
+      }
+    },
+    "«Von Basel SBB zum Badischen Bahnhof um 18 Uhr»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"From Basel SBB to Badischer Bahnhof at 6 pm\""
+          }
+        }
+      }
+    },
+    "«Gibt es Störungen?»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Are there any disruptions?\""
+          }
+        }
+      }
+    },
+    "Was er über dich weiss": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it knows about you"
+          }
+        }
+      }
+    },
+    "So versteht der Assistent «hier», «nach Hause» und deine Haltestellen. Mit OpenRouter werden diese Angaben als Text an den Anbieter gesendet – deine genauen Koordinaten nie, nur der Name der nächsten Haltestelle.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lets the assistant understand \"here\", \"home\" and your stops. With OpenRouter this is sent to the provider as text – never your exact coordinates, only the name of the nearest stop."
+          }
+        }
+      }
+    },
+    "Der Assistent kennt weder deinen Standort noch deine Haltestellen. «Hier» und «nach Hause» funktionieren dann nicht automatisch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant knows neither your location nor your stops. \"Here\" and \"home\" then won't work automatically."
+          }
+        }
+      }
+    },
+    "Standort und Haltestellen nutzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use location and stops"
+          }
+        }
+      }
+    },
+    "Aktiv": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        }
+      }
+    },
+    "Nicht erlaubt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not allowed"
+          }
+        }
+      }
+    },
+    "Wird ermittelt…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locating…"
+          }
+        }
+      }
+    },
+    "Zuhause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
+    "Nicht gesetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
+    "Gespeicherte Haltestellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved stops"
+          }
+        }
+      }
+    },
+    "Keine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Eigenes Modell (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Own model (optional)"
+          }
+        }
+      }
+    },
+    "OpenRouter (openrouter.ai) ist ein Dienst, der viele Sprachmodelle bündelt. Du brauchst dort ein Konto mit Guthaben und erstellst einen API Key. Die Nutzung kostet Geld nach Verbrauch. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter (openrouter.ai) bundles many language models. You need an account with credit there and create an API key. Usage is billed by consumption. The key is stored in this iPhone's keychain and is not synced via iCloud. Only models with tool support are shown."
+          }
+        }
+      }
+    },
+    "Key gespeichert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key saved"
+          }
+        }
+      }
+    },
+    "API Key entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove API key?"
+          }
+        }
+      }
+    },
+    "Key und gewähltes Modell werden von diesem Gerät gelöscht. Der Assistent nutzt danach wieder Apple Intelligence, falls verfügbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key and selected model will be deleted from this device. The assistant then uses Apple Intelligence again, if available."
+          }
+        }
+      }
+    },
+    "Key speichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save key"
+          }
+        }
+      }
+    },
+    "Key bei OpenRouter erstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create key at OpenRouter"
+          }
+        }
+      }
+    },
+    "Wähle ein Modell, damit der Assistent OpenRouter nutzt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a model so the assistant uses OpenRouter."
+          }
+        }
+      }
+    },
+    "Der Chatverlauf (letzte 10 Nachrichten) bleibt nur auf diesem iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat history (last 10 messages) stays on this iPhone only."
+          }
+        }
+      }
+    },
+    "Aktuell sind keine Störungen gemeldet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disruptions are currently reported."
+          }
+        }
+      }
+    },
+    "Das ist aktuell gemeldet:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is currently reported:"
+          }
+        }
+      }
+    },
+    "Bei «%@» sind gerade keine Abfahrten gemeldet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No departures reported at \"%@\" right now."
+          }
+        }
+      }
+    },
+    "Nächste Abfahrten bei «%@»:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next departures at \"%@\":"
+          }
+        }
+      }
+    },
+    "Du bist schon bei deiner Heimhaltestelle «%@».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're already at your home stop \"%@\"."
+          }
+        }
+      }
+    },
+    "So kommst du von «%@» nach Hause:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's how to get home from \"%@\":"
+          }
+        }
+      }
+    },
+    "So kommst du von «%@» nach «%@»:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's how to get from \"%@\" to \"%@\":"
+          }
+        }
+      }
+    },
+    "Mehrere Haltestellen passen zu «%@». Welche meinst du?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several stops match \"%@\". Which one do you mean?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -16,14 +16,21 @@ struct AssistantView: View {
     @State private var canRetry = false
     @FocusState private var focused: Bool
 
-    private let suggestions = [String(localized: "Abfahrten ab meinem Standort"),
-                               String(localized: "Wie komme ich nach Hause?"),
-                               String(localized: "Aktuelle Störungen")]
+    /// Vorschläge passend zum vorhandenen Kontext (Standort, Heim, Lieblingshaltestellen).
+    private var suggestions: [String] {
+        var out: [String] = []
+        if store.shareContext, location.status == .ok { out.append(String(localized: "Abfahrten bei mir in der Nähe")) }
+        if store.shareContext, settings.homeStop != nil { out.append(String(localized: "Wie komme ich nach Hause?")) }
+        if store.shareContext, let fav = settings.stops.first { out.append(String(localized: "Abfahrten \(fav.stopName)")) }
+        out.append(String(localized: "Aktuelle Störungen"))
+        if out.count < 3 { out.append(String(localized: "Wie komme ich von Basel SBB zum Badischen Bahnhof?")) }
+        return Array(out.prefix(4))
+    }
 
     var body: some View {
         NavigationStack {
             Group {
-                if store.isConfigured { chat } else { missingKey }
+                if ready { chat } else { missingKey }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 PageHeader("ÖV-Assistent").padding(.horizontal, 20).padding(.bottom, 4)
@@ -36,13 +43,16 @@ struct AssistantView: View {
         }
     }
 
+    /// Mit Key: OpenRouter. Ohne Key: Apples Modell auf dem Gerät, falls verfügbar (Test).
+    private var ready: Bool { store.isConfigured || AssistantAgent.onDeviceAvailable }
+
     private var missingKey: some View {
         ContentUnavailableView {
-            Label("API Key fehlt", systemImage: "key.slash")
+            Label("Assistent nicht eingerichtet", systemImage: "sparkles")
         } description: {
-            Text("Bitte OpenRouter API Key und Modell in den Einstellungen konfigurieren.")
+            Text("Dieses Gerät kann den Assistenten nicht selbst ausführen (Apple Intelligence fehlt oder ist aus). Du kannst stattdessen einen eigenen OpenRouter-Zugang einrichten.")
         } actions: {
-            Button("Zu den Einstellungen", action: openSettings).buttonStyle(.borderedProminent)
+            Button("Assistent einrichten", action: openSettings).buttonStyle(.borderedProminent)
         }
     }
 
@@ -52,7 +62,7 @@ struct AssistantView: View {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if store.history.isEmpty { emptyState }
                     ForEach(Array(store.history.enumerated()), id: \.offset) { i, msg in
-                        MessageView(message: msg).id(i)
+                        MessageView(message: msg) { input = $0; Task { await send() } }.id(i)
                     }
                     if loading {
                         TypingIndicator().id("typing")
@@ -93,11 +103,33 @@ struct AssistantView: View {
             Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 40, weight: .light)).foregroundStyle(PWA.blue)
             VStack(spacing: 4) {
                 Text("Wie kann ich helfen?").font(.title3.weight(.semibold))
-                Text("Abfahrten, Verbindungen und Störungen im BVB-Netz.")
+                Text("Abfahrten, Verbindungen und Störungen – auch mit «hier» und «nach Hause».")
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
+            VStack(spacing: 8) {
+                ForEach(suggestions, id: \.self) { s in
+                    Button { input = s; Task { await send() } } label: {
+                        Text(s).font(.subheadline).foregroundStyle(PWA.label)
+                            .frame(maxWidth: .infinity).padding(.horizontal, 14).frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .pwaCard(radius: 16)
+                }
+            }
+            Text(contextLine).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity).padding(.top, 40)
+        .frame(maxWidth: .infinity).padding(.top, 32)
+    }
+
+    /// Zeigt offen, was der Assistent gerade über den Benutzer weiss.
+    private var contextLine: String {
+        guard store.shareContext else { return String(localized: "Standort und Haltestellen werden nicht an den Assistenten weitergegeben.") }
+        var known: [String] = []
+        if location.status == .ok { known.append(String(localized: "Standort")) }
+        if let h = settings.homeStop { known.append(String(localized: "Zuhause: \(h.stopName)")) }
+        if !settings.stops.isEmpty { known.append(String(localized: "\(settings.stops.count) gespeicherte Haltestellen")) }
+        return known.isEmpty ? String(localized: "Tipp: Mit Standort und Heimhaltestelle versteht er «hier» und «nach Hause».")
+                             : String(localized: "Er kennt: ") + known.joined(separator: " · ")
     }
 
     /// Vorschläge über dem Eingabefeld, solange nichts getippt ist.
@@ -142,10 +174,20 @@ struct AssistantView: View {
 
     private func send() async {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !loading, store.isConfigured else { return }
+        guard !text.isEmpty, !loading, ready else { return }
         input = ""; error = nil; focused = false
         store.addMessage(ChatMessage(role: "user", content: text))
         await run()
+    }
+
+    /// Kontext frisch aufbauen; die nächste Haltestelle wird vorab bestimmt, damit «hier» ohne Tool-Aufruf klappt.
+    private func makeContext(efa: EFAClient) async -> AssistantContext {
+        guard store.shareContext else { return AssistantContext() }
+        let coord = location.coordinate
+        var nearest: StopResult?
+        if let coord { nearest = try? await efa.findNearestStop(lat: coord.lat, lon: coord.lon) }
+        return AssistantContext(home: settings.homeStop, monitor: settings.monitorStop, favorites: settings.stops,
+                                routes: settings.savedRoutes, location: coord, nearest: nearest)
     }
 
     private func run() async {
@@ -159,10 +201,17 @@ struct AssistantView: View {
             return c
         })
         do {
-            if let reply = try await agent.respond(history: store.history, apiKey: store.apiKey,
-                                                   model: store.model, home: settings.homeStop) {
-                store.addMessage(reply)
+            let context = await makeContext(efa: agent.efa)
+            let lastUser = store.history.last(where: { $0.role == "user" })?.content ?? ""
+            let reply: ChatMessage?
+            if let quick = await agent.runSkill(for: lastUser, context: context) {
+                reply = quick
+            } else if store.isConfigured {
+                reply = try await agent.respond(history: store.history, apiKey: store.apiKey, model: store.model, context: context)
+            } else {
+                reply = try await agent.respondOnDevice(history: store.history, context: context)
             }
+            if let reply { store.addMessage(reply) }
             canRetry = false
         } catch {
             canRetry = true
@@ -173,6 +222,7 @@ struct AssistantView: View {
 
 private struct MessageView: View {
     let message: ChatMessage
+    var choose: (String) -> Void = { _ in }
 
     private var hasCards: Bool {
         !(message.trips ?? []).isEmpty || !(message.departures ?? []).isEmpty || !(message.disruptions ?? []).isEmpty
@@ -205,6 +255,18 @@ private struct MessageView: View {
                     MarkdownView(text: shownText)
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(Color(.systemGray5), in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 6, bottomTrailingRadius: 20, topTrailingRadius: 20, style: .continuous))
+                }
+                if let choices = message.choices, !choices.isEmpty {
+                    VStack(spacing: 8) {
+                        ForEach(choices, id: \.self) { o in
+                            Button { choose(o.reply) } label: {
+                                Text(o.label).font(.subheadline.weight(.medium)).foregroundStyle(PWA.blue)
+                                    .frame(maxWidth: .infinity).padding(.horizontal, 14).frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .pwaCard(radius: 16)
+                        }
+                    }
                 }
                 ForEach(message.disruptions ?? []) { DisruptionCard(disruption: $0) }
                 if let deps = message.departures, !deps.isEmpty { DeparturesCard(departures: deps) }

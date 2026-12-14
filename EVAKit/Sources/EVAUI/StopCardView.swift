@@ -9,15 +9,18 @@ public struct StopCardView: View {
     let distanceKm: Double?
     /// Gehzeit zur Haltestelle; nicht mehr erreichbare Abfahrten werden durchgestrichen.
     private var walkMinutes: Int? { Reachability.walkMinutes(km: distanceKm) }
+    /// Durchstreichen/Ausgrauen nur an der nächstgelegenen Haltestelle; bei den anderen bleibt es bei der Gehzeit im Kopf.
+    let isNearest: Bool
+    private var reachabilityWalk: Int? { isNearest ? walkMinutes : nil }
     let expanded: Bool
     let onToggle: () -> Void
     /// Aktuelle Störung an dieser Haltestelle (nil = keine). Zeigt nur ein Icon; Details im Sheet.
     let alert: Disruption?
     let onAlert: () -> Void
 
-    public init(stop: Stop, state: DepartureBoard.State, distanceKm: Double?, expanded: Bool,
+    public init(stop: Stop, state: DepartureBoard.State, distanceKm: Double?, isNearest: Bool = true, expanded: Bool,
                 alert: Disruption? = nil, onAlert: @escaping () -> Void = {}, onToggle: @escaping () -> Void) {
-        self.stop = stop; self.state = state; self.distanceKm = distanceKm
+        self.stop = stop; self.state = state; self.distanceKm = distanceKm; self.isNearest = isNearest
         self.expanded = expanded; self.alert = alert; self.onAlert = onAlert; self.onToggle = onToggle
     }
 
@@ -82,7 +85,7 @@ public struct StopCardView: View {
                         if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
                         DepartureRowView(departure: dep, fetchedAt: state.allFetchedAt,
                                          showPlatform: DepartureRowView.hasMultiplePlatforms(state.allDepartures),
-                                         walkMinutes: walkMinutes)
+                                         walkMinutes: reachabilityWalk)
                     }
                 }
             }
@@ -96,11 +99,11 @@ public struct StopCardView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(DepartureGrouping.group(Reachability.arrange(state.departures, walkMinutes: walkMinutes, fetchedAt: state.fetchedAt)).enumerated()), id: \.element.id) { i, group in
+                ForEach(Array(DepartureGrouping.group(Reachability.arrange(state.departures, walkMinutes: reachabilityWalk, fetchedAt: state.fetchedAt)).enumerated()), id: \.element.id) { i, group in
                     if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)) }
                     DepartureRowView(group: group, fetchedAt: state.fetchedAt,
                                      showPlatform: DepartureRowView.hasMultiplePlatforms(state.departures),
-                                     walkMinutes: walkMinutes)
+                                     walkMinutes: reachabilityWalk)
                 }
                 if let e = state.error, let at = state.fetchedAt {
                     // Letzter bekannter Stand bleibt sichtbar.

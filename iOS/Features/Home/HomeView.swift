@@ -80,11 +80,14 @@ struct HomeView: View {
                                 },
                                 onToggle: { Task { await nearby.toggle(maxDepartures: settings.maxDepartures) } })
                         }
-                        ForEach(Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude)) { stop in
+                        let sortedStops = Geo.sorted(settings.stops, lat: location.latitude, lon: location.longitude)
+                        ForEach(sortedStops) { stop in
                             let disruption = alert(for: stop)
                             StopCardView(
                                 stop: stop, state: board.state(for: stop),
                                 distanceKm: Geo.distanceKm(from: location.latitude, location.longitude, to: stop),
+                                // Die Nähe-Karte (falls sichtbar) ist effektiv die nächste, sonst die erste der sortierten Liste.
+                                isNearest: nearby.stop == nil && stop.id == sortedStops.first?.id,
                                 expanded: expanded.contains(stop.id),
                                 alert: disruption,
                                 onAlert: { shownDisruption = disruption },
@@ -236,7 +239,7 @@ struct DisruptionSheet: View {
                     }
                     if !text.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(DisruptionText.paragraphs(text).enumerated()), id: \.offset) { _, para in
+                            ForEach(Array(DisruptionText.blocks(text).enumerated()), id: \.offset) { _, para in
                                 Text(para).font(.body).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
                             }
                         }

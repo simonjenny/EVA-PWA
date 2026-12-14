@@ -8,6 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    CURRENT_PROJECT_VERSION: "3"
     DEVELOPMENT_TEAM: "NZ323VKN8G"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
 packages:
@@ -29,10 +30,13 @@ targets:
       path: iOS/Resources/OV.entitlements
       properties:
         com.apple.security.application-groups: [group.ch.b65.ov]
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
     info:
       path: iOS/Resources/Info.plist
       properties:
         CFBundleDisplayName: Eki
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
@@ -79,6 +83,7 @@ targets:
       path: Widgets/iOS/Info.plist
       properties:
         CFBundleDisplayName: Eki Abfahrten
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSWidgetWantsLocation: true
         NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:
@@ -105,6 +110,7 @@ targets:
       path: Watch/Resources/Info.plist
       properties:
         CFBundleDisplayName: Eki
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         WKCompanionAppBundleIdentifier: ch.b65.ov
         WKApplication: true
         NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, um die nächste Haltestelle zu finden. Der Standort verlässt dein Gerät nicht."
@@ -129,6 +135,7 @@ targets:
       path: Widgets/Watch/Info.plist
       properties:
         CFBundleDisplayName: Eki Abfahrten
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSWidgetWantsLocation: true
         NSLocationWhenInUseUsageDescription: "Eki nutzt deinen Standort, damit das Widget die nächste Haltestelle zeigt. Der Standort verlässt dein Gerät nicht."
         NSExtension:

@@ -16,11 +16,42 @@ public struct Disruption: Codable, Hashable, Sendable, Identifiable {
 public enum DisruptionText {
     /// Tags entfernen, Entities auflösen, in Absätze teilen.
     public static func paragraphs(_ raw: String) -> [String] {
-        var t = raw.replacingOccurrences(of: "<br ?/?>|</p>|</li>", with: "\n", options: .regularExpression)
+        blocks(raw).map { String($0.characters) }
+    }
+
+    /// Wie `paragraphs`, aber mit Fett aus <strong>/<b>. Zeilenumbrüche im Quelltext zählen nicht,
+    /// nur <br>/<div>/<p>; leere Zeilen trennen Absätze, einfache Umbrüche bleiben im Absatz.
+    public static func blocks(_ raw: String) -> [AttributedString] {
+        var t = raw.replacingOccurrences(of: "\\s*[\\r\\n]+\\s*", with: " ", options: .regularExpression)
+        t = t.replacingOccurrences(of: "<br ?/?>|</p>|</li>|</div>|</h[1-6]>", with: "\n", options: .regularExpression)
+        t = t.replacingOccurrences(of: "<(strong|b)( [^>]*)?>", with: "\u{1}", options: .regularExpression)
+        t = t.replacingOccurrences(of: "</(strong|b)>", with: "\u{2}", options: .regularExpression)
         t = t.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-        for (k, v) in ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'"] { t = t.replacingOccurrences(of: k, with: v) }
-        return t.components(separatedBy: "\n")
-            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        // &amp; zuletzt, sonst entstehen Doppel-Entities
+        let named = ["nbsp": " ", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "auml": "ä", "ouml": "ö", "uuml": "ü", "Auml": "Ä", "Ouml": "Ö", "Uuml": "Ü", "szlig": "ß",
+                     "eacute": "é", "egrave": "è", "agrave": "à", "ndash": "–", "mdash": "—", "hellip": "…", "laquo": "«", "raquo": "»", "amp": "&"]
+        for (k, v) in named { t = t.replacingOccurrences(of: "&\(k);", with: v) }
+        // numerische Entities (&#228; / &#xE4;)
+        while let r = t.range(of: "&#x?[0-9A-Fa-f]+;", options: .regularExpression) {
+            let body = t[r].dropFirst(2).dropLast()
+            let code = body.hasPrefix("x") || body.hasPrefix("X") ? UInt32(body.dropFirst(), radix: 16) : UInt32(body)
+            t.replaceSubrange(r, with: code.flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? "")
+        }
+        // Zeilen bereinigen, leere Zeilen trennen Absätze
+        var paras: [[String]] = [[]]
+        for line in t.components(separatedBy: "\n") {
+            let l = line.trimmingCharacters(in: .whitespaces)
+            if l.replacingOccurrences(of: "[\u{1}\u{2} ]", with: "", options: .regularExpression).isEmpty { if !paras[paras.count - 1].isEmpty { paras.append([]) } }
+            else { paras[paras.count - 1].append(l) }
+        }
+        return paras.filter { !$0.isEmpty }.map { lines in
+            var out = AttributedString(), bold = false
+            for ch in lines.joined(separator: "\n") {
+                if ch == "\u{1}" { bold = true } else if ch == "\u{2}" { bold = false }
+                else { var c = AttributedString(String(ch)); if bold { c.inlinePresentationIntent = .stronglyEmphasized }; out += c }
+            }
+            return out
+        }
     }
 }
 
@@ -93,7 +124,8 @@ struct DisruptionEnvelope: Decodable {
             value = Disruption(
                 id: c.lenientString(.id) ?? UUID().uuidString,
                 title: c.lenientString(.urlText) ?? "",
-                description: firstNonEmpty(props?.additionalContent, c.lenientString(.content)),
+                // content ist der volle Text; additionalContent nur eine Kurzfassung
+                description: firstNonEmpty(c.lenientString(.content), props?.additionalContent),
                 cause: props?.genericParams?["AlertCause"]?.string ?? "",
                 validFrom: span?.from, validTo: span?.to,
                 affectedLines: lines.compactMap { firstNonEmpty($0.number, $0.name).nilIfEmpty }.unique(),

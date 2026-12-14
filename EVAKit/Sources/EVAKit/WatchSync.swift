@@ -17,6 +17,7 @@ public enum WatchSyncCodec {
 
 #if canImport(WatchConnectivity)
 import WatchConnectivity
+import os
 
 /// Aktiviert die WCSession. Auf dem iPhone: `push` bei jeder Änderung; auf der Watch: übernimmt den Stand in den Store.
 @MainActor
@@ -42,7 +43,9 @@ public final class WatchSync: NSObject, WCSessionDelegate {
         #if os(iOS)
         guard WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else { return }
         #endif
-        try? WCSession.default.updateApplicationContext(ctx)
+        do { try WCSession.default.updateApplicationContext(ctx) } catch {
+            Logger(subsystem: "ch.b65.ov", category: "WatchSync").error("updateApplicationContext: \(error.localizedDescription)")
+        }
     }
 
     // MARK: WCSessionDelegate
@@ -51,16 +54,30 @@ public final class WatchSync: NSObject, WCSessionDelegate {
         #if os(iOS)
         // Beim Start einmal den aktuellen Stand senden.
         if state == .activated { Task { @MainActor in self.push(self.store.data) } }
+        #else
+        // Watch: bereits angekommenen Stand übernehmen, falls der Callback verpasst wurde.
+        if state == .activated { receive(session.receivedApplicationContext) }
         #endif
     }
 
-    public nonisolated func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) {
+    #if os(iOS)
+    /// Watch-App wurde installiert/gekoppelt → Stand senden.
+    public nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+        Task { @MainActor in self.push(self.store.data) }
+    }
+    #endif
+
+    private nonisolated func receive(_ ctx: [String: Any]) {
         guard let data = WatchSyncCodec.decode(ctx) else { return }
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: WatchSync.lastSyncKey)
         Task { @MainActor in
             self.store.apply(data)
             self.onReceive?()
         }
+    }
+
+    public nonisolated func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) {
+        receive(ctx)
     }
 
     #if os(iOS)

@@ -27,14 +27,21 @@ public struct ChatDeparture: Codable, Hashable, Sendable {
     public var serving: ServingLine { ServingLine(number: line, symbol: symbol, motType: motType, direction: direction, delay: delay) }
 }
 
+/// Antwortvorschlag zum Antippen, wenn der Assistent nachfragt. `reply` wird als Benutzernachricht gesendet.
+public struct ChatOption: Codable, Hashable, Sendable {
+    public var label: String, reply: String
+    public init(label: String, reply: String) { self.label = label; self.reply = reply }
+}
+
 public struct ChatMessage: Codable, Hashable, Sendable {
     public var role: String          // "user" | "assistant"
     public var content: String
     public var trips: [ChatTrip]?
     public var departures: [ChatDeparture]?
     public var disruptions: [Disruption]?
-    public init(role: String, content: String, trips: [ChatTrip]? = nil, departures: [ChatDeparture]? = nil, disruptions: [Disruption]? = nil) {
-        self.role = role; self.content = content; self.trips = trips; self.departures = departures; self.disruptions = disruptions
+    public var choices: [ChatOption]?
+    public init(role: String, content: String, trips: [ChatTrip]? = nil, departures: [ChatDeparture]? = nil, disruptions: [Disruption]? = nil, choices: [ChatOption]? = nil) {
+        self.role = role; self.content = content; self.trips = trips; self.departures = departures; self.disruptions = disruptions; self.choices = choices
     }
 }
 
@@ -100,6 +107,8 @@ public final class AssistantStore {
     public private(set) var apiKey: String
     public private(set) var model: String
     public private(set) var history: [ChatMessage]
+    /// Standort, Heim- und Lieblingshaltestellen an das Sprachmodell mitgeben (Standard: ja).
+    public private(set) var shareContext: Bool
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let secret: SecretStore
@@ -109,17 +118,43 @@ public final class AssistantStore {
         apiKey = secret.load()
         model = defaults.string(forKey: "assistant-model-v1") ?? ""
         history = defaults.data(forKey: "assistant-history-v1").flatMap { try? JSONDecoder().decode([ChatMessage].self, from: $0) } ?? []
+        shareContext = defaults.object(forKey: "assistant-context-v1") as? Bool ?? true
     }
 
     public var isConfigured: Bool { !apiKey.isEmpty && !model.isEmpty }
 
-    public func setApiKey(_ key: String) { apiKey = key; secret.save(key) }
+    /// Ohne Key ist ein gewähltes Modell sinnlos – es wird mit zurückgesetzt.
+    public func setApiKey(_ key: String) {
+        apiKey = key; secret.save(key)
+        if key.isEmpty { setModel("") }
+    }
     public func setModel(_ m: String) { model = m; defaults.set(m, forKey: "assistant-model-v1") }
+    public func setShareContext(_ on: Bool) { shareContext = on; defaults.set(on, forKey: "assistant-context-v1") }
     public func addMessage(_ m: ChatMessage) {
         history = Array((history + [m]).suffix(Self.maxMessages)); persist()
     }
     public func clearHistory() { history = []; persist() }
     private func persist() { defaults.set(try? JSONEncoder().encode(history), forKey: "assistant-history-v1") }
+}
+
+/// Was der Assistent über den Benutzer weiss. Wird pro Anfrage frisch aus App-Zustand gebaut.
+public struct AssistantContext: Sendable {
+    public var home: Stop?
+    public var monitor: Stop?
+    public var favorites: [Stop]
+    public var routes: [SavedRoute]
+    public var location: (lat: Double, lon: Double)?
+    public var nearest: StopResult?
+    public var now: Date
+
+    public init(home: Stop? = nil, monitor: Stop? = nil, favorites: [Stop] = [], routes: [SavedRoute] = [],
+                location: (lat: Double, lon: Double)? = nil, nearest: StopResult? = nil, now: Date = Date()) {
+        self.home = home; self.monitor = monitor; self.favorites = favorites; self.routes = routes
+        self.location = location; self.nearest = nearest; self.now = now
+    }
+
+    /// Alles weglassen, was der Benutzer nicht teilen will (nur Datum/Zeit bleibt).
+    public static var empty: AssistantContext { AssistantContext() }
 }
 
 // MARK: - Agent
@@ -135,16 +170,50 @@ public struct AssistantAgent: Sendable {
         self.openRouter = openRouter; self.efa = efa; self.location = location
     }
 
-    public static func systemPrompt(home: Stop?, now: Date = Date()) -> String {
-        let hint = home.map {
-            "Die Heimhaltestelle des Benutzers ist \"\($0.stopName)\" (Stop-ID: \($0.stopId)). Wenn der Benutzer \"nach Hause\", \"heimwärts\" oder Ähnliches schreibt, verwende diese Stop-ID direkt ohne search_stops aufzurufen."
-        } ?? "Der Benutzer hat keine Heimhaltestelle konfiguriert."
+    /// Kompakt halten: das Gerätemodell hat nur ~4k Token Kontext.
+    public static func systemPrompt(_ c: AssistantContext) -> String {
         let f = DateFormatter()
-        f.locale = Locale.current; f.timeZone = EFA.timeZone
-        f.dateFormat = "E, d. MMM y"; let day = f.string(from: now)
-        f.dateFormat = "HH:mm"; let time = f.string(from: now)
-        let lang = Locale.current.language.languageCode?.identifier == "de" ? "auf Deutsch" : "in der Sprache des Benutzers (Standard: Englisch)"
-        return "Du bist ein ÖV-Assistent für das BVB-Netz Basel. Antworte immer \(lang), kurz und direkt. Nutze Tools für aktuelle Daten – erfinde keine. Suche zuerst Haltestellen-IDs via search_stops. Bei Abfahrten: Schreibe nur einen kurzen einleitenden Satz – die Abfahrten werden separat als Karte angezeigt, liste sie nicht auf. Kein ausschweifendes Fazit. Keine nummerierten Listen – verwende einfache Aufzählungspunkte (- ). Bei Verbindungen: Schreibe nur einen kurzen einleitenden Satz (z.B. \"Hier sind deine Möglichkeiten:\" oder \"Das habe ich gefunden:\") – die Verbindungsdetails werden separat angezeigt, liste sie nicht auf. \(hint) Wenn der Benutzer \"von hier\", \"von meinem Standort\" schreibt oder keinen Startort angibt, rufe get_nearest_stop auf um die nächstgelegene Haltestelle zu ermitteln. Heute: \(day), \(time) Uhr."
+        f.locale = Locale(identifier: "de_CH"); f.timeZone = EFA.timeZone
+        f.dateFormat = "EEEE, d. MMMM y, HH:mm"
+        let lang = Locale.current.language.languageCode?.identifier == "de" ? "Deutsch" : "der Sprache des Benutzers (Standard: Englisch)"
+
+        var ctx: [String] = ["Jetzt: \(f.string(from: c.now)) Uhr (Europe/Zurich)."]
+        if let n = c.nearest {
+            ctx.append("Aktueller Standort bekannt. Nächste Haltestelle: \"\(n.name)\" (ID \(n.id)).")
+        } else {
+            ctx.append("Kein Standort verfügbar.")
+        }
+        ctx.append(c.home.map { "Zuhause: \"\($0.stopName)\" (ID \($0.stopId))." } ?? "Keine Heimhaltestelle gesetzt.")
+        if let m = c.monitor { ctx.append("Monitor-Haltestelle: \"\(m.stopName)\" (ID \(m.stopId)).") }
+        if !c.favorites.isEmpty {
+            ctx.append("Gespeicherte Haltestellen: " + c.favorites.prefix(8).map { "\($0.stopName) (\($0.stopId))" }.joined(separator: "; ") + ".")
+        }
+        if !c.routes.isEmpty {
+            ctx.append("Gespeicherte Routen: " + c.routes.prefix(4).map { "\($0.from.name) (\($0.from.id)) → \($0.to.name) (\($0.to.id))" }.joined(separator: "; ") + ".")
+        }
+
+        return """
+        Du bist der Eki-Assistent für den öffentlichen Verkehr in Basel und Umgebung (BVB, BLT, SBB, DB). Antworte immer auf \(lang), kurz und freundlich.
+
+        KONTEXT DES BENUTZERS
+        \(ctx.joined(separator: "\n"))
+
+        SO VERSTEHST DU ANFRAGEN
+        - «hier», «von hier», «bei mir», «in der Nähe» = nächste Haltestelle aus dem Kontext (ID direkt verwenden; sonst get_nearest_stop).
+        - «nach Hause», «heim», «Heimweg» = Ziel ist die Heimhaltestelle. Start = Standort-Haltestelle, wenn nichts anderes genannt wird.
+        - «von Hause», «von zuhause» = Start ist die Heimhaltestelle.
+        - Eine Haltestelle aus der Liste «Gespeicherte Haltestellen» oder eine Route daraus: ID direkt verwenden, kein search_stops.
+        - Nur Haltestellen, die nicht im Kontext stehen, mit search_stops suchen. Gibt es mehrere gleich plausible Haltestellen in verschiedenen Orten (z. B. «Messe» in Basel und in Lörrach), frage kurz nach, welche gemeint ist. Sonst nimm das beste Resultat.
+        - Zeitangaben: «jetzt» oder keine Angabe = aktuelle Zeit. «in 20 Minuten», «um 8», «morgen früh» rechnest du anhand von «Jetzt» in ISO 8601 um (Europe/Zurich). «um 8 Uhr ankommen» = depArr "arr".
+        - «Störungen», «Ausfälle», «Baustellen» = get_disruptions.
+
+        REGELN
+        - Erfinde nie Abfahrten, Zeiten oder IDs. Nutze die Tools.
+        - Abfahrten und Verbindungen erscheinen als Karten. Schreibe nur einen kurzen Satz davor, keine Aufzählung der Karteninhalte.
+        - Frage höchstens einmal nach, wenn Start oder Ziel wirklich fehlt (z. B. kein Standort und kein Start genannt).
+        - Du beantwortest nur Fragen zum öffentlichen Verkehr. Bei anderem sag freundlich, dass du dafür nicht da bist.
+        - Keine nummerierten Listen; falls nötig einfache Aufzählungspunkte (- ).
+        """
     }
 
     public static let tools: [JSONValue] = [
@@ -182,7 +251,14 @@ public struct AssistantAgent: Sendable {
     func execute(_ name: String, _ args: JSONValue, trips: inout [ChatTrip], departures: inout [ChatDeparture], disruptions: inout [Disruption]) async throws -> JSONValue {
         switch name {
         case "search_stops":
-            return encode(try await efa.searchStops(args["query"]?.string ?? ""))
+            // Nach Nähe sortieren (Standort, sonst Basel), damit «Messe» die Basler und nicht die Lörracher ist.
+            let found = try await efa.searchStops(args["query"]?.string ?? "")
+            let ref = (try? await location()) ?? Self.basel
+            func dist(_ s: StopResult) -> Double {
+                guard let la = s.lat, let lo = s.lon else { return .infinity }
+                return pow((lo - ref.lon) * cos(ref.lat * .pi / 180), 2) + pow(la - ref.lat, 2)
+            }
+            return encode(Array(found.prefix(8)).sorted { dist($0) < dist($1) })
         case "get_departures":
             let deps = try await efa.getDepartures(stopId: args["stopId"]?.string ?? "")
             departures = deps.prefix(4).map(ChatDeparture.init)
@@ -232,8 +308,8 @@ public struct AssistantAgent: Sendable {
     }
 
     /// Antwort auf den Verlauf (letzte Nachricht = Benutzer). Bis zu 5 Tool-Runden. `nil` = leere Antwort.
-    public func respond(history: [ChatMessage], apiKey: String, model: String, home: Stop?) async throws -> ChatMessage? {
-        var msgs = [APIMessage(role: "system", content: Self.systemPrompt(home: home))]
+    public func respond(history: [ChatMessage], apiKey: String, model: String, context: AssistantContext) async throws -> ChatMessage? {
+        var msgs = [APIMessage(role: "system", content: Self.systemPrompt(context))]
             + history.map { APIMessage(role: $0.role, content: $0.content) }
         var trips: [ChatTrip] = []
         var departures: [ChatDeparture] = []
