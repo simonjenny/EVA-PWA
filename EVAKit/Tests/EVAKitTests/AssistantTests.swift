@@ -18,9 +18,9 @@ final class AssistantTests: XCTestCase {
     }
 
     func test_systemPromptMentionsHome() {
-        let p = AssistantAgent.systemPrompt(home: Stop(stopId: "1", stopName: "Aeschenplatz"))
+        let p = AssistantAgent.systemPrompt(AssistantContext(home: Stop(stopId: "1", stopName: "Aeschenplatz")))
         XCTAssertTrue(p.contains("\"Aeschenplatz\" (Stop-ID: 1)"))
-        XCTAssertTrue(AssistantAgent.systemPrompt(home: nil).contains("keine Heimhaltestelle"))
+        XCTAssertTrue(AssistantAgent.systemPrompt(AssistantContext()).contains("keine Heimhaltestelle"))
     }
 
     func test_disruptionsDecodeSingleObjectAndNesting() throws {
@@ -61,7 +61,7 @@ final class AssistantTests: XCTestCase {
         }
         let efa = EFAClient { _ in Data(#"{"infos":{"current":[]}}"#.utf8) }
         let agent = AssistantAgent(openRouter: or, efa: efa, location: { throw AssistantError("x") })
-        let r = try await agent.respond(history: [ChatMessage(role: "user", content: "Hi")], apiKey: "k", model: "m", home: nil)
+        let r = try await agent.respond(history: [ChatMessage(role: "user", content: "Hi")], apiKey: "k", model: "m", context: AssistantContext())
         XCTAssertEqual(r?.content, "Fertig")
         XCTAssertEqual(counter.n, 2)
     }

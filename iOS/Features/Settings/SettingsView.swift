@@ -9,7 +9,7 @@ struct SettingsView: View {
     @State private var showExport = false
     @State private var showImport = false
 
-    private enum Page: Hashable { case departures, monitor, assistant }
+    private enum Page: Hashable { case departures, monitor, assistant, fare }
 
     @State private var selection: Page = .departures
     @State private var wide = false
@@ -44,6 +44,7 @@ struct SettingsView: View {
         case .departures: DeparturesSettingsPage()
         case .monitor: MonitorSettingsPage()
         case .assistant: AssistantSettingsPage()
+        case .fare: FareSettingsPage()
         }
     }
 
@@ -72,6 +73,10 @@ struct SettingsView: View {
                     hubDivider
                     hubRow(.monitor, "rectangle.landscape.rotate", .orange, "Abfahrtsmonitor",
                            detail: settings.monitorEnabled ? String(localized: "Ein") : String(localized: "Aus"))
+                }
+
+                SettingsCard {
+                    hubRow(.fare, "ticket.fill", .green, "Billett & Abos", detail: nil)
                 }
 
                 SettingsCard {
@@ -170,6 +175,38 @@ private struct SettingsPage<Content: View>: View {
             }
         }
         .pwaPage()
+    }
+}
+
+private struct FareSettingsPage: View {
+    @Environment(SettingsStore.self) private var settings
+    var body: some View {
+        @Bindable var settings = settings
+        SettingsPage(title: "Billett & Abos") {
+            SettingsCard("Alter", footer: "Kinder von 6 bis 16 und Halbtax zahlen den reduzierten Tarif, Kinder bis 6 fahren gratis. Jugendliche (bis 25) zahlen beim Einzelbillett den Erwachsenenpreis.") {
+                Picker("Alter", selection: $settings.fareProfile.age) {
+                    Text("Erwachsen").tag(FareProfile.Age.adult)
+                    Text("Jugendlich").tag(FareProfile.Age.youth)
+                    Text("Kind").tag(FareProfile.Age.child)
+                }
+                .pickerStyle(.segmented).padding(12)
+            }
+            SettingsCard("Abos", footer: "GA und U-Abo gelten im gesamten TNW-Gebiet, in Deutschland nur das U-Abo in den RVL-Zonen 1–3. Mit Junior-/Kinder-Mitfahrkarte fahren Kinder von 6 bis 16 gratis mit.") {
+                row("GA", $settings.fareProfile.hasGA)
+                row("U-Abo (TNW)", $settings.fareProfile.hasUAbo)
+                row("Halbtax", $settings.fareProfile.hasHalbtax)
+                row("Junior-/Kinder-Mitfahrkarte", $settings.fareProfile.hasJuniorCard)
+            }
+            SettingsCard("Ich reise oft mit") {
+                row("Kind (6–16)", $settings.fareProfile.withChild)
+                row("Hund", $settings.fareProfile.withDog)
+            }
+        }
+    }
+    private func row(_ title: LocalizedStringKey, _ on: Binding<Bool>) -> some View {
+        Toggle(title, isOn: on)
+            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+            .padding(.horizontal, 16).frame(minHeight: 52)
     }
 }
 

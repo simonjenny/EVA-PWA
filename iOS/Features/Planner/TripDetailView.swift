@@ -10,7 +10,60 @@ struct TripDetailView: View {
     var date: Date = Date()
     /// iPad: neben der Liste statt gepusht, ohne eigenen Hintergrund und ohne Kopfzeile (steht links in der Liste).
     var embedded = false
+    @Environment(\.openURL) private var openURL
+    @Environment(SettingsStore.self) private var settings
 
+    /// ponytail: Schema `ch.blt.tickets` stammt aus der Info.plist der App; Start/Ziel-Parameter sind nicht öffentlich dokumentiert.
+    private func openTicketsApp() {
+        openURL(URL(string: "ch.blt.tickets://")!) { accepted in
+            if !accepted { openURL(URL(string: "https://apps.apple.com/app/id906674404")!) }
+        }
+    }
+
+    private func fareRow(_ f: TNWFare.Estimate) -> some View {
+        let me = TNWFare.personal(f, settings.fareProfile)
+        let free = me.price == 0
+        let base = settings.fareProfile.age == .child || settings.fareProfile.hasHalbtax ? f.reduced : f.adult
+        func chf(_ v: Double) -> String { String(format: "%.2f", v) }
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if free {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green).font(.system(size: 26))
+                    Text("Gratis").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(.green)
+                    Text("CHF \(chf(base))").font(.system(size: 15).monospacedDigit()).strikethrough()
+                        .foregroundStyle(PWA.secondary)
+                } else {
+                    Text("CHF").font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.secondary)
+                    Text(chf(me.price)).font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(PWA.label)
+                }
+                Spacer(minLength: 0)
+            }
+            // Zonen-Leiste: gefüllt = befahrene Zonen (Kurzstrecke = Halbbalken).
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    ForEach(1...8, id: \.self) { i in
+                        Capsule().fill(i <= f.zones ? PWA.blue.opacity(f.isShortRoute ? 0.45 : 1) : PWA.separator.opacity(0.35))
+                            .frame(height: 6)
+                    }
+                }
+                HStack {
+                    Text(f.isShortRoute ? "Kurzstrecke" : "\(f.zones) \(f.zones == 1 ? "Zone" : "Zonen")")
+                    Spacer()
+                    Label("\(f.validity) gültig", systemImage: "clock")
+                }
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(PWA.secondary)
+            }
+            ForEach(me.notes, id: \.self) { n in
+                Label(n, systemImage: "info.circle").font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                    .labelStyle(.titleAndIcon)
+            }
+            Text("Schätzung · Einzelbillett 2. Klasse").font(.system(size: 11)).foregroundStyle(PWA.secondary.opacity(0.8))
+        }
+        .padding(16)
+        .pwaCard(radius: 20).padding(.horizontal, 20).padding(.top, 12)
+        .accessibilityElement(children: .combine)
+    }
 
     var body: some View {
         ScrollView {
@@ -25,7 +78,8 @@ struct TripDetailView: View {
                 .padding(.horizontal, 12).padding(.vertical, 20)
                 .pwaCard(radius: 24)
                 .padding(.horizontal, 20)
-                Link(destination: URL(string: "https://apps.apple.com/app/id906674404")!) {
+                if let fare = TNWFare.estimate(trip) { fareRow(fare) }
+                Button(action: openTicketsApp) {
                     Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
                         .font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.blue)
                         .frame(maxWidth: .infinity, minHeight: 44)

@@ -60,6 +60,33 @@ public struct SavedRoute: Codable, Hashable, Sendable, Identifiable {
     public var title: String { "\(from.name) → \(to.name)" }
 }
 
+/// Fahrgast-Profil für die Preisschätzung (TNW).
+public struct FareProfile: Codable, Equatable, Sendable {
+    public enum Age: String, Codable, CaseIterable, Sendable { case adult, youth, child }
+    public var age: Age = .adult
+    public var hasGA = false
+    public var hasUAbo = false
+    public var hasHalbtax = false
+    /// Junior-/Kinder-Mitfahrkarte: Kinder 6–16 fahren gratis mit.
+    public var hasJuniorCard = false
+    /// Reist mit Kind (6–16) bzw. Hund; nur für Hinweise.
+    public var withChild = false
+    public var withDog = false
+    public init() {}
+
+    // Tolerant: neue Felder dürfen in älteren Speicherständen fehlen, sonst ginge ganz SettingsData verloren.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        age = (try? c.decodeIfPresent(Age.self, forKey: .age)) ?? .adult
+        hasGA = (try? c.decodeIfPresent(Bool.self, forKey: .hasGA)) ?? false
+        hasUAbo = (try? c.decodeIfPresent(Bool.self, forKey: .hasUAbo)) ?? false
+        hasHalbtax = (try? c.decodeIfPresent(Bool.self, forKey: .hasHalbtax)) ?? false
+        hasJuniorCard = (try? c.decodeIfPresent(Bool.self, forKey: .hasJuniorCard)) ?? false
+        withChild = (try? c.decodeIfPresent(Bool.self, forKey: .withChild)) ?? false
+        withDog = (try? c.decodeIfPresent(Bool.self, forKey: .withDog)) ?? false
+    }
+}
+
 public enum Appearance: String, Codable, CaseIterable, Sendable {
     case system, light, dark
 }
@@ -87,10 +114,11 @@ public struct SettingsData: Codable, Equatable, Sendable {
     /// Farben des Monitors als Hex (RGB).
     public var monitorBackground: String = "000000"
     public var monitorText: String = "FFFFFF"
+    public var fareProfile = FareProfile()
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, savedRoutes, refreshInterval, maxDepartures, appearance, showClock, monitorEnabled, monitorStop, monitorBackground, monitorText }
+    enum CodingKeys: String, CodingKey { case stops, homeStop, stationHistory, savedRoutes, refreshInterval, maxDepartures, appearance, showClock, monitorEnabled, monitorStop, monitorBackground, monitorText, fareProfile }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -107,6 +135,7 @@ public struct SettingsData: Codable, Equatable, Sendable {
         monitorStop = try c.decodeIfPresent(Stop.self, forKey: .monitorStop)
         monitorBackground = try c.decodeIfPresent(String.self, forKey: .monitorBackground) ?? "000000"
         monitorText = try c.decodeIfPresent(String.self, forKey: .monitorText) ?? "FFFFFF"
+        fareProfile = (try? c.decodeIfPresent(FareProfile.self, forKey: .fareProfile)) ?? FareProfile()
     }
 }
 
@@ -170,6 +199,10 @@ public final class SettingsStore {
     public var showClock: Bool {
         get { data.showClock }
         set { data.showClock = newValue }
+    }
+    public var fareProfile: FareProfile {
+        get { data.fareProfile }
+        set { data.fareProfile = newValue }
     }
     public var monitorEnabled: Bool {
         get { data.monitorEnabled }
