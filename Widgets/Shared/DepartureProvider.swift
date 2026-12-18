@@ -11,6 +11,33 @@ struct DepartureEntry: TimelineEntry {
     var configuration = DepartureIntent()
 }
 
+/// Frische Position für das Widget (`CLLocationManager().location` ist oft veraltet oder nil).
+private final class FreshLocation: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var cont: CheckedContinuation<CLLocationCoordinate2D?, Never>?
+
+    @MainActor static func get() async -> CLLocationCoordinate2D? {
+        let f = FreshLocation()
+        return await f.request()
+    }
+
+    @MainActor private func request() async -> CLLocationCoordinate2D? {
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        let cached = manager.location?.coordinate
+        return await withCheckedContinuation { c in
+            cont = c
+            manager.requestLocation()
+            // ponytail: bei Ausbleiben der Antwort gilt nach 8 s die letzte bekannte Position.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.finish(cached) }
+        }
+    }
+
+    private func finish(_ v: CLLocationCoordinate2D?) { cont?.resume(returning: v); cont = nil }
+    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) { finish(l.last?.coordinate) }
+    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { finish(m.location?.coordinate) }
+}
+
 struct DepartureProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> DepartureEntry { .sample }
 
@@ -43,7 +70,10 @@ struct DepartureProvider: AppIntentTimelineProvider {
         let entries = await load(configuration, now: now)
         // Reload-Policy: 5–20 min (Budget), früher nur wenn die Slots ausgehen.
         let slots = entries.map { DepartureSlot(date: $0.date, departures: $0.departures) }
-        return Timeline(entries: entries, policy: .after(NextDepartures.reloadDate(slots: slots, now: now)))
+        var reload = NextDepartures.reloadDate(slots: slots, now: now)
+        // Ohne feste Haltestelle wandert die „nächste“ mit dem Standort: öfter neu auflösen.
+        if configuration.stop == nil { reload = now.addingTimeInterval(5 * 60) }
+        return Timeline(entries: entries, policy: .after(reload))
     }
 
     private func resolveStop(_ c: DepartureIntent) async -> Stop? {
@@ -52,7 +82,7 @@ struct DepartureProvider: AppIntentTimelineProvider {
         if let id = c.stop?.id, let s = all.first(where: { $0.id == id }) { return s }
         // Nichts gewählt: nächste Haltestelle (wie in der App zuoberst), sonst die erste der Liste.
         // ponytail: letzte bekannte Position des Systems; ohne Berechtigung/Fix gilt die Listenreihenfolge.
-        let loc = CLLocationManager().location?.coordinate
+        let loc = await FreshLocation.get()
         if let s = Geo.sorted(data.stops, lat: loc?.latitude, lon: loc?.longitude).first ?? data.homeStop { return s }
         // Noch nichts synchronisiert: nächste Haltestelle per GPS (wie die „In der Nähe“-Karte).
         guard let loc, let n = try? await EFAClient.live.findNearestStops(lat: loc.latitude, lon: loc.longitude).first else { return nil }

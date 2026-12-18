@@ -10,6 +10,11 @@ enum TripReminders {
 
     private static func departureDate(_ trip: Trip) -> Date? { trip.departure?.dateTime?.actual }
 
+    /// Erinnerung nur sinnvoll, solange die Abfahrt mehr als `leadMinutes` entfernt ist.
+    static func canRemind(_ trip: Trip) -> Bool {
+        (departureDate(trip)?.timeIntervalSinceNow ?? 0) > Double(leadMinutes) * 60
+    }
+
     static func isScheduled(_ trip: Trip) async -> Bool {
         await UNUserNotificationCenter.current().pendingNotificationRequests().contains { $0.identifier == trip.id }
     }

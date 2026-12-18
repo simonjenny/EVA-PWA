@@ -3029,12 +3029,22 @@
         }
       }
     },
-    "OpenRouter (openrouter.ai) ist ein Dienst, der viele Sprachmodelle bündelt. Du brauchst dort ein Konto mit Guthaben und erstellst einen API Key. Die Nutzung kostet Geld nach Verbrauch. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.": {
+    "Optional: eigener OpenRouter-Zugang (openrouter.ai) für grössere Sprachmodelle. Der Assistent funktioniert auch ohne. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenRouter (openrouter.ai) bundles many language models. You need an account with credit there and create an API key. Usage is billed by consumption. The key is stored in this iPhone's keychain and is not synced via iCloud. Only models with tool support are shown."
+            "value": "Optional: your own OpenRouter access (openrouter.ai) for larger language models. The assistant also works without it. The key is stored in this iPhone's keychain and is not synced via iCloud. Only models with tool support are shown."
+          }
+        }
+      }
+    },
+    "Mit dem Speichern werden deine Fragen und der Kontext (z. B. Haltestellennamen) an OpenRouter gesendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving the key sends your questions and context (e.g. stop names) to OpenRouter."
           }
         }
       }

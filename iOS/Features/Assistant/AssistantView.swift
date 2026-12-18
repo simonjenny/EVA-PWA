@@ -16,16 +16,13 @@ struct AssistantView: View {
     @State private var canRetry = false
     @FocusState private var focused: Bool
 
-    /// Vorschläge passend zum vorhandenen Kontext (Standort, Heim, Lieblingshaltestellen).
-    private var suggestions: [String] {
-        var out: [String] = []
-        if store.shareContext, location.status == .ok { out.append(String(localized: "Abfahrten bei mir in der Nähe")) }
-        if store.shareContext, settings.homeStop != nil { out.append(String(localized: "Wie komme ich nach Hause?")) }
-        if store.shareContext, let fav = settings.stops.first { out.append(String(localized: "Abfahrten \(fav.stopName)")) }
-        out.append(String(localized: "Aktuelle Störungen"))
-        if out.count < 3 { out.append(String(localized: "Wie komme ich von Basel SBB zum Badischen Bahnhof?")) }
-        return Array(out.prefix(4))
-    }
+    /// Immer dieselben Vorschläge, unabhängig von Standort-Status und Einstellungen (gleiche Startseite nach jedem Löschen).
+    private let suggestions: [String] = [
+        String(localized: "Abfahrten bei mir in der Nähe"),
+        String(localized: "Wie komme ich nach Hause?"),
+        String(localized: "Aktuelle Störungen"),
+        String(localized: "Wie komme ich von Basel SBB zum Badischen Bahnhof?"),
+    ]
 
     var body: some View {
         NavigationStack {
@@ -83,7 +80,7 @@ struct AssistantView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                if focused && input.isEmpty && !loading { suggestionRow }
+                if focused && input.isEmpty && !loading && !store.history.isEmpty { suggestionRow }
                 inputBar
             }
             .readableColumn(720)
@@ -121,15 +118,10 @@ struct AssistantView: View {
         .frame(maxWidth: .infinity).padding(.top, 32)
     }
 
-    /// Zeigt offen, was der Assistent gerade über den Benutzer weiss.
+    /// Feste Zeile, damit die Startseite immer gleich aussieht.
     private var contextLine: String {
-        guard store.shareContext else { return String(localized: "Standort und Haltestellen werden nicht an den Assistenten weitergegeben.") }
-        var known: [String] = []
-        if location.status == .ok { known.append(String(localized: "Standort")) }
-        if let h = settings.homeStop { known.append(String(localized: "Zuhause: \(h.stopName)")) }
-        if !settings.stops.isEmpty { known.append(String(localized: "\(settings.stops.count) gespeicherte Haltestellen")) }
-        return known.isEmpty ? String(localized: "Tipp: Mit Standort und Heimhaltestelle versteht er «hier» und «nach Hause».")
-                             : String(localized: "Er kennt: ") + known.joined(separator: " · ")
+        store.shareContext ? String(localized: "Tipp: Mit Standort und Heimhaltestelle versteht er «hier» und «nach Hause».")
+                           : String(localized: "Standort und Haltestellen werden nicht an den Assistenten weitergegeben.")
     }
 
     /// Vorschläge über dem Eingabefeld, solange nichts getippt ist.
@@ -159,6 +151,13 @@ struct AssistantView: View {
                 .font(.body)
                 .padding(.leading, 16).padding(.vertical, 11)
                 .accessibilityLabel(Text("Nachricht"))
+            if !input.isEmpty {
+                Button { input = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 32, height: 32)
+                }
+                .padding(.bottom, 6)
+                .accessibilityLabel(Text("Eingabe löschen"))
+            }
             Button { Task { await send() } } label: {
                 Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 32, height: 32)

@@ -77,13 +77,13 @@ final class PlannerModel {
         trips += more.filter { !known.contains($0.id) }
     }
 
-    /// „Nach Hause": Ziel = Home-Stop; Start bleibt, sonst nächste Haltestelle. Danach sofort suchen.
+    /// „Nach Hause": Ziel = Home-Stop; Start = aktuell nächste Haltestelle (ohne Standort: bisheriger Start). Danach sofort suchen.
     func takeMeHome(home: Stop, coordinate: (lat: Double, lon: Double)?, denied: Bool) async {
         homeError = nil
         let homeStop = StopResult(id: home.stopId, name: home.stopName, lat: home.lat, lon: home.lon)
         date = Date(); arrival = false
-        if origin != nil { destination = homeStop; await search(); return }
         guard let coordinate else {
+            if origin != nil { destination = homeStop; await search(); return }
             homeError = denied ? String(localized: "Standortzugriff verweigert.")
                            : String(localized: "Standort noch nicht verfügbar. Bitte kurz warten und erneut versuchen.")
             return

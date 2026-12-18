@@ -94,12 +94,6 @@ struct SettingsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-            }
-        }
         .pwaPage()
     }
 
@@ -168,12 +162,6 @@ private struct SettingsPage<Content: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Fertig") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-            }
-        }
         .pwaPage()
     }
 }
@@ -183,6 +171,9 @@ private struct FareSettingsPage: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsPage(title: "Billett & Abos") {
+            SettingsCard(footer: "Blendet Preisschätzung und Billett-Button in den Reisedetails ein oder aus. Mit Abo, das die Fahrt abdeckt, bleiben beide ohnehin ausgeblendet.") {
+                row("Preis und Billett anzeigen", $settings.fareProfile.showPricing)
+            }
             SettingsCard("Alter", footer: "Kinder von 6 bis 16 und Halbtax zahlen den reduzierten Tarif, Kinder bis 6 fahren gratis. Jugendliche (bis 25) zahlen beim Einzelbillett den Erwachsenenpreis.") {
                 Picker("Alter", selection: $settings.fareProfile.age) {
                     Text("Erwachsen").tag(FareProfile.Age.adult)
@@ -658,7 +649,7 @@ struct AssistantSettingsCard: View {
     // MARK: OpenRouter
 
     private var openRouterCard: some View {
-        SettingsCard("Eigenes Modell (optional)", footer: "OpenRouter (openrouter.ai) ist ein Dienst, der viele Sprachmodelle bündelt. Du brauchst dort ein Konto mit Guthaben und erstellst einen API Key. Die Nutzung kostet Geld nach Verbrauch. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
+        SettingsCard("Eigenes Modell (optional)", footer: "Optional: eigener OpenRouter-Zugang (openrouter.ai) für grössere Sprachmodelle. Der Assistent funktioniert auch ohne. Der Key liegt im Schlüsselbund dieses iPhones und wird nicht über iCloud synchronisiert. Es werden nur Modelle mit Tool-Unterstützung angezeigt.") {
             if hasKey {
                 HStack(spacing: 10) {
                     Image(systemName: "key.fill").foregroundStyle(.green)
@@ -700,6 +691,9 @@ struct AssistantSettingsCard: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            Text("Mit dem Speichern werden deine Fragen und der Kontext (z. B. Haltestellennamen) an OpenRouter gesendet.")
+                .font(.system(size: 13)).foregroundStyle(PWA.secondary)
 
             Button(action: saveKey) {
                 Text("Key speichern").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)

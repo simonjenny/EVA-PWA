@@ -387,6 +387,13 @@ struct StationField: View {
                     .focused($focused).autocorrectionDisabled().textInputAutocapitalization(.never)
                     .padding(.trailing, 44)
                 if searching { ProgressView().controlSize(.small) }
+                if focused && !text.isEmpty {
+                    Button { text = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
+                    }
+                    .padding(.vertical, -8).padding(.trailing, -8).padding(.leading, -44)
+                    .accessibilityLabel(Text("Eingabe löschen"))
+                }
             }
         }
         .padding(.horizontal, 16)

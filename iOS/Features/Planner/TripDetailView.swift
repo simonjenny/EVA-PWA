@@ -65,6 +65,16 @@ struct TripDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var fare: TNWFare.Estimate? { TNWFare.estimate(trip) }
+
+    /// Preis und Billett nur, wenn aktiviert und die Fahrt etwas kostet (kein Abo deckt sie ab).
+    private var showFare: Bool {
+        let p = settings.fareProfile
+        guard p.showPricing else { return false }
+        if let fare { return TNWFare.personal(fare, p).price > 0 }
+        return !(p.hasGA || p.hasUAbo)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -78,14 +88,17 @@ struct TripDetailView: View {
                 .padding(.horizontal, 12).padding(.vertical, 20)
                 .pwaCard(radius: 24)
                 .padding(.horizontal, 20)
-                if let fare = TNWFare.estimate(trip) { fareRow(fare) }
-                Button(action: openTicketsApp) {
-                    Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
-                        .font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.blue)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .pwaCard(radius: 16)
+                if showFare, let fare { fareRow(fare) }
+                if showFare {
+                    Button(action: openTicketsApp) {
+                        Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
+                            .font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.blue)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .pwaCard(radius: 16)
+                    }
+                    .padding(.horizontal, 20).padding(.top, 12)
                 }
-                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 110)
+                Color.clear.frame(height: 110)
             }
         }
         .modifier(PageIfStandalone(standalone: !embedded))
@@ -315,10 +328,13 @@ struct TripActions: View {
     @State private var notice: String?
 
     var body: some View {
-        HStack(spacing: 4) {
-            reminderMenu
-            shareButton
+        // Grosse, getrennte Tippflächen: die Symbole lagen zu nah beieinander.
+        HStack(spacing: 20) {
+            reminderMenu.frame(width: 44, height: 44).contentShape(Rectangle())
+            shareButton.frame(width: 44, height: 44).contentShape(Rectangle())
         }
+        .labelStyle(.iconOnly)
+        .padding(.horizontal, 6)
         .task(id: trip.id) { reminderOn = await TripReminders.isScheduled(trip) }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK", role: .cancel) {}
@@ -327,6 +343,7 @@ struct TripActions: View {
 
     private var reminderMenu: some View {
         Menu {
+            if reminderOn || TripReminders.canRemind(trip) {
             Button {
                 Task {
                     if reminderOn { TripReminders.cancel(trip); reminderOn = false }
@@ -335,6 +352,7 @@ struct TripActions: View {
                 }
             } label: {
                 Label(reminderOn ? "Erinnerung aus" : "5 Minuten vorher erinnern", systemImage: reminderOn ? "bell.slash" : "bell")
+            }
             }
             Button {
                 if !TripReminders.startLiveActivity(trip) {

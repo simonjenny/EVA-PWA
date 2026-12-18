@@ -72,6 +72,8 @@ public struct FareProfile: Codable, Equatable, Sendable {
     /// Reist mit Kind (6–16) bzw. Hund; nur für Hinweise.
     public var withChild = false
     public var withDog = false
+    /// Preisangabe und Billett-Button anzeigen.
+    public var showPricing = true
     public init() {}
 
     // Tolerant: neue Felder dürfen in älteren Speicherständen fehlen, sonst ginge ganz SettingsData verloren.
@@ -84,6 +86,7 @@ public struct FareProfile: Codable, Equatable, Sendable {
         hasJuniorCard = (try? c.decodeIfPresent(Bool.self, forKey: .hasJuniorCard)) ?? false
         withChild = (try? c.decodeIfPresent(Bool.self, forKey: .withChild)) ?? false
         withDog = (try? c.decodeIfPresent(Bool.self, forKey: .withDog)) ?? false
+        showPricing = (try? c.decodeIfPresent(Bool.self, forKey: .showPricing)) ?? true
     }
 }
 
