@@ -43,6 +43,15 @@ public extension View {
     }
 }
 
+/// `withAnimation`, das «Bewegung reduzieren» respektiert.
+public func withMotion<T>(_ animation: Animation = .spring(duration: 0.4), _ body: () throws -> T) rethrows -> T {
+    #if canImport(UIKit) && !os(watchOS)
+    try withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, body)
+    #else
+    try withAnimation(animation, body)
+    #endif
+}
+
 private struct SidebarLayoutKey: EnvironmentKey { static let defaultValue = false }
 
 public extension View {

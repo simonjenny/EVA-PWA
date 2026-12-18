@@ -104,7 +104,7 @@ struct PlannerView: View {
     }
 
     private var expandButton: some View {
-        Button { withAnimation(.spring(duration: 0.4)) { mapExpanded.toggle() } } label: {
+        Button { withMotion { mapExpanded.toggle() } } label: {
             Image(systemName: mapExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                 .scaledFont(15, weight: .semibold).foregroundStyle(PWA.blue)
                 .frame(width: 44, height: 44).background(.regularMaterial, in: Circle())
@@ -204,6 +204,7 @@ struct PlannerView: View {
             Image(systemName: "arrow.up.arrow.down").scaledFont(17, weight: .semibold).foregroundStyle(PWA.blue)
                 .frame(width: 52, height: rowHeight * 2).contentShape(Rectangle())
         }
+        .sensoryFeedback(.selection, trigger: model.origin?.id)
         .accessibilityLabel(Text("Start und Ziel tauschen"))
     }
 
@@ -334,7 +335,7 @@ struct PlannerView: View {
                 ForEach(model.trips) { trip in
                     if wide {
                         // iPad: Auswahl statt Push, Route und Details erscheinen rechts.
-                        Button { withAnimation(.spring(duration: 0.4)) { selected = selected?.id == trip.id ? nil : trip } } label: {
+                        Button { withMotion { selected = selected?.id == trip.id ? nil : trip } } label: {
                             TripRow(trip: trip)
                                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
                                     .stroke(PWA.blue, lineWidth: selected?.id == trip.id ? 2 : 0))

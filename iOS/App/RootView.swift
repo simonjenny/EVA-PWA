@@ -26,7 +26,8 @@ struct RootView: View {
 
     /// iPhone: Querformat = vertikal compact. iPad: Querformat = breiter als hoch (Size Class bleibt regular).
     private func showMonitor(_ size: CGSize) -> Bool {
-        guard settings.monitorEnabled else { return false }
+        // Nur auf dem Abfahrten-Tab: Planer und Assistent bleiben im Querformat bedienbar.
+        guard settings.monitorEnabled, tab == .home else { return false }
         if UIDevice.current.userInterfaceIdiom == .pad { return useSidebar && size.width > size.height }
         return verticalSize == .compact
     }
@@ -46,7 +47,6 @@ struct RootView: View {
         .tint(PWA.blue)
         .environment(\.sidebarLayout, useSidebar)
         // iPhone im Querformat (vertikal compact): Vollbild-Monitor über allem.
-        // ponytail: gilt für alle Tabs; Planer/Assistent im Querformat sind damit verdeckt.
         .overlay {
             GeometryReader { geo in
                 if showMonitor(geo.size) { MonitorView().transition(.opacity) }

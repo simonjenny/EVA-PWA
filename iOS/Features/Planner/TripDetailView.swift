@@ -58,7 +58,7 @@ struct TripDetailView: View {
                 Label(n, systemImage: "info.circle").scaledFont(13).foregroundStyle(PWA.secondary)
                     .labelStyle(.titleAndIcon)
             }
-            Text("Schätzung · Einzelbillett 2. Klasse").scaledFont(11).foregroundStyle(PWA.secondary.opacity(0.8))
+            Text("Schätzung · Einzelbillett 2. Klasse · Tarif ab \(TNWFare.tariffDate)").scaledFont(11).foregroundStyle(PWA.secondary.opacity(0.8))
         }
         .padding(16)
         .pwaCard(radius: 20).padding(.horizontal, 20).padding(.top, 12)
@@ -89,6 +89,11 @@ struct TripDetailView: View {
                 .pwaCard(radius: 24)
                 .padding(.horizontal, 20)
                 if showFare, let fare { fareRow(fare) }
+                else if settings.fareProfile.showPricing, let fare,
+                        let note = TNWFare.personal(fare, settings.fareProfile).notes.first {
+                    Label(note, systemImage: "checkmark.seal.fill").scaledFont(14, weight: .medium).foregroundStyle(.green)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 12)
+                }
                 if showFare {
                     Button(action: openTicketsApp) {
                         Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
@@ -218,7 +223,7 @@ private struct LegTimeline: View {
                 .accessibilityHint(Text("Zeigt die Details der Störung"))
             }
             if !leg.intermediateStops.isEmpty {
-                Button { withAnimation { showStops.toggle() } } label: {
+                Button { withMotion(.default) { showStops.toggle() } } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.down").scaledFont(11).rotationEffect(.degrees(showStops ? 180 : 0))
                         Text(showStops ? "Ausblenden" : "\(leg.intermediateStops.count) Zwischenstationen")
@@ -335,6 +340,7 @@ struct TripActions: View {
         }
         .labelStyle(.iconOnly)
         .padding(.horizontal, 6)
+        .sensoryFeedback(.success, trigger: reminderOn)
         .task(id: trip.id) { reminderOn = await TripReminders.isScheduled(trip) }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK", role: .cancel) {}

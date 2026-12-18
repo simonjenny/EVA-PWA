@@ -104,7 +104,7 @@ struct StopsMapView: View {
             }
             .onChange(of: focus?.id) {
                 if let la = focus?.lat, let lo = focus?.lon {
-                    withAnimation(.easeInOut(duration: 0.6)) {
+                    withMotion(.easeInOut(duration: 0.6)) {
                         position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: la, longitude: lo),
                                                               span: MKCoordinateSpan(latitudeDelta: 0.008, longitudeDelta: 0.008)))
                     }

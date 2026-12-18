@@ -13,6 +13,9 @@ public enum TNWFare {
         public var abroad: Bool
     }
 
+    /// Stand der hinterlegten Preise (siehe Kommentar oben); bei Tarifänderung mit anpassen.
+    public static let tariffDate = "13.12.2026"
+
     public struct Personal: Equatable, Sendable {
         public var price: Double
         public var notes: [String]

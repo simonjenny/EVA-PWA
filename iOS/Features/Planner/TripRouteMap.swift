@@ -48,7 +48,7 @@ struct TripRouteMap: View {
         }
         guard !rect.isNull else { return }
         let pad = max(rect.width, rect.height, 1500) * 0.2
-        withAnimation(.easeInOut(duration: 0.6)) { position = .rect(rect.insetBy(dx: -pad, dy: -pad)) }
+        withMotion(.easeInOut(duration: 0.6)) { position = .rect(rect.insetBy(dx: -pad, dy: -pad)) }
     }
 
     private var stops: [(id: String, name: String)] {
@@ -120,7 +120,7 @@ private struct StopsRouteMap: View {
             return r.union(MKMapRect(x: pt.x, y: pt.y, width: 0, height: 0))
         }
         let pad = max(rect.width, rect.height, 1500) * 0.35
-        withAnimation(.easeInOut(duration: 0.6)) {
+        withMotion(.easeInOut(duration: 0.6)) {
             position = .rect(rect.insetBy(dx: -pad, dy: -pad))
         }
     }

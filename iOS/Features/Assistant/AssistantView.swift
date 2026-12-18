@@ -100,7 +100,7 @@ struct AssistantView: View {
     }
 
     private func scrollDown(_ proxy: ScrollViewProxy) {
-        withAnimation {
+        withMotion(.default) {
             if error != nil { proxy.scrollTo("error", anchor: .bottom) }
             else if loading { proxy.scrollTo("typing", anchor: .bottom) }
             else if !store.history.isEmpty { proxy.scrollTo(store.history.count - 1, anchor: .bottom) }
