@@ -18,12 +18,12 @@ struct AssistantView: View {
     @FocusState private var focused: Bool
 
     /// Immer dieselben Vorschläge, unabhängig von Standort-Status und Einstellungen (gleiche Startseite nach jedem Löschen).
-    private let suggestions: [(label: String, prompt: String)] = [
-        (String(localized: "Abfahrten bei mir in der Nähe"), String(localized: "Abfahrten bei mir in der Nähe")),
-        (String(localized: "Wie komme ich nach Hause?"), String(localized: "Wie komme ich nach Hause?")),
-        (String(localized: "Aktuelle Störungen"), String(localized: "Aktuelle Störungen")),
+    private let suggestions: [(icon: String, label: String, prompt: String)] = [
+        ("location.fill", String(localized: "Abfahrten bei mir in der Nähe"), String(localized: "Abfahrten bei mir in der Nähe")),
+        ("house.fill", String(localized: "Wie komme ich nach Hause?"), String(localized: "Wie komme ich nach Hause?")),
+        ("exclamationmark.triangle.fill", String(localized: "Aktuelle Störungen"), String(localized: "Aktuelle Störungen")),
         // Angezeigt «EuroAirport», gesendet mit der genauen Haltestelle.
-        (String(localized: "Wie komme ich vom Bahnhof SBB zum EuroAirport?"),
+        ("airplane", String(localized: "Wie komme ich vom Bahnhof SBB zum EuroAirport?"),
          String(localized: "Wie komme ich vom Bahnhof SBB zu Basel EuroAirport, Abflug?")),
     ]
 
@@ -110,26 +110,38 @@ struct AssistantView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "bubble.left.and.text.bubble.right").scaledFont(40, weight: .light).foregroundStyle(PWA.blue)
-            VStack(spacing: 4) {
-                Text("Wie kann ich helfen?").font(.title3.weight(.semibold))
+        VStack(spacing: 28) {
+            VStack(spacing: 10) {
+                Image(systemName: "sparkles").scaledFont(30, weight: .regular).foregroundStyle(PWA.blue)
+                    .accessibilityHidden(true)
+                Text("Wie kann ich helfen?").font(.title2.weight(.semibold))
                 Text("Abfahrten, Verbindungen und Störungen – auch mit «hier» und «nach Hause».")
-                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(.subheadline).foregroundStyle(PWA.secondary).multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
             }
-            VStack(spacing: 8) {
-                ForEach(suggestions, id: \.label) { s in
+            VStack(spacing: 0) {
+                ForEach(Array(suggestions.enumerated()), id: \.element.label) { i, s in
+                    if i > 0 { Divider().padding(.leading, 52) }
                     Button { input = s.prompt; Task { await send() } } label: {
-                        Text(s.label).font(.subheadline).foregroundStyle(PWA.label)
-                            .frame(maxWidth: .infinity).padding(.horizontal, 14).frame(minHeight: 44)
+                        HStack(spacing: 14) {
+                            Image(systemName: s.icon).scaledFont(15, weight: .medium).foregroundStyle(PWA.blue)
+                                .frame(width: 24)
+                            Text(s.label).font(.body).foregroundStyle(PWA.label).multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            Image(systemName: "arrow.up.right").scaledFont(12, weight: .semibold)
+                                .foregroundStyle(PWA.secondary.opacity(0.7))
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 13).frame(minHeight: 52)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .pwaCard(radius: 16)
                 }
             }
-            Text(contextLine).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            .pwaCard(radius: 20)
+            Text(contextLine).font(.footnote).foregroundStyle(PWA.secondary).multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
         }
-        .frame(maxWidth: .infinity).padding(.top, 32)
+        .frame(maxWidth: .infinity).padding(.horizontal, 4).padding(.top, 48)
     }
 
     /// Feste Zeile, damit die Startseite immer gleich aussieht.
