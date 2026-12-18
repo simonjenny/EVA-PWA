@@ -17,7 +17,7 @@ public struct LineBadge: View {
 
     public var body: some View {
         Text(line)
-            .font(.system(size: 14, weight: .bold))
+            .scaledFont(14, weight: .bold)
             .foregroundStyle(style.textColor)
             .lineLimit(1)
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -113,16 +113,16 @@ public struct DepartureRowView: View {
             HStack(spacing: 12) {
                 LineBadge(departure.servingLine)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(direction).font(.system(size: 13)).foregroundStyle(PWA.secondary).lineLimit(1)
+                    Text(direction).scaledFont(13).foregroundStyle(PWA.secondary).lineLimit(1)
                     if showPlatform, !departure.platformName.isEmpty {
-                        Text("Gleis/Steig \(departure.platformName)").font(.system(size: 11)).foregroundStyle(PWA.secondary)
+                        Text("Gleis/Steig \(departure.platformName)").scaledFont(11).foregroundStyle(PWA.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if departure.cancelled {
-                    Text("Fällt aus").font(.system(size: 13, weight: .bold)).foregroundStyle(.red)
+                    Text("Fällt aus").scaledFont(13, weight: .bold).foregroundStyle(.red)
                 } else if let d = departure.servingLine?.delay, d > 0 {
-                    Text("+\(d)").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.orange)
+                    Text("+\(d)").scaledFont(12, weight: .semibold).monospacedDigit().foregroundStyle(.orange)
                 }
                 if !departure.cancelled {
                     ForEach(Array(mins.enumerated()), id: \.offset) { i, m in
@@ -164,7 +164,7 @@ public struct ErrorBox: View {
 
     public var body: some View {
         HStack(spacing: 12) {
-            Text(message).font(.system(size: 14)).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
+            Text(message).scaledFont(14).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
                 Button("Erneut versuchen", action: retry).font(.subheadline.bold()).frame(minHeight: 44)
             }

@@ -97,7 +97,7 @@ struct AssistantView: View {
 
     private var emptyState: some View {
         VStack(spacing: 20) {
-            Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 40, weight: .light)).foregroundStyle(PWA.blue)
+            Image(systemName: "bubble.left.and.text.bubble.right").scaledFont(40, weight: .light).foregroundStyle(PWA.blue)
             VStack(spacing: 4) {
                 Text("Wie kann ich helfen?").font(.title3.weight(.semibold))
                 Text("Abfahrten, Verbindungen und Störungen – auch mit «hier» und «nach Hause».")
@@ -159,7 +159,7 @@ struct AssistantView: View {
                 .accessibilityLabel(Text("Eingabe löschen"))
             }
             Button { Task { await send() } } label: {
-                Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "arrow.up").scaledFont(15, weight: .bold).foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(canSend ? PWA.blue : Color.secondary.opacity(0.35), in: Circle())
             }
@@ -322,13 +322,13 @@ private struct DeparturesCard: View {
                 if i > 0 { Divider().padding(.leading, 16) }
                 HStack(spacing: 12) {
                     LineBadge(d.serving)
-                    Text(d.direction).font(.system(size: 14)).foregroundStyle(PWA.secondary).lineLimit(1)
+                    Text(d.direction).scaledFont(14).foregroundStyle(PWA.secondary).lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if d.cancelled {
-                        Text("Fällt aus").font(.system(size: 13, weight: .bold)).foregroundStyle(.red)
+                        Text("Fällt aus").scaledFont(13, weight: .bold).foregroundStyle(.red)
                     } else {
                         if let delay = d.delay, delay > 0 {
-                            Text("+\(delay)").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.orange)
+                            Text("+\(delay)").scaledFont(12, weight: .semibold).monospacedDigit().foregroundStyle(.orange)
                         }
                         CountdownPill(minutes: d.minutes)
                     }
@@ -355,9 +355,9 @@ private struct TripCard: View {
                         }
                         .font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(s.depTime).font(.system(size: 16, weight: .semibold)).monospacedDigit()
+                            Text(s.depTime).scaledFont(16, weight: .semibold).monospacedDigit()
                             Image(systemName: "arrow.right").imageScale(.small).foregroundStyle(.secondary)
-                            Text(s.arrTime).font(.system(size: 16, weight: .semibold)).monospacedDigit()
+                            Text(s.arrTime).scaledFont(16, weight: .semibold).monospacedDigit()
                             Text(s.duration).font(.caption).foregroundStyle(.secondary)
                             if s.changes > 0 { Text("· \(s.changes)×").font(.caption).foregroundStyle(.secondary) }
                         }

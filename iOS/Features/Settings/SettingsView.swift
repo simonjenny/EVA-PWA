@@ -60,7 +60,7 @@ struct SettingsView: View {
                         Toggle("Dark Mode", isOn: Binding(
                             get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
                             set: { settings.appearance = $0 ? .dark : .light }))
-                            .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                            .scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
                     }
                     .padding(.horizontal, 16).frame(minHeight: 52)
                 }
@@ -103,13 +103,13 @@ struct SettingsView: View {
         let on = wide && selection == page
         let label = HStack(spacing: 12) {
             IconTile(symbol, tint)
-            Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(on ? .white : PWA.label)
+            Text(title).scaledFont(16, weight: .medium).foregroundStyle(on ? .white : PWA.label)
             Spacer(minLength: 8)
             if let detail {
-                Text(detail).font(.system(size: 15)).foregroundStyle(on ? .white.opacity(0.8) : PWA.secondary).lineLimit(1)
+                Text(detail).scaledFont(15).foregroundStyle(on ? .white.opacity(0.8) : PWA.secondary).lineLimit(1)
             }
             if !wide {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                Image(systemName: "chevron.right").scaledFont(13, weight: .semibold)
                     .foregroundStyle(PWA.secondary.opacity(0.6))
             }
         }
@@ -128,7 +128,7 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 IconTile(symbol, tint)
-                Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                Text(title).scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
@@ -143,7 +143,7 @@ private struct IconTile: View {
     let tint: Color
     init(_ symbol: String, _ tint: Color) { self.symbol = symbol; self.tint = tint }
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+        Image(systemName: symbol).scaledFont(15, weight: .semibold).foregroundStyle(.white)
             .frame(width: 30, height: 30)
             .background(tint.gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .accessibilityHidden(true)
@@ -196,7 +196,7 @@ private struct FareSettingsPage: View {
     }
     private func row(_ title: LocalizedStringKey, _ on: Binding<Bool>) -> some View {
         Toggle(title, isOn: on)
-            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+            .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
             .padding(.horizontal, 16).frame(minHeight: 52)
     }
 }
@@ -213,7 +213,7 @@ private struct DeparturesSettingsPage: View {
             }
             SettingsCard {
                 Toggle("Uhrzeit statt Minuten", isOn: $settings.showClock)
-                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                    .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
                     .padding(.horizontal, 16).frame(minHeight: 56)
             }
             SettingsCard("Maximale Abfahrten", footer: "Bestimmt, wie viele Abfahrten pro Haltestelle angezeigt werden. Diese Einstellung gilt für alle Haltestellen, einschliesslich der Haltestelle in deiner Nähe.") {
@@ -227,7 +227,7 @@ private struct DeparturesSettingsPage: View {
             ForEach(settings.stops) { StopConfigCard(stopID: $0.id) }
             if settings.stops.isEmpty {
                 Text("Suche nach einer Haltestelle um sie den Abfahrten hinzuzufügen.")
-                    .font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    .scaledFont(14).foregroundStyle(PWA.secondary)
                     .frame(maxWidth: .infinity).padding(.top, 4)
             }
         }
@@ -241,7 +241,7 @@ private struct MonitorSettingsPage: View {
         SettingsPage(title: "Abfahrtsmonitor") {
             SettingsCard(footer: "Dreh das iPhone ins Querformat, um die Abfahrten gross und bildschirmfüllend zu sehen. Linien und Richtungen stammen aus den Filtern der gewählten Haltestelle.") {
                 Toggle("Im Querformat anzeigen", isOn: $settings.monitorEnabled)
-                    .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                    .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
                     .padding(.horizontal, 16).frame(minHeight: 56)
             }
             if settings.monitorEnabled {
@@ -250,8 +250,8 @@ private struct MonitorSettingsPage: View {
                 } else {
                     SettingsCard("Haltestelle", footer: "Der Monitor zeigt die nächstgelegene Haltestelle an deinem Standort, ohne Filter. Wähle eine andere Haltestelle, um Linien und Richtungen festzulegen.") {
                         HStack(spacing: 8) {
-                            Image(systemName: "location.fill").font(.system(size: 14)).foregroundStyle(PWA.blue)
-                            Text("Nächstgelegene Haltestelle").font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                            Image(systemName: "location.fill").scaledFont(14).foregroundStyle(PWA.blue)
+                            Text("Nächstgelegene Haltestelle").scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 16).frame(minHeight: 48)
@@ -264,18 +264,18 @@ private struct MonitorSettingsPage: View {
                 MonitorPreview(background: Color(hex: settings.monitorBackground), text: Color(hex: settings.monitorText))
                 SettingsCard {
                     ColorPicker("Hintergrund", selection: color(\.monitorBackground), supportsOpacity: false)
-                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                        .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
                         .padding(.horizontal, 16).frame(minHeight: 56)
                     Divider().overlay(PWA.separator.opacity(0.4))
                     ColorPicker("Schrift", selection: color(\.monitorText), supportsOpacity: false)
-                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label)
+                        .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label)
                         .padding(.horizontal, 16).frame(minHeight: 56)
                     if settings.monitorBackground != "000000" || settings.monitorText != "FFFFFF" {
                         Divider().overlay(PWA.separator.opacity(0.4))
                         Button("Farben zurücksetzen") {
                             settings.monitorBackground = "000000"; settings.monitorText = "FFFFFF"
                         }
-                        .font(.system(size: 15.2, weight: .medium)).tint(PWA.blue)
+                        .scaledFont(15.2, weight: .medium).tint(PWA.blue)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16).frame(minHeight: 56)
                     }
@@ -304,9 +304,9 @@ private struct MonitorPreview: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Basel SBB").font(.system(size: 14, weight: .semibold))
+                Text("Basel SBB").scaledFont(14, weight: .semibold)
                 Spacer()
-                Text("12:01").font(.system(size: 14, weight: .medium)).monospacedDigit().foregroundStyle(text.opacity(0.6))
+                Text("12:01").scaledFont(14, weight: .medium).monospacedDigit().foregroundStyle(text.opacity(0.6))
             }
             .padding(.horizontal, 16).frame(height: 34)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
@@ -314,11 +314,11 @@ private struct MonitorPreview: View {
                 HStack(spacing: 10) {
                     LineBadge(line: r.line, style: LineStyle.style(number: r.line, motType: r.mot), minWidth: 34)
                         .dynamicTypeSize(...DynamicTypeSize.large)
-                    Text(r.dir).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    Text(r.dir).scaledFont(15, weight: .medium).lineLimit(1)
                     Spacer(minLength: 8)
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(r.time).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
-                        if r.time != "🚌💨" { Text("min").font(.system(size: 11, weight: .medium)).foregroundStyle(text.opacity(0.6)) }
+                        Text(r.time).scaledFont(20, weight: .bold, design: .rounded).monospacedDigit()
+                        if r.time != "🚌💨" { Text("min").scaledFont(11, weight: .medium).foregroundStyle(text.opacity(0.6)) }
                     }
                     .foregroundStyle(r.tone == 2 ? .red : r.tone == 1 ? .orange : text)
                 }
@@ -340,14 +340,14 @@ private struct HomeStopCard: View {
         SettingsCard("Heimhaltestelle", footer: "Wird als Startpunkt für die Reiseplanung verwendet. Wenn du eine Reise planst, wird diese Haltestelle automatisch als Abfahrtsort vorgeschlagen.") {
             if let home = settings.homeStop {
                 HStack(spacing: 12) {
-                    Image(systemName: "house").font(.system(size: 17)).foregroundStyle(PWA.blue)
+                    Image(systemName: "house").scaledFont(17).foregroundStyle(PWA.blue)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(home.stopName).font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
-                        Text("Heimhaltestelle").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                        Text(home.stopName).scaledFont(15.2, weight: .medium).foregroundStyle(PWA.label).lineLimit(1)
+                        Text("Heimhaltestelle").scaledFont(13.6).foregroundStyle(PWA.secondary)
                     }
                     Spacer(minLength: 0)
                     Button("Entfernen") { settings.setHomeStop(nil) }
-                        .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
+                        .scaledFont(15.2, weight: .medium).foregroundStyle(.red).frame(minHeight: 44)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
             } else {
@@ -376,7 +376,7 @@ private struct ChoiceRow: View {
             ForEach(Array(options.enumerated()), id: \.element) { i, o in
                 if i > 0 { Rectangle().fill(PWA.separator.opacity(0.4)).frame(width: 0.5, height: 24) }
                 Button { selection = o } label: {
-                    Text(label(o)).font(.system(size: 15.2, weight: .medium))
+                    Text(label(o)).scaledFont(15.2, weight: .medium)
                         .foregroundStyle(selection == o ? PWA.blue : PWA.secondary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
@@ -421,21 +421,21 @@ struct StopConfigCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(stop.stopName).font(.system(size: 15.2, weight: .semibold)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text(stop.stopName).scaledFont(15.2, weight: .semibold).foregroundStyle(PWA.label).lineLimit(1)
                         Text(stop.filters.isEmpty ? "Alle Linien" : stop.filters.count == 1 ? "1 Linie ausgewählt" : "\(stop.filters.count) Linien ausgewählt")
-                            .font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                            .scaledFont(13.6).foregroundStyle(PWA.secondary)
                     }
                     Spacer(minLength: 8)
                     if monitor {
                         Button("Nächstgelegene") { settings.monitorStop = nil }
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.blue).frame(minHeight: 44)
+                            .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.blue).frame(minHeight: 44)
                     } else {
                         Button { settings.togglePinned(id: stop.id) } label: {
                             Image(systemName: stop.pinned ? "pin.fill" : "pin").foregroundStyle(PWA.blue).frame(width: 44, height: 44)
                         }
                         .accessibilityLabel(Text(stop.pinned ? "Nicht mehr oben anpinnen" : "Oben anpinnen"))
                         Button("Entfernen") { settings.removeStop(id: stop.id) }
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
+                            .scaledFont(15.2, weight: .medium).foregroundStyle(.red).frame(minHeight: 44)
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
@@ -444,12 +444,12 @@ struct StopConfigCard: View {
                     FlowLayout(spacing: 6) {
                         ForEach(stop.filters) { f in
                             HStack(spacing: 4) {
-                                Text(f.line.isEmpty ? "?" : f.line).font(.system(size: 11, weight: .bold))
+                                Text(f.line.isEmpty ? "?" : f.line).scaledFont(11, weight: .bold)
                                     .foregroundStyle(LineStyle.style(number: f.line, motType: 0).textColor)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(LineStyle.style(number: f.line, motType: 0).backgroundColor,
                                                 in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                                Text(f.direction).font(.system(size: 13.6)).foregroundStyle(PWA.label).lineLimit(1)
+                                Text(f.direction).scaledFont(13.6).foregroundStyle(PWA.label).lineLimit(1)
                             }
                             .padding(.leading, 6).padding(.trailing, 8).padding(.vertical, 4)
                             .background(PWA.muted, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -466,9 +466,9 @@ struct StopConfigCard: View {
                 } label: {
                     HStack {
                         Text(open ? "Auswahl schliessen" : "Linien auswählen")
-                            .font(.system(size: 15.2, weight: .medium)).foregroundStyle(PWA.blue)
+                            .scaledFont(15.2, weight: .medium).foregroundStyle(PWA.blue)
                         Spacer()
-                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(PWA.secondary)
+                        Image(systemName: "chevron.down").scaledFont(13, weight: .semibold).foregroundStyle(PWA.secondary)
                             .rotationEffect(.degrees(open ? 180 : 0))
                     }
                     .padding(.horizontal, 16).frame(minHeight: 48).contentShape(Rectangle())
@@ -487,18 +487,18 @@ struct StopConfigCard: View {
         Divider().overlay(PWA.separator.opacity(0.4))
         if loading {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Linien werden geladen…") }
-                .font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(20)
+                .scaledFont(14).foregroundStyle(PWA.secondary).padding(20)
         } else if let error {
-            Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(16)
+            Text(error).scaledFont(14).foregroundStyle(.red).padding(16)
         } else if lines.isEmpty {
-            Text("Keine Linien gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(16)
+            Text("Keine Linien gefunden").scaledFont(14).foregroundStyle(PWA.secondary).padding(16)
         } else {
             HStack {
-                Text("Ohne Auswahl werden alle angezeigt").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                Text("Ohne Auswahl werden alle angezeigt").scaledFont(13.6).foregroundStyle(PWA.secondary)
                 Spacer()
                 if !stop.filters.isEmpty {
                     Button("Alle abwählen") { clearFilters(stop) }
-                    .font(.system(size: 13.6, weight: .medium)).foregroundStyle(.red).frame(minHeight: 44)
+                    .scaledFont(13.6, weight: .medium).foregroundStyle(.red).frame(minHeight: 44)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 2)
@@ -510,11 +510,11 @@ struct StopConfigCard: View {
                         LineBadge(line: entry.line.isEmpty ? "?" : entry.line,
                                   style: LineStyle.style(number: entry.line, motType: entry.motType), minWidth: 40)
                             .dynamicTypeSize(...DynamicTypeSize.large)
-                        Text(entry.direction).font(.system(size: 15.2)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text(entry.direction).scaledFont(15.2).foregroundStyle(PWA.label).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ZStack {
                             Circle().strokeBorder(selected ? .clear : PWA.separator, lineWidth: 2).background(Circle().fill(selected ? PWA.blue : .clear))
-                            if selected { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white) }
+                            if selected { Image(systemName: "checkmark").scaledFont(11, weight: .heavy).foregroundStyle(.white) }
                         }
                         .frame(width: 24, height: 24)
                     }
@@ -583,8 +583,8 @@ struct AssistantSettingsCard: View {
             HStack(alignment: .top, spacing: 12) {
                 IconTile(symbol, tint)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.label)
-                    Text(detail).font(.system(size: 14)).foregroundStyle(PWA.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(title).scaledFont(16, weight: .semibold).foregroundStyle(PWA.label)
+                    Text(detail).scaledFont(14).foregroundStyle(PWA.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(16)
@@ -599,7 +599,7 @@ struct AssistantSettingsCard: View {
                 if i > 0 { Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 56) }
                 HStack(spacing: 12) {
                     IconTile(ex.0, ex.1)
-                    Text(ex.2).font(.system(size: 15)).foregroundStyle(PWA.label)
+                    Text(ex.2).scaledFont(15).foregroundStyle(PWA.label)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 16).frame(minHeight: 48)
@@ -621,7 +621,7 @@ struct AssistantSettingsCard: View {
             ? "So versteht der Assistent «hier», «nach Hause» und deine Haltestellen. Mit OpenRouter werden diese Angaben als Text an den Anbieter gesendet – deine genauen Koordinaten nie, nur der Name der nächsten Haltestelle."
             : "Der Assistent kennt weder deinen Standort noch deine Haltestellen. «Hier» und «nach Hause» funktionieren dann nicht automatisch.") {
             Toggle("Standort und Haltestellen nutzen", isOn: Binding(get: { store.shareContext }, set: { store.setShareContext($0) }))
-                .font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                .scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
                 .padding(.horizontal, 16).frame(minHeight: 52)
             if store.shareContext {
                 Divider().overlay(PWA.separator.opacity(0.4)).padding(.leading, 16)
@@ -638,10 +638,10 @@ struct AssistantSettingsCard: View {
 
     private func knowRow(_ symbol: String, _ title: String, _ value: String, warn: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(PWA.secondary).frame(width: 20)
-            Text(title).font(.system(size: 15)).foregroundStyle(PWA.label)
+            Image(systemName: symbol).scaledFont(14).foregroundStyle(PWA.secondary).frame(width: 20)
+            Text(title).scaledFont(15).foregroundStyle(PWA.label)
             Spacer(minLength: 8)
-            Text(value).font(.system(size: 15)).foregroundStyle(warn ? .orange : PWA.secondary).lineLimit(1)
+            Text(value).scaledFont(15).foregroundStyle(warn ? .orange : PWA.secondary).lineLimit(1)
         }
         .padding(.horizontal, 16).frame(minHeight: 44)
     }
@@ -653,11 +653,11 @@ struct AssistantSettingsCard: View {
             if hasKey {
                 HStack(spacing: 10) {
                     Image(systemName: "key.fill").foregroundStyle(.green)
-                    Text("Key gespeichert").font(.system(size: 16, weight: .medium)).foregroundStyle(PWA.label)
+                    Text("Key gespeichert").scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
                     Text("…" + String(store.apiKey.suffix(4))).font(.system(size: 14).monospaced()).foregroundStyle(PWA.secondary)
                     Spacer()
                     Button("Entfernen", role: .destructive) { confirmRemove = true }
-                        .font(.system(size: 15, weight: .medium)).frame(minHeight: 44)
+                        .scaledFont(15, weight: .medium).frame(minHeight: 44)
                 }
                 .padding(.horizontal, 16)
                 Divider().overlay(PWA.separator.opacity(0.4))
@@ -681,7 +681,7 @@ struct AssistantSettingsCard: View {
                 Group {
                     if reveal { TextField("sk-or-…", text: $key) } else { SecureField("sk-or-…", text: $key) }
                 }
-                .font(.system(size: 16)).focused($keyFocused).submitLabel(.done).onSubmit(saveKey)
+                .scaledFont(16).focused($keyFocused).submitLabel(.done).onSubmit(saveKey)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button { reveal.toggle() } label: {
                     Image(systemName: reveal ? "eye.slash" : "eye").foregroundStyle(PWA.secondary).frame(width: 44, height: 44)
@@ -693,22 +693,22 @@ struct AssistantSettingsCard: View {
             .background(PWA.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             Text("Mit dem Speichern werden deine Fragen und der Kontext (z. B. Haltestellennamen) an OpenRouter gesendet.")
-                .font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                .scaledFont(13).foregroundStyle(PWA.secondary)
 
             Button(action: saveKey) {
-                Text("Key speichern").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                Text("Key speichern").scaledFont(16, weight: .semibold).frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent).disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
             Link(destination: URL(string: "https://openrouter.ai/keys")!) {
-                Label("Key bei OpenRouter erstellen", systemImage: "arrow.up.right.square").font(.system(size: 14))
+                Label("Key bei OpenRouter erstellen", systemImage: "arrow.up.right.square").scaledFont(14)
             }
         }
         .padding(16)
     }
 
     @ViewBuilder private var modelSection: some View {
-        Text("Modell").font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
+        Text("Modell").scaledFont(13.6, weight: .medium).tracking(0.5).textCase(.uppercase)
             .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
         Group {
             if loading {
@@ -731,10 +731,10 @@ struct AssistantSettingsCard: View {
                 }
             }
         }
-        .font(.system(size: 14.4)).padding(.horizontal, 12).padding(.bottom, 12)
-        if let error { Text(error).font(.system(size: 14)).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
+        .scaledFont(14.4).padding(.horizontal, 12).padding(.bottom, 12)
+        if let error { Text(error).scaledFont(14).foregroundStyle(.red).padding(.horizontal, 16).padding(.bottom, 12) }
         if store.model.isEmpty && !loading && error == nil {
-            Text("Wähle ein Modell, damit der Assistent OpenRouter nutzt.").font(.system(size: 13.6)).foregroundStyle(.orange)
+            Text("Wähle ein Modell, damit der Assistent OpenRouter nutzt.").scaledFont(13.6).foregroundStyle(.orange)
                 .padding(.horizontal, 16).padding(.bottom, 12)
         }
     }
@@ -745,11 +745,11 @@ struct AssistantSettingsCard: View {
         SettingsCard(footer: "Der Chatverlauf (letzte 10 Nachrichten) bleibt nur auf diesem iPhone.") {
             Button { confirmClear = true } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "trash").font(.system(size: 16)).foregroundStyle(.red)
-                    Text("Chatverlauf löschen").font(.system(size: 15.2, weight: .medium)).foregroundStyle(.red)
+                    Image(systemName: "trash").scaledFont(16).foregroundStyle(.red)
+                    Text("Chatverlauf löschen").scaledFont(15.2, weight: .medium).foregroundStyle(.red)
                     Spacer()
                     if !store.history.isEmpty {
-                        Text("\(store.history.count) Nachrichten").font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                        Text("\(store.history.count) Nachrichten").scaledFont(13.6).foregroundStyle(PWA.secondary)
                     }
                 }
                 .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())

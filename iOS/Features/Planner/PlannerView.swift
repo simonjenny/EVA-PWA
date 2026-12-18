@@ -48,7 +48,7 @@ struct PlannerView: View {
     }
 
     private var title: some View {
-        Text("Reiseplaner").font(.system(size: 30, weight: .bold)).tracking(-0.4)
+        Text("Reiseplaner").scaledFont(30, weight: .bold).tracking(-0.4)
             .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
@@ -82,7 +82,7 @@ struct PlannerView: View {
                 .overlay(alignment: .topTrailing) {
                     // Aktionen in der Titelzeile, auf Höhe von «Reiseplaner»
                     TripActions(trip: trip, origin: model.origin, destination: model.destination, date: model.date)
-                        .labelStyle(.iconOnly).font(.system(size: 18, weight: .semibold))
+                        .labelStyle(.iconOnly).scaledFont(18, weight: .semibold)
                         .frame(height: formFrame.minY - 12, alignment: .center)
                         .padding(.trailing, 20).padding(.top, 8)
                 }
@@ -106,7 +106,7 @@ struct PlannerView: View {
     private var expandButton: some View {
         Button { withAnimation(.spring(duration: 0.4)) { mapExpanded.toggle() } } label: {
             Image(systemName: mapExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                .font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.blue)
+                .scaledFont(15, weight: .semibold).foregroundStyle(PWA.blue)
                 .frame(width: 44, height: 44).background(.regularMaterial, in: Circle())
         }
         .buttonStyle(.plain).padding(10)
@@ -157,7 +157,7 @@ struct PlannerView: View {
                         HStack(spacing: 8) { ProgressView().tint(.white); Text("Suche läuft…") }
                     } else { Text("Verbindungen suchen") }
                 }
-                .font(.system(size: 17, weight: .semibold))
+                .scaledFont(17, weight: .semibold)
                 .foregroundStyle(model.canSearch ? .white : PWA.secondary)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(model.canSearch ? PWA.blue : Color(.tertiarySystemFill),
@@ -169,7 +169,7 @@ struct PlannerView: View {
             }
 
             if let e = model.homeError {
-                Text(e).font(.system(size: 12)).foregroundStyle(.red).frame(maxWidth: .infinity)
+                Text(e).scaledFont(12).foregroundStyle(.red).frame(maxWidth: .infinity)
             }
         }
         .padding(16)
@@ -198,7 +198,7 @@ struct PlannerView: View {
 
     private var swapButton: some View {
         Button { model.swap() } label: {
-            Image(systemName: "arrow.up.arrow.down").font(.system(size: 17, weight: .semibold)).foregroundStyle(PWA.blue)
+            Image(systemName: "arrow.up.arrow.down").scaledFont(17, weight: .semibold).foregroundStyle(PWA.blue)
                 .frame(width: 52, height: rowHeight * 2).contentShape(Rectangle())
         }
         .accessibilityLabel(Text("Start und Ziel tauschen"))
@@ -230,7 +230,7 @@ struct PlannerView: View {
     private func homeButton(_ home: Stop) -> some View {
         Button { Task { await model.takeMeHome(home: home, coordinate: location.coordinate, denied: location.status == .denied) } } label: {
             Group {
-                if model.homeLoading { ProgressView() } else { Image(systemName: "house.fill").font(.system(size: 18, weight: .semibold)) }
+                if model.homeLoading { ProgressView() } else { Image(systemName: "house.fill").scaledFont(18, weight: .semibold) }
             }
             .foregroundStyle(PWA.blue)
             .frame(width: 52, height: 52)
@@ -259,7 +259,7 @@ struct PlannerView: View {
                 Button { settings.saveRoute(from: o, to: d) } label: { Label("Route speichern", systemImage: "star") }
             }
         } label: {
-            Image(systemName: "slider.horizontal.3").font(.system(size: 18, weight: .semibold))
+            Image(systemName: "slider.horizontal.3").scaledFont(18, weight: .semibold)
                 .foregroundStyle(active ? .white : PWA.blue)
                 .frame(width: 52, height: 52)
                 .background(active ? PWA.blue : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -271,7 +271,7 @@ struct PlannerView: View {
 
     private func settingRow<T: View>(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> T) -> some View {
         HStack {
-            Text(title).font(.system(size: 17)).foregroundStyle(PWA.label)
+            Text(title).scaledFont(17).foregroundStyle(PWA.label)
             Spacer(minLength: 8)
             trailing()
         }
@@ -280,16 +280,16 @@ struct PlannerView: View {
 
     private func valueLabel(_ text: String, tint: Color = PWA.secondary) -> some View {
         HStack(spacing: 4) {
-            Text(text).font(.system(size: 17))
-            Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+            Text(text).scaledFont(17)
+            Image(systemName: "chevron.up.chevron.down").scaledFont(12, weight: .semibold)
         }
         .foregroundStyle(tint).frame(minHeight: 44).contentShape(Rectangle())
     }
 
     private func chip(_ symbol: String, _ title: String, on: Bool) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 12))
-            Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+            Image(systemName: symbol).scaledFont(12)
+            Text(title).scaledFont(13, weight: .medium).lineLimit(1)
         }
         .foregroundStyle(on ? PWA.blue : PWA.label)
         .padding(.horizontal, 14).frame(height: 34)
@@ -316,8 +316,8 @@ struct PlannerView: View {
             ErrorBox(error) { Task { await model.search() } }
         } else if model.searched && !model.loading && model.trips.isEmpty {
             VStack(spacing: 12) {
-                Image(systemName: "plus.circle").font(.system(size: 44, weight: .light)).opacity(0.4)
-                Text("Keine Verbindungen gefunden.").font(.system(size: 15))
+                Image(systemName: "plus.circle").scaledFont(44, weight: .light).opacity(0.4)
+                Text("Keine Verbindungen gefunden.").scaledFont(15)
             }
             .foregroundStyle(PWA.secondary).frame(maxWidth: .infinity).padding(.vertical, 48)
         } else if !model.trips.isEmpty {
@@ -337,17 +337,17 @@ struct PlannerView: View {
                 }
                 Button { Task { await model.loadLater() } } label: {
                     Text(model.loadingMore ? "Lädt…" : "Spätere Verbindungen")
-                        .font(.system(size: 15, weight: .medium)).foregroundStyle(PWA.blue)
+                        .scaledFont(15, weight: .medium).foregroundStyle(PWA.blue)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .disabled(model.loadingMore)
             }
         } else if !model.searched && !model.loading {
             VStack(spacing: 4) {
-                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").font(.system(size: 64, weight: .ultraLight))
+                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").scaledFont(64, weight: .ultraLight)
                     .opacity(0.4).padding(.bottom, 12)
-                Text("Wohin möchtest du?").font(.system(size: 15, weight: .medium))
-                Text("Gib Start und Ziel ein, um Verbindungen zu finden.").font(.system(size: 13))
+                Text("Wohin möchtest du?").scaledFont(15, weight: .medium)
+                Text("Gib Start und Ziel ein, um Verbindungen zu finden.").scaledFont(13)
             }
             .foregroundStyle(PWA.secondary).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 56)
         }
@@ -379,11 +379,11 @@ struct StationField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase)
+            Text(label).scaledFont(11, weight: .semibold).tracking(0.5).textCase(.uppercase)
                 .foregroundStyle(PWA.secondary)
             HStack {
                 TextField(placeholder, text: $text)
-                    .font(.system(size: 17, weight: .medium)).foregroundStyle(PWA.label)
+                    .scaledFont(17, weight: .medium).foregroundStyle(PWA.label)
                     .focused($focused).autocorrectionDisabled().textInputAutocapitalization(.never)
                     .padding(.trailing, 44)
                 if searching { ProgressView().controlSize(.small) }
@@ -416,8 +416,8 @@ struct StationField: View {
                 ForEach(quick) { q in
                     Button { focused = false; Task { await q.action() } } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: q.symbol).font(.system(size: 14)).foregroundStyle(PWA.blue)
-                            Text(q.title).font(.system(size: 15, weight: .medium)).foregroundStyle(PWA.blue)
+                            Image(systemName: q.symbol).scaledFont(14).foregroundStyle(PWA.blue)
+                            Text(q.title).scaledFont(15, weight: .medium).foregroundStyle(PWA.blue)
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
@@ -426,7 +426,7 @@ struct StationField: View {
                     Divider()
                 }
                 if !settings.stationHistory.isEmpty {
-                Text("Zuletzt verwendet").font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase)
+                Text("Zuletzt verwendet").scaledFont(11, weight: .semibold).tracking(0.5).textCase(.uppercase)
                     .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(settings.stationHistory.prefix(5)) { s in Divider(); row(s, history: true) }
@@ -450,9 +450,9 @@ struct StationField: View {
             stop = s; text = s.name; results = []; focused = false
         } label: {
             HStack(spacing: 8) {
-                if history { Image(systemName: "clock").font(.system(size: 14)).foregroundStyle(PWA.secondary) }
-                Text(s.name).font(.system(size: 15, weight: .medium)).foregroundStyle(PWA.label)
-                if !s.place.isEmpty { Text(s.place).font(.system(size: 13)).foregroundStyle(PWA.secondary) }
+                if history { Image(systemName: "clock").scaledFont(14).foregroundStyle(PWA.secondary) }
+                Text(s.name).scaledFont(15, weight: .medium).foregroundStyle(PWA.label)
+                if !s.place.isEmpty { Text(s.place).scaledFont(13).foregroundStyle(PWA.secondary) }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
@@ -488,7 +488,7 @@ struct TripRow: View {
     var body: some View {
         HStack(spacing: 12) {
             content
-            Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.secondary)
+            Image(systemName: "chevron.right").scaledFont(14, weight: .semibold).foregroundStyle(PWA.secondary)
         }
         .padding(.horizontal, 20).padding(.vertical, 16)
         .pwaCard()
@@ -501,31 +501,31 @@ struct TripRow: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 time(trip.departure?.dateTime?.label, delay: trip.departure?.dateTime?.delayMinutes ?? 0)
-                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(PWA.secondary)
+                Image(systemName: "arrow.right").scaledFont(13, weight: .semibold).foregroundStyle(PWA.secondary)
                 time(trip.arrival?.dateTime?.label, delay: trip.arrival?.dateTime?.delayMinutes ?? 0)
                 Spacer(minLength: 8)
-                Text(trip.durationLabel ?? "–").font(.system(size: 17, weight: .semibold)).foregroundStyle(PWA.label)
+                Text(trip.durationLabel ?? "–").scaledFont(17, weight: .semibold).foregroundStyle(PWA.label)
             }
             HStack(spacing: 6) {
                 ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
                     if leg.isWalk {
-                        Image(systemName: "figure.walk").font(.system(size: 15)).foregroundStyle(PWA.secondary)
+                        Image(systemName: "figure.walk").scaledFont(15).foregroundStyle(PWA.secondary)
                     } else {
-                        Text(leg.line.isEmpty ? "?" : leg.line).font(.system(size: 13, weight: .bold))
+                        Text(leg.line.isEmpty ? "?" : leg.line).scaledFont(13, weight: .bold)
                             .foregroundStyle(leg.style.textColor)
                             .padding(.horizontal, 8).padding(.vertical, 2)
                             .background(leg.style.backgroundColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
                     if i < trip.legs.count - 1 {
-                        Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(PWA.secondary.opacity(0.7))
+                        Image(systemName: "chevron.right").scaledFont(9, weight: .bold).foregroundStyle(PWA.secondary.opacity(0.7))
                     }
                 }
                 Spacer(minLength: 8)
                 if trip.hasDisruptions {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 13)).foregroundStyle(.yellow)
+                    Image(systemName: "exclamationmark.triangle.fill").scaledFont(13).foregroundStyle(.yellow)
                         .accessibilityLabel(Text("Störungsmeldung"))
                 }
-                Text(changesLabel).font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                Text(changesLabel).scaledFont(14).foregroundStyle(PWA.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -533,8 +533,8 @@ struct TripRow: View {
 
     private func time(_ t: String?, delay: Int = 0) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(t ?? "–").font(.system(size: 24, weight: .semibold)).monospacedDigit().foregroundStyle(PWA.label)
-            if delay > 0 { Text("+\(delay)").font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange) }
+            Text(t ?? "–").scaledFont(24, weight: .semibold).monospacedDigit().foregroundStyle(PWA.label)
+            if delay > 0 { Text("+\(delay)").scaledFont(12, weight: .semibold).foregroundStyle(.orange) }
         }
     }
 

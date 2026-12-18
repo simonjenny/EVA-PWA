@@ -65,7 +65,7 @@ struct StopsMapView: View {
                         let isSelected = selected?.id == stop.id
                         Annotation(stop.name, coordinate: CLLocationCoordinate2D(latitude: la, longitude: lo), anchor: .center) {
                             Button { select(isSelected ? nil : stop) } label: {
-                                Image(systemName: "tram.fill").font(.system(size: 11, weight: .semibold))
+                                Image(systemName: "tram.fill").scaledFont(11, weight: .semibold)
                                     .foregroundStyle(isSelected ? Color.white : PWA.blue)
                                     .frame(width: 26, height: 26)
                                     .background(isSelected ? AnyShapeStyle(PWA.blue) : AnyShapeStyle(.regularMaterial), in: Circle())
@@ -84,7 +84,7 @@ struct StopsMapView: View {
                             select(isSelected ? nil : StopResult(id: item.stop.stopId, name: item.stop.stopName,
                                                                  lat: item.coordinate.latitude, lon: item.coordinate.longitude))
                         } label: {
-                            Image(systemName: "tram.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                            Image(systemName: "tram.fill").scaledFont(14, weight: .semibold).foregroundStyle(.white)
                                 .frame(width: 32, height: 32).background(PWA.blue, in: Circle())
                                 .overlay(Circle().stroke(.white, lineWidth: isSelected ? 3 : 0))
                                 .contentShape(Circle().inset(by: -6))
@@ -163,13 +163,13 @@ private struct SelectedStopPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(stop.name).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
+                    Text(stop.name).scaledFont(16, weight: .bold).foregroundStyle(PWA.label).lineLimit(1)
                     if let d = Geo.formatDistance(km: distanceKm) {
                         HStack(spacing: 3) {
                             Text(d)
                             if let w = walk { Text("·"); Image(systemName: "figure.walk").imageScale(.small); Text("\(w) min") }
                         }
-                        .font(.system(size: 11, weight: .medium)).foregroundStyle(PWA.secondary)
+                        .scaledFont(11, weight: .medium).foregroundStyle(PWA.secondary)
                     }
                 }
                 Spacer(minLength: 4)
@@ -184,7 +184,7 @@ private struct SelectedStopPanel: View {
                         .buttonStyle(.bordered).controlSize(.small)
                 }
                 Button(action: onClose) {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 22)).foregroundStyle(PWA.secondary)
+                    Image(systemName: "xmark.circle.fill").scaledFont(22).foregroundStyle(PWA.secondary)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityLabel(Text("Schliessen"))
@@ -193,7 +193,7 @@ private struct SelectedStopPanel: View {
                 DepartureRowView(group: g, fetchedAt: fetchedAt, showPlatform: false, walkMinutes: walk)
             }
             if groups.isEmpty {
-                Text(loading ? "Lädt …" : "Keine Abfahrten").font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                Text(loading ? "Lädt …" : "Keine Abfahrten").scaledFont(13).foregroundStyle(PWA.secondary)
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)

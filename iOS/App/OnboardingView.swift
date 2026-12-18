@@ -14,7 +14,7 @@ struct OnboardingView: View {
                 Image("OnboardingIcon").resizable().frame(width: 72, height: 72)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
-                Text("Willkommen bei Eki").font(.system(size: 28, weight: .bold))
+                Text("Willkommen bei Eki").scaledFont(28, weight: .bold)
                 Text("Live-Abfahrten für deine Haltestellen: auf dem Home-Screen, als Widget und auf der Watch. Wähle zuerst eine Haltestelle.")
                     .foregroundStyle(PWA.secondary)
                 StopSearchView(placeholder: "Haltestelle suchen…") { r in

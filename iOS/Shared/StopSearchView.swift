@@ -18,8 +18,8 @@ struct StopSearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.secondary)
-                TextField(placeholder, text: $query).font(.system(size: 16)).foregroundStyle(PWA.label)
+                Image(systemName: "magnifyingglass").scaledFont(15, weight: .semibold).foregroundStyle(PWA.secondary)
+                TextField(placeholder, text: $query).scaledFont(16).foregroundStyle(PWA.label)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
                 if !query.isEmpty {
                     Button { query = "" } label: {
@@ -35,13 +35,13 @@ struct StopSearchView: View {
 
             if searching {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Suche…") }
-                    .font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    .scaledFont(14).foregroundStyle(PWA.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
             } else if let error {
-                Text(error).font(.system(size: 14)).foregroundStyle(.red)
+                Text(error).scaledFont(14).foregroundStyle(.red)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
             } else if query.trimmingCharacters(in: .whitespaces).count >= 2 && results.isEmpty {
-                Text("Keine Haltestellen gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                Text("Keine Haltestellen gefunden").scaledFont(14).foregroundStyle(PWA.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 14)
             }
             ForEach(results.prefix(maxResults)) { r in
@@ -51,8 +51,8 @@ struct StopSearchView: View {
                     query = ""
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(r.name).font(.system(size: 14, weight: .medium)).foregroundStyle(PWA.label).lineLimit(1)
-                        if !r.place.isEmpty { Text(r.place).font(.system(size: 12)).foregroundStyle(PWA.secondary).lineLimit(1) }
+                        Text(r.name).scaledFont(14, weight: .medium).foregroundStyle(PWA.label).lineLimit(1)
+                        if !r.place.isEmpty { Text(r.place).scaledFont(12).foregroundStyle(PWA.secondary).lineLimit(1) }
                     }
                     .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())

@@ -29,9 +29,9 @@ public struct StopCardView: View {
             HStack(spacing: 0) {
                 Button(action: onToggle) {
                     HStack(spacing: 12) {
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.secondary)
+                        Image(systemName: "chevron.right").scaledFont(14, weight: .semibold).foregroundStyle(PWA.secondary)
                             .rotationEffect(.degrees(expanded ? 90 : 0))
-                        Text(stop.stopName).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text(stop.stopName).scaledFont(16, weight: .bold).foregroundStyle(PWA.label).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let d = Geo.formatDistance(km: distanceKm) {
                             HStack(spacing: 3) {
@@ -42,7 +42,7 @@ public struct StopCardView: View {
                                     Text("\(w) min")
                                 }
                             }
-                            .font(.system(size: 11, weight: .medium)).foregroundStyle(PWA.secondary)
+                            .scaledFont(11, weight: .medium).foregroundStyle(PWA.secondary)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Text(walkMinutes.map { String(localized: "\(d), \($0) Minuten zu Fuss") } ?? d))
                         }
@@ -57,7 +57,7 @@ public struct StopCardView: View {
 
                 if alert != nil {
                     Button(action: onAlert) {
-                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 18)).foregroundStyle(.yellow)
+                        Image(systemName: "exclamationmark.triangle.fill").scaledFont(18).foregroundStyle(.yellow)
                             .frame(width: 64, height: 56)
                             .contentShape(Rectangle())
                     }
@@ -78,7 +78,7 @@ public struct StopCardView: View {
             if state.allLoading && state.allDepartures.isEmpty {
                 SkeletonRows(count: 5)
             } else if state.allDepartures.isEmpty {
-                Text("Keine Abfahrten gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
+                Text("Keine Abfahrten gefunden").scaledFont(14).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(state.allDepartures.enumerated()), id: \.element.id) { i, dep in
@@ -95,7 +95,7 @@ public struct StopCardView: View {
             } else if state.loading {
                 SkeletonRows(count: 2)
             } else {
-                Text("Keine passenden Abfahrten gefunden").font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
+                Text("Keine passenden Abfahrten gefunden").scaledFont(14).foregroundStyle(PWA.secondary).padding(.horizontal, 4)
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {

@@ -20,8 +20,27 @@ public enum PWA {
     public static let muted = dyn(0xF3F4F6, 0x2F2F33)           // gray-100 (sekundäre Pille)
     public static let separator = dyn(0xC6C6C8, 0x3C3C3F)
     public static let label = dyn(0x1C1C1E, 0xFFFFFF)
-    public static let secondary = Color(hex: "8E8E93")
+    // Hell: #636366 (Kontrast 5,9:1 auf Weiss, WCAG AA); dunkel: iOS-Grau.
+    public static let secondary = dyn(0x636366, 0x8E8E93)
     public static let skeleton = dyn(0xE5E7EB, 0x3C3C3F)        // gray-200
+}
+
+/// Schrift in fester Grundgrösse, die mit der Dynamic-Type-Einstellung des Systems mitwächst.
+private struct ScaledFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    init(size: CGFloat, weight: Font.Weight, design: Font.Design) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight; self.design = design
+    }
+    func body(content: Content) -> some View { content.font(.system(size: size, weight: weight, design: design)) }
+}
+
+public extension View {
+    func scaledFont(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+        modifier(ScaledFont(size: size, weight: weight, design: design))
+    }
 }
 
 private struct SidebarLayoutKey: EnvironmentKey { static let defaultValue = false }
@@ -114,7 +133,7 @@ public struct PageHeader<Trailing: View>: View {
 
     public var body: some View {
         HStack {
-            Text(title).font(.system(size: 30, weight: .bold)).tracking(-0.4)
+            Text(title).scaledFont(30, weight: .bold).tracking(-0.4)
                 .foregroundStyle(PWA.label).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
@@ -128,7 +147,7 @@ public struct SectionLabel: View {
     let text: LocalizedStringKey
     public init(_ text: LocalizedStringKey) { self.text = text }
     public var body: some View {
-        Text(text).font(.system(size: 13.6, weight: .semibold)).tracking(0.5).textCase(.uppercase)
+        Text(text).scaledFont(13.6, weight: .semibold).tracking(0.5).textCase(.uppercase)
             .foregroundStyle(PWA.secondary).padding(.horizontal, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -146,13 +165,13 @@ public struct SettingsCard<Content: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
-                Text(title).font(.system(size: 13.6, weight: .medium)).tracking(0.5).textCase(.uppercase)
+                Text(title).scaledFont(13.6, weight: .medium).tracking(0.5).textCase(.uppercase)
                     .foregroundStyle(PWA.secondary).padding(.horizontal, 16).padding(.vertical, 12)
                 Divider().overlay(PWA.separator.opacity(0.4))
             }
             content
             if let footer {
-                Text(footer).font(.system(size: 13.6)).foregroundStyle(PWA.secondary)
+                Text(footer).scaledFont(13.6).foregroundStyle(PWA.secondary)
                     .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
             }
         }

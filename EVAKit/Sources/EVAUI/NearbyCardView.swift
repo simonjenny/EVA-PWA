@@ -16,12 +16,12 @@ public struct NearbyCardView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onToggle) {
                 HStack(spacing: 12) {
-                    Image(systemName: "chevron.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(PWA.blue)
+                    Image(systemName: "chevron.right").scaledFont(18, weight: .semibold).foregroundStyle(PWA.blue)
                         .rotationEffect(.degrees(board.expanded ? 90 : 0))
-                    Image(systemName: "mappin.and.ellipse").font(.system(size: 20)).foregroundStyle(PWA.blue)
+                    Image(systemName: "mappin.and.ellipse").scaledFont(20).foregroundStyle(PWA.blue)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("In deiner Nähe").font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase).foregroundStyle(PWA.blue)
-                        Text(stop.name).font(.system(size: 16, weight: .bold)).foregroundStyle(PWA.label).lineLimit(1)
+                        Text("In deiner Nähe").scaledFont(11, weight: .semibold).tracking(0.5).textCase(.uppercase).foregroundStyle(PWA.blue)
+                        Text(stop.name).scaledFont(16, weight: .bold).foregroundStyle(PWA.label).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let d = Geo.formatDistance(km: distanceKm) {

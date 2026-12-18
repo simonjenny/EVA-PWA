@@ -28,12 +28,12 @@ struct TripDetailView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if free {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green).font(.system(size: 26))
-                    Text("Gratis").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(.green)
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green).scaledFont(26)
+                    Text("Gratis").scaledFont(34, weight: .bold, design: .rounded).foregroundStyle(.green)
                     Text("CHF \(chf(base))").font(.system(size: 15).monospacedDigit()).strikethrough()
                         .foregroundStyle(PWA.secondary)
                 } else {
-                    Text("CHF").font(.system(size: 15, weight: .semibold)).foregroundStyle(PWA.secondary)
+                    Text("CHF").scaledFont(15, weight: .semibold).foregroundStyle(PWA.secondary)
                     Text(chf(me.price)).font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(PWA.label)
                 }
@@ -52,13 +52,13 @@ struct TripDetailView: View {
                     Spacer()
                     Label("\(f.validity) gültig", systemImage: "clock")
                 }
-                .font(.system(size: 13, weight: .medium)).foregroundStyle(PWA.secondary)
+                .scaledFont(13, weight: .medium).foregroundStyle(PWA.secondary)
             }
             ForEach(me.notes, id: \.self) { n in
-                Label(n, systemImage: "info.circle").font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                Label(n, systemImage: "info.circle").scaledFont(13).foregroundStyle(PWA.secondary)
                     .labelStyle(.titleAndIcon)
             }
-            Text("Schätzung · Einzelbillett 2. Klasse").font(.system(size: 11)).foregroundStyle(PWA.secondary.opacity(0.8))
+            Text("Schätzung · Einzelbillett 2. Klasse").scaledFont(11).foregroundStyle(PWA.secondary.opacity(0.8))
         }
         .padding(16)
         .pwaCard(radius: 20).padding(.horizontal, 20).padding(.top, 12)
@@ -92,7 +92,7 @@ struct TripDetailView: View {
                 if showFare {
                     Button(action: openTicketsApp) {
                         Label("Billett in der TNW-Tickets-App", systemImage: "ticket")
-                            .font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.blue)
+                            .scaledFont(16, weight: .semibold).foregroundStyle(PWA.blue)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .pwaCard(radius: 16)
                     }
@@ -117,13 +117,13 @@ struct TripDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 Text(trip.departure?.dateTime?.label ?? "–")
-                Image(systemName: "arrow.right").font(.system(size: 20, weight: .semibold)).foregroundStyle(PWA.secondary)
+                Image(systemName: "arrow.right").scaledFont(20, weight: .semibold).foregroundStyle(PWA.secondary)
                 Text(trip.arrival?.dateTime?.label ?? "–")
             }
-            .font(.system(size: 34, weight: .bold)).monospacedDigit().foregroundStyle(PWA.label)
+            .scaledFont(34, weight: .bold).monospacedDigit().foregroundStyle(PWA.label)
             .accessibilityAddTraits(.isHeader)
             Text("\(trip.durationLabel ?? "–") · \(trip.changes == 0 ? String(localized: "Direkt") : trip.changes == 1 ? String(localized: "1 Umstieg") : String(localized: "\(trip.changes) Umstiege"))")
-                .font(.system(size: 15)).foregroundStyle(PWA.secondary)
+                .scaledFont(15).foregroundStyle(PWA.secondary)
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,7 +151,7 @@ private struct LegTimeline: View {
             DashedLine().frame(width: 24)
             HStack(spacing: 8) {
                 Image(systemName: "figure.walk")
-                Text(leg.timeMinute.map { "Fussweg \($0) Min." } ?? "Fussweg").font(.system(size: 14))
+                Text(leg.timeMinute.map { "Fussweg \($0) Min." } ?? "Fussweg").scaledFont(14)
             }
             .foregroundStyle(PWA.secondary).padding(.leading, 12).padding(.vertical, 12)
             Spacer(minLength: 0)
@@ -166,14 +166,14 @@ private struct LegTimeline: View {
                 if prev == nil || prev!.isWalk {
                     stopName(leg.departure)
                 } else {
-                    Text("Abfahrt").font(.system(size: 14)).foregroundStyle(PWA.secondary)
+                    Text("Abfahrt").scaledFont(14).foregroundStyle(PWA.secondary)
                 }
             }
             row(time: nil, top: .line, bottom: .line) { info.padding(.vertical, 8) }
             if showStops {
                 ForEach(Array(leg.intermediateStops.enumerated()), id: \.offset) { _, s in
                     row(time: s.dateTime?.label, small: true, top: .line, bottom: .ring) {
-                        Text(s.name).font(.system(size: 14)).foregroundStyle(PWA.secondary).padding(.vertical, 2)
+                        Text(s.name).scaledFont(14).foregroundStyle(PWA.secondary).padding(.vertical, 2)
                     }
                 }
             }
@@ -182,7 +182,7 @@ private struct LegTimeline: View {
                     stopName(leg.arrival)
                     if let n = next, !n.isWalk {
                         Text("Umstieg · Abfahrt \(n.departure?.dateTime?.label ?? "–")")
-                            .font(.system(size: 12)).foregroundStyle(PWA.secondary)
+                            .scaledFont(12).foregroundStyle(PWA.secondary)
                     }
                 }
                 .padding(.bottom, 12)
@@ -193,23 +193,23 @@ private struct LegTimeline: View {
     private var info: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(leg.line.isEmpty ? leg.modeLabel : leg.line).font(.system(size: 13, weight: .bold))
+                Text(leg.line.isEmpty ? leg.modeLabel : leg.line).scaledFont(13, weight: .bold)
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(leg.style.backgroundColor, in: RoundedRectangle(cornerRadius: 8))
                     .foregroundStyle(leg.style.textColor)
-                Text(leg.modeLabel).font(.system(size: 14, weight: .semibold)).foregroundStyle(PWA.label)
+                Text(leg.modeLabel).scaledFont(14, weight: .semibold).foregroundStyle(PWA.label)
                 if !leg.destination.isEmpty {
-                    Text("→ \(leg.destination)").font(.system(size: 13)).foregroundStyle(PWA.secondary)
+                    Text("→ \(leg.destination)").scaledFont(13).foregroundStyle(PWA.secondary)
                 }
             }
             ForEach(Array(leg.disruptions.enumerated()), id: \.offset) { i, d in
                 Button { shownDisruption = i } label: {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(.yellow)
-                        Text(d.title).font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.leading)
+                        Image(systemName: "exclamationmark.triangle").scaledFont(13).foregroundStyle(.yellow)
+                        Text(d.title).scaledFont(13, weight: .semibold).multilineTextAlignment(.leading)
                             .foregroundStyle(Color.yellow.opacity(0.9))
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 10)).foregroundStyle(.yellow)
+                        Image(systemName: "chevron.right").scaledFont(10).foregroundStyle(.yellow)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 44)
                     .background(Color.yellow.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
@@ -220,10 +220,10 @@ private struct LegTimeline: View {
             if !leg.intermediateStops.isEmpty {
                 Button { withAnimation { showStops.toggle() } } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "chevron.down").font(.system(size: 11)).rotationEffect(.degrees(showStops ? 180 : 0))
+                        Image(systemName: "chevron.down").scaledFont(11).rotationEffect(.degrees(showStops ? 180 : 0))
                         Text(showStops ? "Ausblenden" : "\(leg.intermediateStops.count) Zwischenstationen")
                     }
-                    .font(.system(size: 13)).foregroundStyle(PWA.secondary).frame(minHeight: 44)
+                    .scaledFont(13).foregroundStyle(PWA.secondary).frame(minHeight: 44)
                 }
             }
         }
@@ -236,9 +236,9 @@ private struct LegTimeline: View {
 
     private func stopName(_ p: TripPoint?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(p?.name ?? "").font(.system(size: 16, weight: .semibold)).foregroundStyle(PWA.label)
+            Text(p?.name ?? "").scaledFont(16, weight: .semibold).foregroundStyle(PWA.label)
             if let pl = p?.platform, !pl.isEmpty {
-                Text("Gleis/Steig \(pl)").font(.system(size: 12)).foregroundStyle(PWA.secondary)
+                Text("Gleis/Steig \(pl)").scaledFont(12).foregroundStyle(PWA.secondary)
             }
         }
     }

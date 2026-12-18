@@ -57,12 +57,12 @@ struct HomeView: View {
                         // Pull-to-refresh genügt; Stand der Daten klein neben der Karte.
                         if let t = board.lastUpdated {
                             Text(t.formatted(date: .omitted, time: .shortened))
-                                .font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
+                                .scaledFont(13).monospacedDigit().foregroundStyle(.secondary)
                                 .accessibilityLabel(Text("Zuletzt aktualisiert: \(t.formatted(date: .omitted, time: .shortened))"))
                         }
                         if !split {
                             Button { showMap = true } label: {
-                                Image(systemName: "map").font(.system(size: 20)).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                                Image(systemName: "map").scaledFont(20).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
                             }
                             .accessibilityLabel(Text("Karte"))
                         }
@@ -151,7 +151,7 @@ struct HomeView: View {
                 Text("Standort nicht verfügbar – keine Sortierung nach Entfernung").foregroundStyle(.secondary)
             }
         }
-        .font(.system(size: 13.6))
+        .scaledFont(13.6)
         .accessibilityElement(children: .combine)
     }
 
@@ -159,9 +159,9 @@ struct HomeView: View {
         VStack(spacing: 12) {
             Image("OnboardingIcon").resizable().frame(width: 72, height: 72)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).accessibilityHidden(true)
-            Text("Noch keine Haltestellen konfiguriert").font(.system(size: 16)).foregroundStyle(PWA.secondary)
+            Text("Noch keine Haltestellen konfiguriert").scaledFont(16).foregroundStyle(PWA.secondary)
             Button(action: openSettings) {
-                Text("Zu den Einstellungen →").font(.system(size: 16)).foregroundStyle(PWA.blue).frame(minHeight: 44)
+                Text("Zu den Einstellungen →").scaledFont(16).foregroundStyle(PWA.blue).frame(minHeight: 44)
             }
         }
         .frame(maxWidth: .infinity).padding(.top, 64)

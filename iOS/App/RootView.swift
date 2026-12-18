@@ -41,6 +41,8 @@ struct RootView: View {
         Group {
             tabLayout
         }
+        // Grosse Schrift ja, aber begrenzt: Karten und Chips mit fester Höhe brechen sonst das Layout.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .tint(PWA.blue)
         .environment(\.sidebarLayout, useSidebar)
         // iPhone im Querformat (vertikal compact): Vollbild-Monitor über allem.
