@@ -2377,16 +2377,6 @@
         }
       }
     },
-    "Wie komme ich von Basel SBB zum Badischen Bahnhof?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How do I get from Basel SBB to Badischer Bahnhof?"
-          }
-        }
-      }
-    },
     "Standort und Haltestellen werden nicht an den Assistenten weitergegeben.": {
       "localizations": {
         "en": {
@@ -2553,16 +2543,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "\"How do I get home?\""
-          }
-        }
-      }
-    },
-    "«Von Basel SBB zum Badischen Bahnhof um 18 Uhr»": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"From Basel SBB to Badischer Bahnhof at 6 pm\""
           }
         }
       }
@@ -3023,6 +3003,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data unavailable. Please check your connection."
+          }
+        }
+      }
+    },
+    "Wie komme ich vom Bahnhof SBB zum EuroAirport?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I get from Basel SBB to EuroAirport?"
+          }
+        }
+      }
+    },
+    "«Vom Bahnhof SBB zum EuroAirport um 18 Uhr»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“From Basel SBB to EuroAirport at 6 pm”"
           }
         }
       }

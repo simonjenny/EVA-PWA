@@ -617,7 +617,7 @@ struct AssistantSettingsCard: View {
     private var examples: [(String, Color, String)] {[
         ("location.fill", .blue, String(localized: "«Abfahrten bei mir in der Nähe»")),
         ("house.fill", .green, String(localized: "«Wie komme ich nach Hause?»")),
-        ("arrow.triangle.turn.up.right.diamond.fill", .orange, String(localized: "«Von Basel SBB zum Badischen Bahnhof um 18 Uhr»")),
+        ("arrow.triangle.turn.up.right.diamond.fill", .orange, String(localized: "«Vom Bahnhof SBB zum EuroAirport um 18 Uhr»")),
         ("exclamationmark.triangle.fill", .red, String(localized: "«Gibt es Störungen?»")),
     ]}
 
