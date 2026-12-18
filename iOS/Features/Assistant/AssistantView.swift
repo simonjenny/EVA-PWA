@@ -22,7 +22,7 @@ struct AssistantView: View {
         String(localized: "Abfahrten bei mir in der Nähe"),
         String(localized: "Wie komme ich nach Hause?"),
         String(localized: "Aktuelle Störungen"),
-        String(localized: "Wie komme ich vom Bahnhof SBB zum EuroAirport?"),
+        String(localized: "Wie komme ich vom Bahnhof SBB zu Basel EuroAirport, Ankunft?"),
     ]
 
     var body: some View {
