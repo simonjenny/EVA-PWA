@@ -76,9 +76,22 @@ struct TripDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if embedded { Color.clear.frame(height: 16) } else { header }
+        Group {
+            if embedded { scrollBody } else { sheetBody }
+        }
+        .modifier(PageIfStandalone(standalone: !embedded))
+        .navigationTitle("")
+        .navigationBarTitleDisplayModeInline()
+        .toolbar {
+            if !embedded {
+                ToolbarItem(placement: .primaryAction) { TripActions(trip: trip, origin: origin, destination: destination, date: date) }
+            }
+        }
+    }
+
+    /// Alles unter der Kopfzeile: Etappen, Preis, Billett.
+    private var details: some View {
+        VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(trip.legs.enumerated()), id: \.offset) { i, leg in
                         LegTimeline(leg: leg, prev: i > 0 ? trip.legs[i - 1] : nil,
@@ -104,16 +117,74 @@ struct TripDetailView: View {
                     .padding(.horizontal, 20).padding(.top, 12)
                 }
                 Color.clear.frame(height: 110)
+        }
+    }
+
+    /// iPad: Liste neben der Karte.
+    private var scrollBody: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 16)
+                details
             }
         }
-        .modifier(PageIfStandalone(standalone: !embedded))
-        .navigationTitle("")
-        .navigationBarTitleDisplayModeInline()
-        .toolbar {
-            if !embedded {
-                ToolbarItem(placement: .primaryAction) { TripActions(trip: trip, origin: origin, destination: destination, date: date) }
+    }
+
+    // MARK: iPhone – Karte als Hintergrund, Details als ziehbares Sheet (klein / mittel / gross)
+
+    private enum Detent: CaseIterable { case small, medium, large }
+    @State private var detent: Detent = .medium
+    @GestureState private var drag: CGFloat = 0
+
+    private func height(_ d: Detent, _ full: CGFloat) -> CGFloat {
+        switch d { case .small: 200; case .medium: full * 0.7; case .large: full * 0.92 }
+    }
+
+    private var sheetBody: some View {
+        GeometryReader { geo in
+            let full = geo.size.height
+            let live = min(max(height(detent, full) - drag, height(.small, full)), height(.large, full))
+            ZStack(alignment: .bottom) {
+                TripRouteMap(trip: trip)
+                    .safeAreaPadding(.bottom, height(.medium, full))
+                    .ignoresSafeArea()
+                VStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        Capsule().fill(PWA.secondary.opacity(0.4)).frame(width: 36, height: 5).padding(.top, 8).padding(.bottom, 10)
+                        headerText.padding(.horizontal, 20).padding(.bottom, 14)
+                    }
+                    .frame(maxWidth: .infinity).contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 4, coordinateSpace: .global) // global: sonst bewegt sich der Griff mit dem Sheet und die Geste zittert
+                        .updating($drag) { v, state, _ in state = v.translation.height }
+                        .onEnded { v in
+                            let target = height(detent, full) - v.predictedEndTranslation.height
+                            withMotion(.spring(duration: 0.35)) {
+                                detent = Detent.allCases.min { abs(height($0, full) - target) < abs(height($1, full) - target) } ?? detent
+                            }
+                        })
+                    .accessibilityAdjustableAction { dir in
+                        withMotion(.spring(duration: 0.35)) {
+                            switch (dir, detent) {
+                            case (.increment, .small): detent = .medium
+                            case (.increment, .medium): detent = .large
+                            case (.decrement, .large): detent = .medium
+                            case (.decrement, .medium): detent = .small
+                            default: break
+                            }
+                        }
+                    }
+                    ScrollView { details }
+                        .scrollDisabled(detent == .small)
+                }
+                .frame(height: live, alignment: .top)
+                .frame(maxWidth: .infinity)
+                .background(.regularMaterial, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
+                .overlay(alignment: .top) { UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).stroke(PWA.separator.opacity(0.35), lineWidth: 0.5) }
+                .shadow(color: .black.opacity(0.18), radius: 16, y: -2)
             }
+            .frame(maxHeight: .infinity, alignment: .bottom)
         }
+        .ignoresSafeArea(edges: .bottom)
     }
 
     private var header: some View { headerText.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16) }
