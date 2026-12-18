@@ -18,11 +18,13 @@ struct AssistantView: View {
     @FocusState private var focused: Bool
 
     /// Immer dieselben Vorschläge, unabhängig von Standort-Status und Einstellungen (gleiche Startseite nach jedem Löschen).
-    private let suggestions: [String] = [
-        String(localized: "Abfahrten bei mir in der Nähe"),
-        String(localized: "Wie komme ich nach Hause?"),
-        String(localized: "Aktuelle Störungen"),
-        String(localized: "Wie komme ich vom Bahnhof SBB zum EuroAirport?"),
+    private let suggestions: [(label: String, prompt: String)] = [
+        (String(localized: "Abfahrten bei mir in der Nähe"), String(localized: "Abfahrten bei mir in der Nähe")),
+        (String(localized: "Wie komme ich nach Hause?"), String(localized: "Wie komme ich nach Hause?")),
+        (String(localized: "Aktuelle Störungen"), String(localized: "Aktuelle Störungen")),
+        // Angezeigt «EuroAirport», gesendet mit der genauen Haltestelle.
+        (String(localized: "Wie komme ich vom Bahnhof SBB zum EuroAirport?"),
+         String(localized: "Wie komme ich vom Bahnhof SBB zu Basel EuroAirport, Abflug?")),
     ]
 
     var body: some View {
@@ -116,9 +118,9 @@ struct AssistantView: View {
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             VStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { s in
-                    Button { input = s; Task { await send() } } label: {
-                        Text(s).font(.subheadline).foregroundStyle(PWA.label)
+                ForEach(suggestions, id: \.label) { s in
+                    Button { input = s.prompt; Task { await send() } } label: {
+                        Text(s.label).font(.subheadline).foregroundStyle(PWA.label)
                             .frame(maxWidth: .infinity).padding(.horizontal, 14).frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
@@ -140,9 +142,9 @@ struct AssistantView: View {
     private var suggestionRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { s in
-                    Button { input = s; Task { await send() } } label: {
-                        Text(s).font(.subheadline).foregroundStyle(PWA.label)
+                ForEach(suggestions, id: \.label) { s in
+                    Button { input = s.prompt; Task { await send() } } label: {
+                        Text(s.label).font(.subheadline).foregroundStyle(PWA.label)
                             .padding(.horizontal, 14).frame(height: 36)
                     }
                     .buttonStyle(.plain)
