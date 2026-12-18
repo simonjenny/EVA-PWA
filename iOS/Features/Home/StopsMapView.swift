@@ -25,6 +25,7 @@ struct StopsMapView: View {
     @State private var selectedDepartures: [Departure] = []
     @State private var selectedFetchedAt: Date?
     @State private var selectedLoading = false
+    @State private var loadFailed = false
     /// Darüber (≈ 5 km) wäre die Karte mit Pins überfüllt.
     private let maxSearchSpanDegrees = 0.05
 
@@ -37,13 +38,21 @@ struct StopsMapView: View {
     private func loadOthers(_ q: AreaQuery) async {
         try? await Task.sleep(for: .milliseconds(350)) // Entprellen beim Verschieben
         guard !Task.isCancelled else { return }
-        guard let found = try? await EFAClient.live.findStops(lat: q.lat, lon: q.lon, radius: q.radius, max: 40) else { return }
+        guard let found = try? await EFAClient.live.findStops(lat: q.lat, lon: q.lon, radius: q.radius, max: 40) else {
+            if !Task.isCancelled { loadFailed = true }
+            return
+        }
+        loadFailed = false
         others = found.filter { f in f.lat != nil && !settings.stops.contains { $0.stopId == f.id } }
     }
 
     private func loadSelected(_ stop: StopResult) async {
         selectedLoading = true; defer { selectedLoading = false }
-        guard let all = try? await EFAClient.live.getDepartures(stopId: stop.id), !Task.isCancelled else { return }
+        guard let all = try? await EFAClient.live.getDepartures(stopId: stop.id), !Task.isCancelled else {
+            if !Task.isCancelled { loadFailed = true }
+            return
+        }
+        loadFailed = false
         let now = Date()
         selectedDepartures = Array(Countdown.sorted(all, fetchedAt: now).prefix(20))
         selectedFetchedAt = now
@@ -126,6 +135,14 @@ struct StopsMapView: View {
                                       onPick: onPick.map { cb in { asOrigin in cb(stop, asOrigin); select(nil) } },
                                       onClose: { select(nil) })
                     .padding(.horizontal, 12).padding(.bottom, embedded ? 96 : 8) // iPad: über der schwebenden Tab-Bar
+                }
+            }
+            .overlay(alignment: .top) {
+                if loadFailed {
+                    Label("Daten nicht verfügbar. Bitte Verbindung prüfen.", systemImage: "wifi.exclamationmark")
+                        .scaledFont(13, weight: .medium).padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(.regularMaterial, in: Capsule()).padding(.top, 8)
+                        .accessibilityAddTraits(.updatesFrequently)
                 }
             }
             .mapControls { MapUserLocationButton(); MapCompass() }

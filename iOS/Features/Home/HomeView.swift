@@ -175,6 +175,7 @@ struct HomeView: View {
 
     private func loadDisruptions() async {
         while !Task.isCancelled, scenePhase == .active {
+            // ponytail: Störungen sind Zusatzinfo; bei Fehler bleibt die letzte Liste stehen, kein Banner.
             if let d = try? await EFAClient.live.getDisruptions() { disruptions = d }
             try? await Task.sleep(for: .seconds(300))
         }

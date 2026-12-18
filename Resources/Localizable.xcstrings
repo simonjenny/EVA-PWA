@@ -3016,6 +3016,16 @@
           }
         }
       }
+    },
+    "Daten nicht verfügbar. Bitte Verbindung prüfen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data unavailable. Please check your connection."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
