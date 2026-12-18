@@ -77,7 +77,7 @@ private struct Message: View {
     let entry: DepartureEntry
     var body: some View {
         switch entry.status {
-        case .noStop: Text("Keine Haltestelle. Öffne Eki und füge eine hinzu.")
+        case .noStop: Text("Keine Haltestelle. Öffne Eki, füge eine hinzu oder erlaube den Standortzugriff.")
         case .failed: Text("Abfahrten nicht verfügbar")
         case .ok: Text("Keine Abfahrten")
         }

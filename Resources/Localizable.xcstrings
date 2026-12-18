@@ -3347,6 +3347,16 @@
           }
         }
       }
+    },
+    "Keine Haltestelle. Öffne Eki, füge eine hinzu oder erlaube den Standortzugriff.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stop. Open Eki, add one or allow location access."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
