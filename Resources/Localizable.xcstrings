@@ -3007,22 +3007,22 @@
         }
       }
     },
-    "Wie komme ich vom Bahnhof SBB zu Basel EuroAirport, Ankunft?": {
+    "Wie komme ich vom Bahnhof SBB zum EuroAirport?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How do I get from Basel SBB to Basel EuroAirport, Ankunft?"
+            "value": "How do I get from Basel SBB to EuroAirport?"
           }
         }
       }
     },
-    "«Vom Bahnhof SBB zu Basel EuroAirport, Ankunft um 18 Uhr»": {
+    "«Vom Bahnhof SBB zum EuroAirport um 18 Uhr»": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“From Basel SBB to Basel EuroAirport, Ankunft at 6 pm”"
+            "value": "“From Basel SBB to EuroAirport at 6 pm”"
           }
         }
       }
