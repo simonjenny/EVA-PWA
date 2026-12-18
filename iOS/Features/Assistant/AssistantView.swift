@@ -14,6 +14,7 @@ struct AssistantView: View {
     @State private var loading = false
     @State private var error: String?
     @State private var canRetry = false
+    @State private var confirmClear = false
     @FocusState private var focused: Bool
 
     /// Immer dieselben Vorschläge, unabhängig von Standort-Status und Einstellungen (gleiche Startseite nach jedem Löschen).
@@ -30,11 +31,22 @@ struct AssistantView: View {
                 if ready { chat } else { missingKey }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                PageHeader("ÖV-Assistent").padding(.horizontal, 20).padding(.bottom, 4)
+                PageHeader("ÖV-Assistent") {
+                    if !store.history.isEmpty {
+                        Button { confirmClear = true } label: {
+                            Image(systemName: "square.and.pencil").scaledFont(20).foregroundStyle(PWA.blue).frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(Text("Neuer Chat"))
+                    }
+                }.padding(.horizontal, 20).padding(.bottom, 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .readableColumn(720)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .alert("Neuen Chat beginnen?", isPresented: $confirmClear) {
+                Button("Abbrechen", role: .cancel) {}
+                Button("Verlauf löschen", role: .destructive) { store.clearHistory(); error = nil }
+            } message: { Text("Der bisherige Verlauf wird gelöscht.") }
             .pwaPage()
             .navigationDestination(for: Trip.self) { TripDetailView(trip: $0) }
         }

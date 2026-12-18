@@ -155,7 +155,10 @@ struct PlannerView: View {
                 Group {
                     if model.loading {
                         HStack(spacing: 8) { ProgressView().tint(.white); Text("Suche läuft…") }
-                    } else { Text("Verbindungen suchen") }
+                    } else if model.canSearch || model.searched { Text("Verbindungen suchen") }
+                    else if model.origin == nil && model.destination == nil { Text("Start und Ziel wählen") }
+                    else if model.origin == nil { Text("Starthaltestelle wählen") }
+                    else { Text("Zielhaltestelle wählen") }
                 }
                 .scaledFont(17, weight: .semibold)
                 .foregroundStyle(model.canSearch ? .white : PWA.secondary)
@@ -299,15 +302,21 @@ struct PlannerView: View {
 
     /// Gespeicherte Routen als Ein-Tipp-Chips; Lange drücken zum Löschen.
     @ViewBuilder private var routesRow: some View {
+        if let o = model.origin, let d = model.destination,
+           !settings.savedRoutes.contains(where: { $0.from.id == o.id && $0.to.id == d.id }) {
+            Button { settings.saveRoute(from: o, to: d) } label: { chip("star", String(localized: "Route speichern"), on: false) }
+        }
         if !settings.savedRoutes.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(settings.savedRoutes) { r in
                         Button { Task { await model.use(r) } } label: { chip("star.fill", r.title, on: true) }
                             .contextMenu { Button("Route löschen", role: .destructive) { settings.removeRoute(id: r.id) } }
+                            .accessibilityAction(named: Text("Route löschen")) { settings.removeRoute(id: r.id) }
                     }
                 }
             }
+            Text("Zum Löschen einer Route gedrückt halten").scaledFont(11).foregroundStyle(PWA.secondary)
         }
     }
 

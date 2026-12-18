@@ -5,7 +5,6 @@ import SwiftUI
 /// Einstellungen: Übersicht mit Gruppen wie in der iOS-Einstellungen-App, Details auf Unterseiten.
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var settings
-    @Environment(\.colorScheme) private var scheme
     @State private var showExport = false
     @State private var showImport = false
 
@@ -57,10 +56,14 @@ struct SettingsView: View {
                 SettingsCard {
                     HStack(spacing: 12) {
                         IconTile("moon.fill", .indigo)
-                        Toggle("Dark Mode", isOn: Binding(
-                            get: { settings.appearance == .dark || (settings.appearance == .system && scheme == .dark) },
-                            set: { settings.appearance = $0 ? .dark : .light }))
-                            .scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
+                        Text("Darstellung").scaledFont(16, weight: .medium).foregroundStyle(PWA.label)
+                        Spacer(minLength: 8)
+                        Picker("Darstellung", selection: $settings.appearance) {
+                            Text("System").tag(Appearance.system)
+                            Text("Hell").tag(Appearance.light)
+                            Text("Dunkel").tag(Appearance.dark)
+                        }
+                        .pickerStyle(.segmented).frame(maxWidth: 220)
                     }
                     .padding(.horizontal, 16).frame(minHeight: 52)
                 }
@@ -396,6 +399,7 @@ struct StopConfigCard: View {
 
     @Environment(SettingsStore.self) private var settings
     @State private var open = false
+    @State private var confirmRemove = false
     @State private var lines: [LineDirection] = []
     @State private var loading = false
     @State private var error: String?
@@ -434,8 +438,11 @@ struct StopConfigCard: View {
                             Image(systemName: stop.pinned ? "pin.fill" : "pin").foregroundStyle(PWA.blue).frame(width: 44, height: 44)
                         }
                         .accessibilityLabel(Text(stop.pinned ? "Nicht mehr oben anpinnen" : "Oben anpinnen"))
-                        Button("Entfernen") { settings.removeStop(id: stop.id) }
+                        Button("Entfernen") { confirmRemove = true }
                             .scaledFont(15.2, weight: .medium).foregroundStyle(.red).frame(minHeight: 44)
+                            .confirmationDialog("«\(stop.stopName)» entfernen?", isPresented: $confirmRemove, titleVisibility: .visible) {
+                                Button("Entfernen", role: .destructive) { settings.removeStop(id: stop.id) }
+                            }
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
