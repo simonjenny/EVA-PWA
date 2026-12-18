@@ -373,6 +373,8 @@ struct StationField: View {
     @State private var text = ""
     @State private var results: [StopResult] = []
     @State private var searching = false
+    /// Hinweis unter dem Feld: Suche fehlgeschlagen bzw. ohne Treffer (sonst nicht unterscheidbar).
+    @State private var searchNote: LocalizedStringKey?
     @Binding var active: Bool
     var quick: [QuickAction] = []
     @FocusState private var focused: Bool
@@ -407,7 +409,12 @@ struct StationField: View {
     }
 
     @ViewBuilder private var dropdown: some View {
-        if !results.isEmpty {
+        if let searchNote, focused, results.isEmpty, !searching {
+            list {
+                Text(searchNote).scaledFont(14).foregroundStyle(PWA.secondary)
+                    .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+        } else if !results.isEmpty {
             list {
                 ForEach(results.prefix(5)) { s in row(s, history: false) }
             }
@@ -462,12 +469,20 @@ struct StationField: View {
 
     private func search() async {
         let q = text.trimmingCharacters(in: .whitespaces)
-        results = []
+        results = []; searchNote = nil
         guard stop == nil, q.count >= 2 else { searching = false; return }
         searching = true
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
-        results = (try? await client.searchStops(q)) ?? []
+        do {
+            results = try await client.searchStops(q)
+            if results.isEmpty { searchNote = "Keine Haltestelle gefunden" }
+        } catch is CancellationError {
+            return
+        } catch {
+            if Task.isCancelled { return }
+            searchNote = "Suche nicht möglich. Bitte Verbindung prüfen."
+        }
         searching = false
     }
 }
