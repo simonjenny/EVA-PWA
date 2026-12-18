@@ -625,7 +625,16 @@
         }
       }
     },
-    "Eingabe löschen": {},
+    "Eingabe löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear input"
+          }
+        }
+      }
+    },
     "Eingeklappt": {},
     "Einstellungen": {
       "extractionState": "stale",
@@ -3195,6 +3204,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Several stops match \"%@\". Which one do you mean?"
+          }
+        }
+      }
+    },
+    "Preis und Billett anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show price and ticket"
+          }
+        }
+      }
+    },
+    "Blendet Preisschätzung und Billett-Button in den Reisedetails ein oder aus. Mit Abo, das die Fahrt abdeckt, bleiben beide ohnehin ausgeblendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows or hides the fare estimate and ticket button in trip details. With a pass that covers the trip, both stay hidden anyway."
+          }
+        }
+      }
+    },
+    "Neuer Chat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New chat"
+          }
+        }
+      }
+    },
+    "Neuen Chat beginnen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new chat?"
+          }
+        }
+      }
+    },
+    "Verlauf löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete history"
+          }
+        }
+      }
+    },
+    "Der bisherige Verlauf wird gelöscht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The existing history will be deleted."
+          }
+        }
+      }
+    },
+    "Start und Ziel wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose start and destination"
+          }
+        }
+      }
+    },
+    "Starthaltestelle wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose start stop"
+          }
+        }
+      }
+    },
+    "Zielhaltestelle wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose destination stop"
+          }
+        }
+      }
+    },
+    "Keine Haltestelle gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stop found"
+          }
+        }
+      }
+    },
+    "Suche nicht möglich. Bitte Verbindung prüfen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search unavailable. Please check your connection."
+          }
+        }
+      }
+    },
+    "Zum Löschen einer Route gedrückt halten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold a route to delete it"
+          }
+        }
+      }
+    },
+    "Schätzung · Einzelbillett 2. Klasse · Tarif ab %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate · single ticket, 2nd class · fares from %@"
+          }
+        }
+      }
+    },
+    "«%@» entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove “%@”?"
           }
         }
       }
