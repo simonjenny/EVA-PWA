@@ -2,6 +2,8 @@
 
 Eine Progressive Web App (PWA) für Echtzeit-Abfahrtszeiten und Reiseplanung des öffentlichen Nahverkehrs in der Region Basel/Baden-Württemberg. Nutzer können Haltestellen konfigurieren, sehen auf einen Blick die nächsten Abfahrten mit Live-Countdown (gefiltert nach Linie und Richtung) und können Verbindungen planen.
 
+![Abfahrten ab Basel, Marktplatz mit Linie, Ziel und Minuten bis zur Abfahrt](docs/social-preview.png)
+
 Live-Instanz: https://ov.b65.ch
 
 ---
@@ -426,3 +428,7 @@ Animation: `spin-reverse` (Gegenuhrzeigersinn-Rotation für Lade-Icon).
 3. **`stopId` vs. interne `id`** – `stop.stopId` ist die EFA-API-ID, `stop.id` ist die interne Pinia-UUID. `addFilter()` nimmt die interne `id`.
 4. **PWA-Icons** – nach Änderung an `public/icon.svg` mit `npm run generate-icons` neu generieren.
 5. **`registerSW.js` / `sw.js` im Root** – diese Dateien werden beim Build generiert und sind in `.gitignore` erfasst; nicht einchecken.
+
+## Lizenz
+
+Alle Rechte vorbehalten, siehe [LICENSE](LICENSE).
